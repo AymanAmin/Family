@@ -115,5 +115,53 @@
         window.setTimeout(hideSplash, 4200)
       })()
     </script>
+    <script>
+      (() => {
+        function buttonText(button) {
+          return (button?.textContent || '').replace(/\s+/g, ' ').trim()
+        }
+
+        function findDirectoryNavigationButton() {
+          const mobileButtons = Array.from(document.querySelectorAll('.mobile-bottom-nav > button'))
+          const mobile = mobileButtons.find((button) => {
+            const text = buttonText(button)
+            return text === 'الأفراد' || text === 'الدليل' || text === 'البحث'
+          })
+          if (mobile) return mobile
+
+          return Array.from(document.querySelectorAll('button')).find((button) => {
+            const text = buttonText(button)
+            return text === 'البحث' || text === 'الدليل'
+          }) || null
+        }
+
+        function openFamiliesTab() {
+          const startedAt = Date.now()
+          const tryOpen = () => {
+            const familyTab = Array.from(document.querySelectorAll('.directory-tabs button')).find((button) => buttonText(button).includes('الأسر'))
+            if (familyTab) {
+              familyTab.click()
+              return
+            }
+
+            if (Date.now() - startedAt < 2500) window.setTimeout(tryOpen, 60)
+          }
+          tryOpen()
+        }
+
+        document.addEventListener('click', (event) => {
+          const target = event.target
+          if (!(target instanceof Element)) return
+          const showAll = target.closest('.household-home-block .text-link')
+          if (!showAll || buttonText(showAll) !== 'عرض الكل') return
+
+          window.setTimeout(() => {
+            const directoryButton = findDirectoryNavigationButton()
+            if (directoryButton) directoryButton.click()
+            openFamiliesTab()
+          }, 0)
+        })
+      })()
+    </script>
   </body>
 </html>

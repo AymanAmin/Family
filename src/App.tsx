@@ -9,6 +9,8 @@ import { PersonVerifiedBadge } from './components/VerifiedBadge'
 import NubianScene from './components/NubianScene'
 import PersonEvents from './components/PersonEvents'
 import AppearanceSetting from './components/AppearanceSetting'
+import { readSaved, save } from './lib/savedData'
+import { fetchPeoplePage } from './lib/directoryData'
 import NewsStory, { type Story } from './components/NewsStory'
 import GazetteMasthead from './components/GazetteMasthead'
 import { HeritageIcon, Portrait } from './components/Heritage'
@@ -210,6 +212,8 @@ function personId(value: RelatedPerson): string {
   return value.id ?? ''
 }
 
+type SavedHome = { families: Family[]; people: Person[]; events: CommunityEvent[]; stats: PlatformStats | null }
+
 function toStory(item: CommunityEvent): Story {
   return {
     id: item.id, event_type: item.event_type, title: item.title, description: item.description, event_date: item.event_date,
@@ -253,7 +257,8 @@ function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [sessionLoading, setSessionLoading] = useState(true)
-  const [dataLoading, setDataLoading] = useState(true)
+  const [savedHome] = useState(() => readSaved<SavedHome>('home'))
+  const [dataLoading, setDataLoading] = useState(!savedHome)
   const [schemaReady, setSchemaReady] = useState(true)
   const [view, setView] = useState<View>('home')
   const [routeReady, setRouteReady] = useState(false)
@@ -272,10 +277,10 @@ function App() {
   const [messageTone, setMessageTone] = useState<MessageTone>('info')
   const [busy, setBusy] = useState(false)
 
-  const [families, setFamilies] = useState<Family[]>([])
-  const [people, setPeople] = useState<Person[]>([])
-  const [events, setEvents] = useState<CommunityEvent[]>([])
-  const [platformStats, setPlatformStats] = useState<PlatformStats | null>(null)
+  const [families, setFamilies] = useState<Family[]>(savedHome?.families ?? [])
+  const [people, setPeople] = useState<Person[]>(savedHome?.people ?? [])
+  const [events, setEvents] = useState<CommunityEvent[]>(savedHome?.events ?? [])
+  const [platformStats, setPlatformStats] = useState<PlatformStats | null>(savedHome?.stats ?? null)
   const [pending, setPending] = useState<PendingRecord[]>([])
   const [pendingHasMore, setPendingHasMore] = useState(false)
   const [pendingLoadingMore, setPendingLoadingMore] = useState(false)
@@ -340,7 +345,6 @@ function App() {
       return
     }
 
-    setDataLoading(true)
     const [familyResult, peopleResult, eventResult, statsResult] = await Promise.all([
       supabase.from('families').select('id,name,description,origin_place,status,created_by,created_at').order('created_at', { ascending: false }).limit(8),
       supabase.from('people').select('id,full_name,gender,birth_year,is_deceased,death_date,description,status,family_id,created_by,created_at,families(name)').order('created_at', { ascending: false }).limit(8),
@@ -352,9 +356,6 @@ function App() {
     if (firstError) {
       const lowered = firstError.message.toLowerCase()
       setSchemaReady(!(lowered.includes('schema cache') || lowered.includes('does not exist') || firstError.code === 'PGRST205'))
-      setFamilies([])
-      setPeople([])
-      setEvents([])
       setDataLoading(false)
       return
     }
@@ -383,14 +384,27 @@ function App() {
       }
     }
     setEvents(hydratedEvents)
-    if (!statsResult.error) {
-      const statsRow = Array.isArray(statsResult.data) ? statsResult.data[0] : null
-      setPlatformStats((statsRow as PlatformStats | undefined) ?? null)
-    } else {
-      setPlatformStats(null)
-    }
+    const statsRow = ((Array.isArray(statsResult.data) ? statsResult.data[0] : null) ?? null) as PlatformStats | null
+    if (statsRow) setPlatformStats(statsRow)
+    const approved = <T extends { status: string }>(rows: T[]) => rows.filter((row) => row.status === 'approved')
+    save('home', {
+      families: approved((familyResult.data ?? []) as Family[]), people: approved((peopleResult.data ?? []) as Person[]),
+      events: approved(hydratedEvents), stats: statsRow,
+    } satisfies SavedHome)
     setDataLoading(false)
   }, [])
+
+  // Fetch the other screens' code and first page while the reader is still on the first one.
+  useEffect(() => {
+    if (dataLoading || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return
+    const timer = window.setTimeout(() => {
+      void Promise.all([
+        import('./components/DirectoryScreen'), import('./components/NewsScreen'), import('./components/PersonFamilyOverview'), import('./components/FamilyTreeScreen'),
+        fetchPeoplePage(0, ''),
+      ]).catch((): void => undefined)
+    }, 1200)
+    return () => window.clearTimeout(timer)
+  }, [dataLoading])
 
   const loadPending = useCallback(async (offset = 0, append = false) => {
     if (!supabase || !canModerate) {
@@ -1006,6 +1020,8 @@ function App() {
       return
     }
 
+    // Go to the top as the profile opens, not after its data arrives and the reader has started scrolling.
+    if (!options.restore) window.requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: 'auto' }))
     setRelationsLoading(true)
     setRelationships([])
     if (!supabase) {
@@ -1024,7 +1040,8 @@ function App() {
     const resolvedRelationships = (data ?? []) as PersonRelationship[]
     setRelationships(resolvedRelationships)
     personHistoryCacheRef.current.set(item.id, { person: item, relationships: resolvedRelationships })
-    const top = options.restore ? (options.scrollY ?? screenScrollRef.current.person ?? 0) : 0
+    if (!options.restore) return
+    const top = options.scrollY ?? screenScrollRef.current.person ?? 0
     window.requestAnimationFrame(() => window.scrollTo({ top, left: 0, behavior: 'auto' }))
   }
 
@@ -1038,12 +1055,23 @@ function App() {
     }
     if (!supabase) return
 
-    const { data, error } = await supabase
+    // A profile seen earlier opens at once; its record is refreshed behind it.
+    const seen = personHistoryCacheRef.current.get(id)?.person
+    const request = supabase
       .from('people')
       .select('id,full_name,gender,birth_year,is_deceased,death_date,description,status,family_id,created_by,created_at,families(name)')
       .eq('id', id)
       .maybeSingle()
+    if (seen) {
+      void openPerson(seen, options)
+      const { data } = await request
+      if (data) setSelectedPerson((current) => current?.id === id ? data as Person : current)
+      return
+    }
 
+    document.body.classList.add('is-opening')
+    const { data, error } = await request
+    document.body.classList.remove('is-opening')
     if (error) return showMessage(friendlyError(error.message), 'error')
     if (data) await openPerson(data as Person, options)
   }

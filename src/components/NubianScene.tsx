@@ -72,12 +72,13 @@ function currentPhase(): Phase {
 
 const stars = [[40, 30], [118, 12], [210, 40], [300, 16], [392, 36], [470, 10], [560, 30], [610, 8], [742, 20], [800, 44], [880, 14], [960, 34], [1050, 10], [1140, 38]]
 
-export default function NubianScene() {
-  const [phase, setPhase] = useState<Phase>(currentPhase)
+export default function NubianScene({ phase: fixedPhase }: { phase?: Phase }) {
+  const [phase, setPhase] = useState<Phase>(fixedPhase ?? currentPhase)
   useEffect(() => {
+    if (fixedPhase) return
     const timer = window.setInterval(() => setPhase(currentPhase()), 5 * 60 * 1000)
     return () => window.clearInterval(timer)
-  }, [])
+  }, [fixedPhase])
 
   return (
     <svg className={`nubian-scene phase-${phase}`} viewBox="0 0 1200 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">

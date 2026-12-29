@@ -100,7 +100,23 @@ function KinGroup({ type, rows, onSelect, className = '', title }: { type: strin
   </div>
 }
 
+/** One parent with their own father and mother directly above, so it is clear whose parents they are. */
+function KinBranch({ side, parent, elders, onSelect }: { side: 'father' | 'mother'; parent: KinshipRow; elders: KinshipRow[]; onSelect: (focus: Focus) => void }) {
+  const owner = side === 'father' ? 'الأب' : 'الأم'
+  const title = elders.length === 2 ? `والدا ${owner}` : elders[0]?.gender === 'female' ? `والدة ${owner}` : `والد ${owner}`
+  return <div className={`kin-branch kin-branch-${side}`}>
+    {elders.length > 0 && <>
+      <div className="kin-group-title"><span>{title}</span></div>
+      <div className="kin-nodes kin-elders">{elders.map((row) => <KinNode key={row.related_person_id} row={row} onSelect={onSelect} />)}</div>
+      <i className="kin-branch-stem" aria-hidden="true" />
+    </>}
+    <KinNode row={parent} onSelect={onSelect} />
+  </div>
+}
+
 const extendedTypes = ['paternal_uncle','paternal_aunt','maternal_uncle','maternal_aunt','paternal_parent_sibling','maternal_parent_sibling','parent_sibling','paternal_uncle_child','paternal_aunt_child','maternal_uncle_child','maternal_aunt_child','cousin','nephew','niece','great_grandparent','great_grandchild','guardian','other']
+
+const seenTrees = new Map<string, KinshipRow[]>()
 
 const parentRank = (row: KinshipRow) => row.gender === 'male' ? 0 : 1
 
@@ -124,7 +140,9 @@ export default function KinshipRelationshipNetwork({ personId, personName, perso
     let cancelled = false
     async function load() {
       if (!supabase) { setLoading(false); return }
-      setLoading(true)
+      const known = seenTrees.get(focus.id)
+      if (known) setShown({ focus, rows: known })
+      setLoading(!known)
 
       const [smart, extended] = await Promise.all([
         supabase.rpc('get_person_kinship', { p_person_id: focus.id }),
@@ -133,7 +151,9 @@ export default function KinshipRelationshipNetwork({ personId, personName, perso
       const extendedRows = extended.error ? [] : (extended.data ?? []) as KinshipRow[]
 
       if (!cancelled && !smart.error) {
-        setShown({ focus, rows: dedupeRows([...(smart.data ?? []) as KinshipRow[], ...extendedRows]) })
+        const rows = dedupeRows([...(smart.data ?? []) as KinshipRow[], ...extendedRows])
+        seenTrees.set(focus.id, rows)
+        setShown({ focus, rows })
         setSmartAvailable(true)
         setExtendedAvailable(!extended.error)
         setLoading(false)
@@ -185,12 +205,27 @@ export default function KinshipRelationshipNetwork({ personId, personName, perso
   const hasExtended = extendedTypes.some((type) => of(type).length > 0)
   const current = shown?.focus ?? focus
   const siblings = of('sibling')
+  const parents = of('parent')
+  const grandparents = of('grandparent')
+  const father = parents.length <= 2 ? parents.find((row) => row.gender === 'male') : undefined
+  const mother = parents.length <= 2 ? parents.find((row) => row.gender === 'female') : undefined
+  const fatherSide = grandparents.filter((row) => row.relation_detail === 'من جهة الأب')
+  const motherSide = grandparents.filter((row) => row.relation_detail === 'من جهة الأم')
+  const unplacedGrandparents = grandparents.filter((row) => !fatherSide.includes(row) && !motherSide.includes(row))
 
   return <>
     {!shown ? <div className="empty-state compact">جارٍ رسم الشجرة…</div> : <>
       <div className={`kinship-map door-tree${loading ? ' is-moving' : ''}`} key={current.id} aria-busy={loading}>
-        <KinGroup type="grandparent" rows={of('grandparent')} onSelect={select} />
-        <KinGroup type="parent" rows={of('parent')} onSelect={select} className="kin-top" />
+        {father && mother && grandparents.length > 0 ? <>
+          <KinGroup type="grandparent" rows={unplacedGrandparents} onSelect={select} />
+          <div className="kin-ancestry">
+            <KinBranch side="father" parent={father} elders={fatherSide} onSelect={select} />
+            <KinBranch side="mother" parent={mother} elders={motherSide} onSelect={select} />
+          </div>
+        </> : <>
+          <KinGroup type="grandparent" rows={grandparents} onSelect={select} title={father && !mother ? 'والدا الأب' : mother && !father ? 'والدا الأم' : undefined} />
+          <KinGroup type="parent" rows={parents} onSelect={select} className="kin-top" />
+        </>}
 
         <div className="kin-self" ref={selfRef} data-person-id={current.id}>
           <Portrait className="kin-self-ring" gender={current.gender} name={current.name} />

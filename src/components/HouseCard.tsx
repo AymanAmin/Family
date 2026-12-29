@@ -29,9 +29,9 @@ type Props = {
   onOpen: () => void
 }
 
-/** A family drawn as its own Nubian house. Colours and reliefs come from the id, so a house never changes. */
-export default function HouseCard({ householdId, husbandId, title, husbandName, subtitle, onOpen }: Props) {
-  const seed = seedOf(householdId)
+/** The house drawing alone. Colours and reliefs come from the key, so a house never changes. */
+export function HousePicture({ seedKey }: { seedKey: string }) {
+  const seed = seedOf(seedKey)
   const { wall, trim, second } = palettes[seed % palettes.length]
   const relief = (seed >> 3) % 4
   const side = (seed >> 5) % 4
@@ -42,19 +42,26 @@ export default function HouseCard({ householdId, husbandId, title, husbandName, 
       ? 'M42 112V30h10V22h8V30h12V18h16V30h12V22h8V30h10V112Z'
       : 'M42 112V32Q42 26 50 26H60Q62 14 80 14T100 26H110Q118 26 118 32V112Z'
   return (
+    <svg viewBox="0 0 160 116" aria-hidden="true" focusable="false">
+      <path d="M10 112V52H150V112Z" fill={wall} />
+      <path d="M10 52H42V57H10ZM118 52H150V57H118Z" fill={trim} />
+      <path d={gate} fill={wall} />
+      <path d="M42 112V40h2.500V112ZM115.500 112V40H118V112Z" fill={second} opacity=".55" />
+      <Relief kind={relief} x={52} y={37} width={56} trim={trim} second={second} />
+      <Relief kind={side} x={12} y={64} width={28} trim={trim} second={second} />
+      <Relief kind={side} x={120} y={64} width={28} trim={trim} second={second} />
+      <path d="M20 96V86a6 6 0 0 1 12 0V96ZM128 96V86a6 6 0 0 1 12 0V96Z" fill={second} />
+      <path d="M57 112V74a23 23 0 0 1 46 0V112Z" fill={trim} />
+    </svg>
+  )
+}
+
+/** A family drawn as its own Nubian house. */
+export default function HouseCard({ householdId, husbandId, title, husbandName, subtitle, onOpen }: Props) {
+  return (
     <button className="house-card" type="button" data-person-id={husbandId} data-person-name={husbandName} onClick={onOpen}>
       <span className="house-picture">
-        <svg viewBox="0 0 160 116" aria-hidden="true" focusable="false">
-          <path d="M10 112V52H150V112Z" fill={wall} />
-          <path d="M10 52H42V57H10ZM118 52H150V57H118Z" fill={trim} />
-          <path d={gate} fill={wall} />
-          <path d="M42 112V40h2.500V112ZM115.500 112V40H118V112Z" fill={second} opacity=".55" />
-          <Relief kind={relief} x={52} y={37} width={56} trim={trim} second={second} />
-          <Relief kind={side} x={12} y={64} width={28} trim={trim} second={second} />
-          <Relief kind={side} x={120} y={64} width={28} trim={trim} second={second} />
-          <path d="M20 96V86a6 6 0 0 1 12 0V96ZM128 96V86a6 6 0 0 1 12 0V96Z" fill={second} />
-          <path d="M57 112V74a23 23 0 0 1 46 0V112Z" fill={trim} />
-        </svg>
+        <HousePicture seedKey={householdId} />
         <Portrait gender="male" name={husbandName} className="house-door" />
       </span>
       <span className="house-copy"><strong>{title}</strong><small>{subtitle}</small></span>

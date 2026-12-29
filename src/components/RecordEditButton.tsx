@@ -349,7 +349,7 @@ export default function RecordEditButton({
   return (
     <>
       <div className="record-action-group">
-        {canShare && <RecordShareButton entityType={entityType as 'families' | 'people'} recordId={recordId} />}
+        {canShare && <RecordShareButton entityType={entityType as 'families' | 'people'} recordId={recordId} name={String(initialData.full_name ?? initialData.name ?? '')} />}
         {canEdit && <button className="record-edit-trigger" type="button" onClick={resetAndOpen}>تعديل</button>}
         {archiveButton && !dangerSlot && archiveButton}
       </div>

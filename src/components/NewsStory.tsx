@@ -58,7 +58,7 @@ export default function NewsStory({ story, variant, sessionUserId, isAdmin, onOp
         {place && <p className="story-place">{place}</p>}
         {story.people.length > 0 && <p className="story-people">{story.people.map((person) => <button key={person.id || person.name} type="button" onClick={() => person.id && onOpenPerson(person.id)}>{person.name}</button>)}</p>}
         <div className="story-actions">
-          <EventShareButton compact event={{ id: story.id, event_type: story.event_type, title: story.title, description: story.description, event_date: story.event_date, location_name: story.location_name, family_name: story.family_name, people: story.people.map((person) => person.name) }} />
+          <EventShareButton event={{ id: story.id, event_type: story.event_type, title: story.title, description: story.description, event_date: story.event_date, location_name: story.location_name, family_name: story.family_name, people: story.people.map((person) => person.name) }} />
           <RecordEditButton
             entityType="events"
             recordId={story.id}

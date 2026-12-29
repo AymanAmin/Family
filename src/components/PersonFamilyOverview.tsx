@@ -44,6 +44,9 @@ function fallbackRelationType(type: string, currentIsSource: boolean) {
   return type
 }
 
+/** Relatives already seen this session, shown at once while the latest version loads. */
+const seenRows = new Map<string, KinshipRow[]>()
+
 export default function PersonFamilyOverview({ personId, personName, personGender, sessionUserId, isAdmin = false, onOpenPerson, onChanged }: Props) {
   const [rows, setRows] = useState<KinshipRow[]>([])
   const [loading, setLoading] = useState(true)
@@ -56,7 +59,9 @@ export default function PersonFamilyOverview({ personId, personName, personGende
 
   const load = useCallback(async () => {
     if (!supabase) return
-    setLoading(true)
+    const known = seenRows.get(personId)
+    setRows(known ?? [])
+    setLoading(!known)
     const kinship = await supabase.rpc('get_person_kinship', { p_person_id: personId })
 
     if (!kinship.error) {
@@ -67,6 +72,7 @@ export default function PersonFamilyOverview({ personId, personName, personGende
         const current = deduped.get(key)
         if (!current || (current.is_inferred && !row.is_inferred)) deduped.set(key, row)
       })
+      seenRows.set(personId, [...deduped.values()])
       setRows([...deduped.values()])
       setLoading(false)
       return

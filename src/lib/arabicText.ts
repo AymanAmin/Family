@@ -24,6 +24,14 @@ export const shortName = (fullName: string) => {
   return words.slice(0, compound ? 3 : 2).join(' ')
 }
 
+/** The kinship result as people say it: "منيرة سالم عمة راشد حمد". */
+export function kinshipSentence(fromName: string, toName: string, label: string) {
+  const from = shortName(fromName)
+  const to = shortName(toName)
+  const sentence = relationSentence(label, from)
+  return sentence ? `${to} ${sentence}` : `${to} بالنسبة إلى ${from}: ${label}`
+}
+
 /**
  * Turns an engine label ("ابن العم") into the everyday possessive ("ابن عم خالد").
  * Returns null for labels that cannot be joined to a name safely.

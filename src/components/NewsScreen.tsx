@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import NewsStory from './NewsStory'
+import { readSaved, save } from '../lib/savedData'
 import GazetteMasthead from './GazetteMasthead'
 import { HeritageIcon } from './Heritage'
 import { eventFilters } from '../lib/eventTypes'
@@ -72,6 +73,8 @@ function cleanSearchTerm(value: string): string {
     .slice(0, 80)
 }
 
+type SavedNews = { items: NewsItem[]; hasMore: boolean }
+
 export default function NewsScreen({ onBack, onAdd, onOpenPerson }: Props) {
   const [items, setItems] = useState<NewsItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -108,7 +111,10 @@ export default function NewsScreen({ onBack, onAdd, onOpenPerson }: Props) {
       return
     }
 
-    append ? setLoadingMore(true) : setLoading(true)
+    const front = !append && !activeSearch && filterId === 'all'
+    const saved = front ? readSaved<SavedNews>('news') : null
+    if (saved) { setItems(saved.items); setHasMore(saved.hasMore) }
+    append ? setLoadingMore(true) : setLoading(!saved)
     setError('')
 
     let eventsQuery = supabase
@@ -163,7 +169,7 @@ export default function NewsScreen({ onBack, onAdd, onOpenPerson }: Props) {
       .range(offset, offset + PAGE_SIZE)
 
     if (result.error) {
-      setError('تعذر تحميل الأخبار الآن. حاول مرة أخرى.')
+      if (!saved) setError('تعذر تحميل الأخبار الآن. حاول مرة أخرى.')
       setLoading(false)
       setLoadingMore(false)
       return
@@ -194,6 +200,7 @@ export default function NewsScreen({ onBack, onAdd, onOpenPerson }: Props) {
 
     setItems((current) => append ? [...current, ...hydrated] : hydrated)
     setHasMore(fetched.length > PAGE_SIZE)
+    if (front) save('news', { items: hydrated, hasMore: fetched.length > PAGE_SIZE } satisfies SavedNews)
     setLoading(false)
     setLoadingMore(false)
   }, [activeSearch, filterId])

@@ -44,7 +44,7 @@ export function kinshipVisualEdgeLabel(from: KinshipPathStep, to: KinshipPathSte
 }
 
 /** How the next person on the road is described from the previous one: "أبوه", "زوجتها"… */
-function roadLabel(previous: KinshipPathStep, step: KinshipPathStep) {
+export function roadLabel(previous: KinshipPathStep, step: KinshipPathStep) {
   const pronoun = previous.gender === 'female' ? 'ها' : 'ه'
   const female = step.gender === 'female'
   if (step.relation_type === 'parent') return `${female ? 'أم' : 'أبو'}${pronoun}`

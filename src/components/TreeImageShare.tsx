@@ -1,227 +1,89 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { createTreeImage, downloadTreeImage, type TreeImageExport } from '../lib/treeImageExport'
-import '../tree-image-share.css'
+import { shortName } from '../lib/arabicText'
+import type { LineageShare } from '../share/cards'
+import type { SharePerson } from '../share/sheet'
+import { openShare, cleanUrl } from '../share/ShareSheet'
+import { HeritageIcon } from './Heritage'
 
-type ShareMode = 'network' | 'lineage'
+type Mode = 'network' | 'lineage'
 
-type Preview = TreeImageExport & {
-  url: string
-  mode: ShareMode
-  personName: string
+const textOf = (root: ParentNode | null | undefined, selector: string) => root?.querySelector<HTMLElement>(selector)?.textContent?.trim() ?? ''
+
+function personOf(element: Element, selector = 'strong'): SharePerson {
+  return { id: (element as HTMLElement).dataset.personId, gender: (element as HTMLElement).dataset.gender || null, name: textOf(element, selector) || element.textContent?.trim() || '' }
 }
 
-function detectMode(section: HTMLElement): ShareMode | null {
-  if (section.querySelector('.lineage-hierarchy')) return 'lineage'
-  if (section.querySelector('.kinship-map')) return 'network'
-  return null
-}
-
-function currentPersonName(section: HTMLElement, mode: ShareMode) {
-  if (mode === 'network') {
-    return section.querySelector<HTMLElement>('.kin-self strong')?.textContent?.trim() || 'شجرة العلاقات'
-  }
-
-  return section.querySelector<HTMLElement>('.lineage-focus-path button.current')?.textContent?.trim()
-    || section.querySelector<HTMLElement>('.lineage-root-node.current strong')?.textContent?.trim()
-    || section.querySelector<HTMLElement>('.lineage-root-node strong')?.textContent?.trim()
-    || 'هيكل النسب'
-}
-
-function captureElements(section: HTMLElement, mode: ShareMode) {
-  if (mode === 'lineage') {
-    const hierarchy = section.querySelector<HTMLElement>('.lineage-hierarchy')
-    return hierarchy ? [hierarchy] : []
-  }
-
-  const elements: HTMLElement[] = []
-  const map = section.querySelector<HTMLElement>('.kinship-map')
-  const extended = section.querySelector<HTMLElement>('.kin-extended-panel')
-  if (map) elements.push(map)
-  if (extended) elements.push(extended)
-  return elements
-}
-
-function currentShareUrl() {
-  const url = new URL(window.location.href)
-  const sensitiveKeys = ['access_token', 'refresh_token', 'provider_token', 'provider_refresh_token', 'code']
-  sensitiveKeys.forEach((key) => url.searchParams.delete(key))
-
-  if (url.hash && !url.hash.startsWith('#/')) {
-    const hash = url.hash.toLowerCase()
-    if (hash.includes('access_token=') || hash.includes('refresh_token=') || hash.includes('provider_token=')) {
-      url.hash = ''
+/** Reads the lineage exactly as opened on screen, so the picture holds the branches the reader chose. */
+function readLineage(root: HTMLElement): LineageShare | null {
+  const rootNode = root.querySelector('.lineage-root-node')
+  if (!rootNode) return null
+  const generations: SharePerson[][] = []
+  root.querySelectorAll<HTMLElement>('.lineage-expand-tree .lineage-expand-node').forEach((node) => {
+    const name = textOf(node, '.lineage-expand-copy strong')
+    if (!name) return
+    let depth = 0
+    for (let parent = node.parentElement; parent && !parent.classList.contains('lineage-expand-tree'); parent = parent.parentElement) {
+      if (parent.classList.contains('lineage-expand-households')) depth += 1
     }
+    (generations[depth] ??= []).push({ id: node.dataset.personId, gender: node.dataset.gender || null, name })
+  })
+  return {
+    root: { ...personOf(rootNode), gender: 'male' },
+    lineage: textOf(rootNode, 'em'),
+    spouses: [...root.querySelectorAll('.lineage-root-spouses .lineage-spouse-rail button strong')].map((item) => item.textContent?.trim() ?? '').filter(Boolean),
+    stats: [...root.querySelectorAll('.lineage-root-stats span')].map((item) => ({ value: textOf(item, 'b'), label: textOf(item, 'small') })),
+    path: [...root.querySelectorAll('.lineage-focus-path button')].map((item) => personOf(item)),
+    branches: [...root.querySelectorAll<HTMLElement>('.lineage-branch-strip > button')].map((item) => ({ ...personOf(item), name: item.dataset.personName || textOf(item, 'strong') })),
+    generations: generations.filter(Boolean),
   }
-
-  return url.toString()
 }
 
-function shareText(preview: Preview) {
-  const viewLabel = preview.mode === 'lineage' ? 'هيكل النسب' : 'شبكة العلاقات'
-  return [
-    `🌿 هذه شجرة عائلة ${preview.personName}.`,
-    `الصورة المرفقة تعرض ${viewLabel} على منصة صلة القرابة.`,
-    '',
-    'ساهم معنا في استكمال شجرة العائلة وحفظ تاريخها للأجيال القادمة. إذا لاحظت اسمًا أو علاقة ناقصة، أو معلومة تحتاج تصحيحًا، افتح الرابط وساهم بإضافة أو اقتراح البيانات الصحيحة.',
-    '',
-    `🔗 رابط الملف والشجرة: ${currentShareUrl()}`,
-  ].join('\n')
-}
-
+/** Adds the share button beside the tree heading for both tree views. */
 export default function TreeImageShare() {
-  const [section, setSection] = useState<HTMLElement | null>(null)
-  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null)
-  const [mode, setMode] = useState<ShareMode | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
-  const [preview, setPreview] = useState<Preview | null>(null)
+  const [target, setTarget] = useState<HTMLElement | null>(null)
 
   useEffect(() => {
     let frame = 0
-    function locate() {
-      window.cancelAnimationFrame(frame)
+    const locate = () => {
+      if (frame) return
       frame = window.requestAnimationFrame(() => {
-        const nextSection = document.querySelector<HTMLElement>('.kinship-section')
-        const nextTarget = nextSection?.querySelector<HTMLElement>('.kinship-heading-actions') ?? null
-        setSection(nextSection)
-        setPortalTarget(nextTarget)
-        setMode(nextSection ? detectMode(nextSection) : null)
+        frame = 0
+        const section = document.querySelector<HTMLElement>('.kinship-section')
+        const ready = section?.querySelector('.lineage-hierarchy, .kinship-map')
+        setTarget(ready ? section?.querySelector<HTMLElement>('.kinship-heading-actions') ?? null : null)
       })
     }
-
     locate()
     const observer = new MutationObserver(locate)
     observer.observe(document.body, { childList: true, subtree: true })
-    return () => {
-      window.cancelAnimationFrame(frame)
-      observer.disconnect()
-    }
+    return () => { window.cancelAnimationFrame(frame); observer.disconnect() }
   }, [])
 
-  useEffect(() => () => {
-    if (preview?.url) URL.revokeObjectURL(preview.url)
-  }, [preview?.url])
-
-  useEffect(() => {
-    if (!preview) return
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = previous }
-  }, [preview])
-
-  const label = useMemo(() => mode === 'lineage' ? 'مشاركة هيكل النسب' : 'مشاركة شبكة العلاقات', [mode])
-  const previewShareText = useMemo(() => preview ? shareText(preview) : '', [preview])
-
-  function closePreview() {
-    if (preview?.url) URL.revokeObjectURL(preview.url)
-    setPreview(null)
-    setMessage('')
-  }
-
-  async function generate() {
-    if (!section || !mode || busy) return
-    const elements = captureElements(section, mode)
-    if (!elements.length) {
-      setMessage('لا يوجد مخطط ظاهر يمكن مشاركته الآن.')
+  function share() {
+    const section = target?.closest<HTMLElement>('.kinship-section')
+    if (!section) return
+    const hierarchy = section.querySelector<HTMLElement>('.lineage-hierarchy')
+    const mode: Mode = hierarchy ? 'lineage' : 'network'
+    if (mode === 'lineage') {
+      const lineage = readLineage(hierarchy!)
+      if (!lineage) return
+      const title = `نسب ${lineage.root.name}`
+      openShare({
+        title, text: `${title}\nلاحظت اسمًا ناقصًا؟ افتح الرابط وأضفه.`, url: cleanUrl(), fileName: title,
+        render: async () => (await import('../share/cards')).lineageCard(lineage),
+      })
       return
     }
-
-    setBusy(true)
-    setMessage('جارٍ بناء صورة PNG قابلة للمشاركة…')
-    try {
-      const personName = currentPersonName(section, mode)
-      const image = await createTreeImage({ mode, personName, elements })
-      if (preview?.url) URL.revokeObjectURL(preview.url)
-      const url = URL.createObjectURL(image.blob)
-      setPreview({ ...image, url, mode, personName })
-      setMessage('')
-    } catch (error) {
-      console.error('tree image generation failed', error)
-      setMessage(error instanceof Error ? error.message : 'تعذر إنشاء صورة PNG على هذا الجهاز.')
-    } finally {
-      setBusy(false)
-    }
+    const self = section.querySelector<HTMLElement>('.kin-self')
+    const id = self?.dataset.personId
+    if (!id) return
+    const title = `شجرة ${shortName(textOf(self, 'strong'))}`
+    openShare({
+      title, text: `${title}\nلاحظت اسمًا ناقصًا؟ افتح الرابط وأضفه.`, url: cleanUrl(`#/person/${id}`), fileName: title,
+      render: async () => (await import('../share/cards')).treeCard(id),
+    })
   }
 
-  function downloadPreview() {
-    if (!preview) return
-    downloadTreeImage(preview.blob, preview.fileName)
-    setMessage('✓ تم تنزيل صورة PNG إلى الجهاز. يمكنك فتحها من التنزيلات أو معرض الصور.')
-  }
-
-  async function sharePreview() {
-    if (!preview) return
-    setMessage('')
-    try {
-      const viewLabel = preview.mode === 'lineage' ? 'هيكل النسب' : 'شبكة العلاقات'
-      const title = `شجرة عائلة ${preview.personName} — ${viewLabel}`
-      const file = new File([preview.blob], preview.fileName, { type: 'image/png', lastModified: Date.now() })
-      const fileOnlyData: ShareData = { files: [file] }
-      const shareData: ShareData = { title, text: shareText(preview), files: [file] }
-      const nav = navigator as Navigator & { canShare?: (data?: ShareData) => boolean }
-
-      if (!navigator.share || (nav.canShare && !nav.canShare(fileOnlyData))) {
-        setMessage('هذا المتصفح لا يسمح بمشاركة الملفات مباشرة. نزّل PNG ثم شاركه من معرض الصور أو واتساب.')
-        return
-      }
-
-      await navigator.share(shareData)
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return
-      console.error('tree image share failed', error)
-      setMessage('تعذر فتح نافذة المشاركة. نزّل PNG ثم شاركه من معرض الصور أو واتساب.')
-    }
-  }
-
-  const launcher = portalTarget && mode ? createPortal(
-    <button
-      type="button"
-      className="tree-image-share-launcher"
-      disabled={busy}
-      onClick={() => void generate()}
-      aria-label={label}
-    >
-      <span aria-hidden="true">↗</span>
-      {busy ? 'جارٍ إنشاء PNG…' : 'مشاركة كصورة'}
-    </button>,
-    portalTarget,
-  ) : null
-
-  return <>
-    {launcher}
-    {!preview && message && section && createPortal(<div className="tree-image-share-inline-message" role="status">{message}</div>, section)}
-    {preview && createPortal(
-      <div className="tree-image-share-overlay" role="dialog" aria-modal="true" aria-labelledby="tree-share-preview-title">
-        <section className="tree-image-share-dialog">
-          <header>
-            <div>
-              <span>جاهزة للمشاركة</span>
-              <h2 id="tree-share-preview-title">{preview.mode === 'lineage' ? 'صورة هيكل النسب' : 'صورة شبكة العلاقات'}</h2>
-              <p>شجرة عائلة {preview.personName} · PNG بجودة {preview.width.toLocaleString('en-US')} × {preview.height.toLocaleString('en-US')}</p>
-            </div>
-            <button type="button" className="tree-image-share-close" onClick={closePreview} aria-label="إغلاق">×</button>
-          </header>
-
-          <div className="tree-image-share-preview">
-            <img src={preview.url} alt={preview.mode === 'lineage' ? `هيكل نسب ${preview.personName}` : `شبكة علاقات ${preview.personName}`} />
-          </div>
-
-          <div className="tree-image-share-copy" aria-label="النص المرفق مع المشاركة">
-            <strong>النص المرفق مع الصورة</strong>
-            <p>{previewShareText}</p>
-          </div>
-
-          {message && <div className="tree-image-share-message" role="status" aria-live="polite">{message}</div>}
-
-          <footer>
-            <button type="button" className="primary" onClick={() => void sharePreview()}><span aria-hidden="true">↗</span> مشاركة الصورة والنص</button>
-            <button type="button" onClick={downloadPreview}><span aria-hidden="true">↓</span> تنزيل PNG</button>
-          </footer>
-          <small className="tree-image-share-note">تُرفق عند المشاركة رسالة توضح اسم شجرة العائلة مع رابط الملف ودعوة للمساعدة في استكمال الأسماء والعلاقات وتصحيح المعلومات. يُرتب هيكل النسب حسب الأجيال في صفوف واضحة لتكون الصورة مقروءة عند المشاركة.</small>
-        </section>
-      </div>,
-      document.body,
-    )}
-  </>
+  return target ? createPortal(<button type="button" className="tree-image-share-launcher" onClick={share}><HeritageIcon name="share" />مشاركة</button>, target) : null
 }

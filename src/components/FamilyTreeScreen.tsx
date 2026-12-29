@@ -336,7 +336,6 @@ export default function FamilyTreeScreen({ initialPersonId, onOpenPerson, onAddP
                     toName={kinshipResult.to_name}
                     relationshipLabel={kinshipResult.relationship_label}
                     relationshipDetail={kinshipResult.relationship_detail}
-                    degree={kinshipResult.degree}
                     viaMarriage={kinshipResult.via_marriage}
                     isBloodRelation={kinshipResult.is_blood_relation}
                     path={path}

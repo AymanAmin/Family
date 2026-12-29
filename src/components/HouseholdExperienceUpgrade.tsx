@@ -1,26 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Portrait } from './Heritage'
+import { fetchHouseholdPage, knownHouseholds, type DirectoryHousehold } from '../lib/directoryData'
+import { openShare } from '../share/ShareSheet'
+import { HeritageIcon, Portrait } from './Heritage'
 import HouseCard from './HouseCard'
 import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
 import { childrenCount, descendantsCount, generationsCount, wivesCount } from '../lib/arabicText'
-import HouseholdShareTools, { clearHouseholdShareParam, householdIdFromLocation } from './HouseholdShareTools'
+import { clearHouseholdShareParam, householdIdFromLocation, householdShareUrl } from '../lib/householdUrl'
 import '../household-experience.css'
 
 type Gender = 'male' | 'female' | null
-
-type HouseholdListRow = {
-  household_id: string
-  display_name: string
-  husband_person_id: string
-  husband_name: string
-  spouse_count: number
-  child_count: number
-  spouse_names: string[]
-  lineage_name: string | null
-  branch_name: string | null
-  total_count: number
-}
 
 type Person = {
   id: string
@@ -78,21 +67,6 @@ function numberValue(value: unknown): number {
   return Number.isFinite(parsed) ? parsed : 0
 }
 
-function normalizeHousehold(item: Record<string, unknown>): HouseholdListRow {
-  return {
-    household_id: String(item.household_id ?? ''),
-    display_name: String(item.display_name ?? ''),
-    husband_person_id: String(item.husband_person_id ?? ''),
-    husband_name: String(item.husband_name ?? ''),
-    spouse_count: numberValue(item.spouse_count),
-    child_count: numberValue(item.child_count),
-    spouse_names: Array.isArray(item.spouse_names) ? item.spouse_names.map(String) : [],
-    lineage_name: typeof item.lineage_name === 'string' ? item.lineage_name : null,
-    branch_name: typeof item.branch_name === 'string' ? item.branch_name : null,
-    total_count: numberValue(item.total_count),
-  }
-}
-
 function displayLineage(value: string | null | undefined): string {
   if (!value) return 'النسب غير مكتمل بعد'
   return value.replace(/^عائلة\s+/, 'نسب ')
@@ -135,20 +109,14 @@ function openPerson(id: string): void {
 }
 
 function HouseholdHomePreview({ onOpen }: { onOpen: (id: string) => void }) {
-  const [rows, setRows] = useState<HouseholdListRow[]>([])
-  const [loading, setLoading] = useState(true)
+  const [rows, setRows] = useState<DirectoryHousehold[]>(() => knownHouseholds('')?.rows.slice(0, 6) ?? [])
+  const [loading, setLoading] = useState(() => !rows.length)
 
   useEffect(() => {
-    if (!supabase) {
-      setLoading(false)
-      return
-    }
     let cancelled = false
-    void supabase.rpc('list_households_v1', { p_query: null, p_limit: 6, p_offset: 0 }).then(({ data }) => {
-      if (cancelled) return
-      setRows((data ?? []).map((item: unknown) => normalizeHousehold(item as Record<string, unknown>)))
-      setLoading(false)
-    })
+    // Same page and cache as the families screen, so opening it afterwards is instant.
+    void fetchHouseholdPage(0, '').then((page) => { if (!cancelled) setRows(page.rows.slice(0, 6)) })
+      .catch((): void => undefined).finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
   }, [])
 
@@ -271,18 +239,24 @@ function HouseholdProfile({ householdId, onClose }: { householdId: string; onClo
           {[wivesCount(spouseGroups.length), childrenCount(directChildrenCount), descendantCount > directChildrenCount ? descendantsCount(descendantCount) : '', generationDepth > 1 ? generationsCount(generationDepth) : ''].filter(Boolean).join(' · ')}
         </p>
 
-        <HouseholdShareTools
-          householdId={householdId}
-          householdName={householdName}
-          husbandName={husband.full_name}
-          lineageName={lineageName}
-          branchName={branchName}
-          spouseCount={spouseGroups.length}
-          directChildrenCount={directChildrenCount}
-          descendantCount={descendantCount}
-          generationDepth={generationDepth}
-          groups={groups.map((group) => ({ spouseName: group.spouseName, children: group.children.map((child) => ({ name: child.name })), unassigned: group.unassigned }))}
-        />
+        <div className="household-share-actions">
+          <button type="button" className="household-share-image" onClick={() => openShare({
+            title: householdName,
+            text: [householdName, [lineageName, branchName].filter(Boolean).join(' · ')].filter(Boolean).join('\n'),
+            url: householdShareUrl(householdId),
+            fileName: householdName,
+            render: async () => (await import('../share/cards')).householdCard({
+              id: householdId,
+              husband: { id: husband.id, name: husband.full_name, gender: husband.gender ?? 'male' },
+              lineage: [lineageName, branchName].filter(Boolean).join(' · '),
+              wives: spouseGroups.length, children: directChildrenCount, descendants: descendantCount, generations: generationDepth,
+              groups: groups.map((group) => ({
+                wife: group.unassigned || !group.spouseName ? null : { id: group.spouseId ?? undefined, name: group.spouseName, gender: group.spouseGender ?? 'female' },
+                children: group.children.map((child) => ({ id: child.id, name: child.name, gender: child.gender })),
+              })),
+            }),
+          })}><HeritageIcon name="share" /><b>مشاركة الأسرة</b></button>
+        </div>
 
 
         <section className="household-marriages-section">

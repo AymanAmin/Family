@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { readSaved, save } from '../lib/savedData'
 import { Portrait } from './Heritage'
 import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
@@ -115,19 +116,23 @@ export default function TopAncestorsScreen() {
       return
     }
 
-    setLoading(true)
+    const saved = readSaved<TopAncestor[]>('ancestors')
+    if (saved) setAncestors(saved)
+    setLoading(!saved)
     setMessage('')
     const { data, error } = await supabase.rpc('get_public_top_ancestors')
     setLoading(false)
     setLoaded(true)
 
     if (error) {
+      if (saved) return
       setAncestors([])
       setMessage('تعذر تحميل الأجداد الأعلى الآن. أعد المحاولة بعد تحديث الصفحة.')
       return
     }
 
     setAncestors((data ?? []) as TopAncestor[])
+    save('ancestors', data ?? [])
   }, [])
 
   useEffect(() => {

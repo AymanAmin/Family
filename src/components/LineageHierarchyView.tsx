@@ -373,7 +373,7 @@ export default function LineageHierarchyView({ personId, personName, onOpenPerso
     const cyclic = ancestry.has(person.person_id)
     const nextAncestry = new Set(ancestry).add(person.person_id)
 
-    return <div className={`lineage-expand-node depth-${Math.min(depth, 6)} ${isCurrent ? 'current' : ''}`} key={`${person.person_id}-${depth}`}>
+    return <div className={`lineage-expand-node depth-${Math.min(depth, 6)} ${isCurrent ? 'current' : ''}`} key={`${person.person_id}-${depth}`} data-person-id={person.person_id} data-gender={person.gender ?? ''}>
       <div className={`lineage-expand-card ${person.spouses.length ? 'has-spouses' : ''}`}>
         <button
           type="button"
@@ -432,7 +432,7 @@ export default function LineageHierarchyView({ personId, personName, onOpenPerso
   return <section className="lineage-hierarchy" aria-label={`هيكل نسب ${personName}`}>
     <div className="lineage-hierarchy-overview">
       <div className="lineage-root-family">
-        <button type="button" className={`lineage-root-node ${context.root_person_id === personId ? 'current' : ''}`} onClick={() => onOpenPerson(context.root_person_id)}>
+        <button type="button" data-person-id={context.root_person_id} className={`lineage-root-node ${context.root_person_id === personId ? 'current' : ''}`} onClick={() => onOpenPerson(context.root_person_id)}>
           <small>الجد الأعلى</small>
           <Portrait className="lineage-portrait" gender="male" name={context.root_name} />
           <strong>{context.root_name}</strong>
@@ -451,7 +451,7 @@ export default function LineageHierarchyView({ personId, personName, onOpenPerso
       <small>مسارك داخل النسب</small>
       <div>{focusPath.map((item, index) => <span key={item.person_id}>
         {index > 0 && <i>←</i>}
-        <button type="button" className={item.person_id === personId ? 'current' : ''} onClick={() => onOpenPerson(item.person_id)}>{item.full_name}</button>
+        <button type="button" data-person-id={item.person_id} className={item.person_id === personId ? 'current' : ''} onClick={() => onOpenPerson(item.person_id)}>{item.full_name}</button>
       </span>)}</div>
     </div>}
 
@@ -464,6 +464,9 @@ export default function LineageHierarchyView({ personId, personName, onOpenPerso
         {branches.map((branch) => <button
           type="button"
           key={branch.person_id}
+          data-person-id={branch.person_id}
+          data-person-name={branch.full_name}
+          data-gender={branch.gender ?? ''}
           className={`${branch.person_id === selectedBranchId ? 'active' : ''} ${branch.person_id === context.branch_person_id ? 'focus-branch' : ''}`}
           onClick={() => void selectBranch(branch)}
         >

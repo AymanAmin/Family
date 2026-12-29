@@ -1,41 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { fetchHouseholdPage, fetchPeoplePage, knownHouseholds, knownPeople, type DirectoryHousehold, type DirectoryPerson } from '../lib/directoryData'
+export type { DirectoryPerson } from '../lib/directoryData'
 import { HeritageIcon, Portrait } from './Heritage'
 import HouseCard from './HouseCard'
 import { supabase } from '../lib/supabase'
 import { childrenCount, wivesCount } from '../lib/arabicText'
 import VerifiedBadge from './VerifiedBadge'
 
-type RelatedFamily = { name?: string } | { name?: string }[] | null
-
-export type DirectoryPerson = {
-  id: string
-  full_name: string
-  gender: 'male' | 'female' | null
-  birth_year: number | null
-  is_deceased: boolean
-  death_date: string | null
-  is_verified: boolean
-  description: string | null
-  status: 'pending' | 'approved' | 'rejected'
-  family_id: string | null
-  family_name?: string | null
-  families?: RelatedFamily
-  created_by: string
-  created_at: string
-}
-
-export type DirectoryHousehold = {
-  household_id: string
-  display_name: string
-  husband_person_id: string
-  husband_name: string
-  spouse_count: number
-  child_count: number
-  spouse_names: string[]
-  lineage_name: string | null
-  branch_name: string | null
-  total_count: number
-}
 
 type Props = {
   initialTerm?: string
@@ -44,52 +15,6 @@ type Props = {
 }
 
 type Tab = 'all' | 'people' | 'families'
-type PeoplePage = { rows: DirectoryPerson[]; count: number | null; hasMore: boolean }
-type HouseholdPage = { rows: DirectoryHousehold[]; count: number | null; hasMore: boolean }
-
-const PAGE_SIZE = 8
-const CACHE_TTL = 45_000
-const peopleCache = new Map<string, PeoplePage & { savedAt: number }>()
-const householdCache = new Map<string, HouseholdPage & { savedAt: number }>()
-
-function cacheKey(term: string, page: number, scope = 'all') {
-  return `${term.trim().toLocaleLowerCase('ar')}::${page}::${scope}`
-}
-
-function normalizePerson(item: Record<string, unknown>): DirectoryPerson {
-  return {
-    id: String(item.id ?? ''),
-    full_name: String(item.full_name ?? ''),
-    gender: item.gender === 'male' || item.gender === 'female' ? item.gender : null,
-    birth_year: typeof item.birth_year === 'number' ? item.birth_year : null,
-    is_deceased: Boolean(item.is_deceased),
-    death_date: typeof item.death_date === 'string' ? item.death_date : null,
-    is_verified: Boolean(item.is_verified),
-    description: typeof item.description === 'string' ? item.description : null,
-    status: item.status === 'pending' || item.status === 'rejected' ? item.status : 'approved',
-    family_id: typeof item.family_id === 'string' ? item.family_id : null,
-    family_name: typeof item.family_name === 'string' ? item.family_name : null,
-    families: (item.families as RelatedFamily | undefined) ?? null,
-    created_by: String(item.created_by ?? ''),
-    created_at: String(item.created_at ?? ''),
-  }
-}
-
-function normalizeHousehold(item: Record<string, unknown>): DirectoryHousehold {
-  return {
-    household_id: String(item.household_id ?? ''),
-    display_name: String(item.display_name ?? ''),
-    husband_person_id: String(item.husband_person_id ?? ''),
-    husband_name: String(item.husband_name ?? ''),
-    spouse_count: Number(item.spouse_count ?? 0) || 0,
-    child_count: Number(item.child_count ?? 0) || 0,
-    spouse_names: Array.isArray(item.spouse_names) ? item.spouse_names.map(String) : [],
-    lineage_name: typeof item.lineage_name === 'string' ? item.lineage_name : null,
-    branch_name: typeof item.branch_name === 'string' ? item.branch_name : null,
-    total_count: Number(item.total_count ?? 0) || 0,
-  }
-}
-
 function PhotoFilterIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
@@ -118,90 +43,17 @@ function HouseholdCard({ item, onOpen }: { item: DirectoryHousehold; onOpen: (it
   return <HouseCard householdId={item.household_id} husbandId={item.husband_person_id} title={item.display_name} husbandName={item.husband_name} subtitle={counts} onOpen={() => onOpen(item)} />
 }
 
-function hasNextPage(receivedLength: number, count: number | null, from: number) {
-  return receivedLength > PAGE_SIZE || (count != null && from + PAGE_SIZE < count)
-}
 
-async function fetchPeoplePage(page: number, queryTerm: string, photoOnly = false, forceFresh = false): Promise<PeoplePage> {
-  if (!supabase) return { rows: [], count: null, hasMore: false }
-  const key = cacheKey(queryTerm, page, photoOnly ? 'photo' : 'all')
-  const cached = peopleCache.get(key)
-  if (!forceFresh && cached && Date.now() - cached.savedAt < CACHE_TTL) return cached
-
-  const from = page * PAGE_SIZE
-  const normalizedTerm = queryTerm.trim()
-
-  // Preserve the smart Arabic-name RPC for the normal directory. When the
-  // photo filter is active we query people directly so pagination/counts are
-  // calculated by the database against photo_url rather than filtered in UI.
-  if (normalizedTerm && !photoOnly) {
-    const smart = await supabase.rpc('search_directory_people', { p_query: normalizedTerm, p_limit: PAGE_SIZE + 1, p_offset: from })
-    if (!smart.error) {
-      const received = (smart.data ?? []).map((item: unknown) => normalizePerson(item as Record<string, unknown>))
-      const value: PeoplePage = { rows: received.slice(0, PAGE_SIZE), count: null, hasMore: received.length > PAGE_SIZE }
-      peopleCache.set(key, { ...value, savedAt: Date.now() })
-      return value
-    }
-  }
-
-  const to = from + PAGE_SIZE
-  let query = supabase
-    .from('people')
-    .select('id,full_name,gender,birth_year,is_deceased,death_date,is_verified,description,status,family_id,created_by,created_at,families(name)', { count: 'planned' })
-    .eq('status', 'approved')
-  if (photoOnly) query = query.not('photo_url', 'is', null)
-  if (normalizedTerm) query = query.ilike('full_name', `%${normalizedTerm}%`)
-  const result = await query.order(normalizedTerm ? 'full_name' : 'created_at', { ascending: Boolean(normalizedTerm) }).range(from, to)
-
-  if (result.error) {
-    let fallback = supabase
-      .from('people')
-      .select('id,full_name,gender,birth_year,is_deceased,death_date,description,status,family_id,created_by,created_at', { count: 'planned' })
-      .eq('status', 'approved')
-    if (photoOnly) fallback = fallback.not('photo_url', 'is', null)
-    if (normalizedTerm) fallback = fallback.ilike('full_name', `%${normalizedTerm}%`)
-    const fallbackResult = await fallback.order(normalizedTerm ? 'full_name' : 'created_at', { ascending: Boolean(normalizedTerm) }).range(from, to)
-    if (fallbackResult.error) throw fallbackResult.error
-    const received = (fallbackResult.data ?? []).map((item) => normalizePerson(item as unknown as Record<string, unknown>))
-    const value: PeoplePage = { rows: received.slice(0, PAGE_SIZE), count: fallbackResult.count ?? null, hasMore: hasNextPage(received.length, fallbackResult.count ?? null, from) }
-    peopleCache.set(key, { ...value, savedAt: Date.now() })
-    return value
-  }
-
-  const received = (result.data ?? []).map((item) => normalizePerson(item as unknown as Record<string, unknown>))
-  const value: PeoplePage = { rows: received.slice(0, PAGE_SIZE), count: result.count ?? null, hasMore: hasNextPage(received.length, result.count ?? null, from) }
-  peopleCache.set(key, { ...value, savedAt: Date.now() })
-  return value
-}
-
-async function fetchHouseholdPage(page: number, queryTerm: string, forceFresh = false): Promise<HouseholdPage> {
-  if (!supabase) return { rows: [], count: null, hasMore: false }
-  const key = cacheKey(queryTerm, page)
-  const cached = householdCache.get(key)
-  if (!forceFresh && cached && Date.now() - cached.savedAt < CACHE_TTL) return cached
-
-  const from = page * PAGE_SIZE
-  const { data, error } = await supabase.rpc('list_households_v1', {
-    p_query: queryTerm.trim() || null,
-    p_limit: PAGE_SIZE + 1,
-    p_offset: from,
-  })
-  if (error) throw error
-  const received = (data ?? []).map((item: unknown) => normalizeHousehold(item as Record<string, unknown>))
-  const count = received[0]?.total_count ?? (page === 0 ? 0 : null)
-  const value: HouseholdPage = {
-    rows: received.slice(0, PAGE_SIZE),
-    count,
-    hasMore: received.length > PAGE_SIZE || (count != null && from + PAGE_SIZE < count),
-  }
-  householdCache.set(key, { ...value, savedAt: Date.now() })
-  return value
+/** People-only and families-only addresses open on their own list, without loading the other one. */
+function dedicatedTab(): Tab | null {
+  const screen = new URL(window.location.href).searchParams.get('screen')
+  return screen === 'directory-people' ? 'people' : screen === 'directory-families' ? 'families' : null
 }
 
 export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', onOpenPerson }: Props) {
   const [term, setTerm] = useState(initialTerm)
   const [submittedTerm, setSubmittedTerm] = useState(initialTerm.trim())
-  const [tab, setTab] = useState<Tab>(initialTab)
+  const [tab, setTab] = useState<Tab>(() => dedicatedTab() ?? initialTab)
   const [photoOnly, setPhotoOnly] = useState(false)
   const [people, setPeople] = useState<DirectoryPerson[]>([])
   const [households, setHouseholds] = useState<DirectoryHousehold[]>([])
@@ -214,37 +66,52 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
   const [loading, setLoading] = useState(false)
   const [loadingMore, setLoadingMore] = useState<'people' | 'families' | null>(null)
   const [error, setError] = useState('')
+  const [householdsLoading, setHouseholdsLoading] = useState(false)
   const requestRef = useRef(0)
+  const householdRequestRef = useRef(0)
+  const peoplePageRef = useRef(0)
+  const householdPageRef = useRef(0)
+  peoplePageRef.current = peoplePage
+  householdPageRef.current = householdPage
   const debounceRef = useRef<number | null>(null)
 
-  const reload = useCallback(async (queryTerm: string, photoOnlyFilter = false, forceFresh = false) => {
+  const loadPeople = useCallback(async (queryTerm: string, photoOnlyFilter: boolean, fresh = false) => {
     if (!supabase) return
-    if (forceFresh) {
-      peopleCache.clear()
-      householdCache.clear()
-    }
     const requestId = ++requestRef.current
-    setLoading(true)
+    const known = knownPeople(queryTerm, photoOnlyFilter)
+    const show = (page: { rows: DirectoryPerson[]; count: number | null; hasMore: boolean }) => {
+      setPeople(page.rows); setPeopleCount(page.count); setPeopleHasMore(page.hasMore); setPeoplePage(0)
+    }
+    show(known ?? { rows: [], count: null, hasMore: false })
+    setLoading(!known)
     setError('')
     try {
-      const [peopleResult, householdResult] = await Promise.all([
-        fetchPeoplePage(0, queryTerm, photoOnlyFilter, forceFresh),
-        fetchHouseholdPage(0, queryTerm, forceFresh),
-      ])
-      if (requestId !== requestRef.current) return
-      setPeople(peopleResult.rows)
-      setPeopleCount(peopleResult.count)
-      setPeopleHasMore(peopleResult.hasMore)
-      setPeoplePage(0)
-      setHouseholds(householdResult.rows)
-      setHouseholdCount(householdResult.count)
-      setHouseholdHasMore(householdResult.hasMore)
-      setHouseholdPage(0)
+      const result = await fetchPeoplePage(0, queryTerm, photoOnlyFilter, fresh)
+      // Keep the list as it is when the reader has already asked for more of it.
+      if (requestId === requestRef.current && peoplePageRef.current === 0) show(result)
     } catch (err) {
-      if (requestId !== requestRef.current) return
-      setError(err instanceof Error ? err.message : 'تعذر تحميل الدليل.')
+      if (requestId === requestRef.current && !known) setError(err instanceof Error ? err.message : 'تعذر تحميل الدليل.')
     } finally {
       if (requestId === requestRef.current) setLoading(false)
+    }
+  }, [])
+
+  const loadHouseholds = useCallback(async (queryTerm: string, fresh = false) => {
+    if (!supabase) return
+    const requestId = ++householdRequestRef.current
+    const known = knownHouseholds(queryTerm)
+    const show = (page: { rows: DirectoryHousehold[]; count: number | null; hasMore: boolean }) => {
+      setHouseholds(page.rows); setHouseholdCount(page.count); setHouseholdHasMore(page.hasMore); setHouseholdPage(0)
+    }
+    show(known ?? { rows: [], count: null, hasMore: false })
+    setHouseholdsLoading(!known)
+    try {
+      const result = await fetchHouseholdPage(0, queryTerm, fresh)
+      if (requestId === householdRequestRef.current && householdPageRef.current === 0) show(result)
+    } catch (err) {
+      if (requestId === householdRequestRef.current && !known) setError(err instanceof Error ? err.message : 'تعذر تحميل الأسر.')
+    } finally {
+      if (requestId === householdRequestRef.current) setHouseholdsLoading(false)
     }
   }, [])
 
@@ -253,10 +120,15 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
     setTerm(initialTerm)
     setSubmittedTerm(value)
     setPhotoOnly(false)
-    void reload(value, false, true)
-  }, [initialTerm, reload])
+  }, [initialTerm])
 
-  useEffect(() => setTab(initialTab), [initialTab])
+  // Each list loads by itself, and only when it is on screen: families must not hold people back.
+  const showPeople = tab === 'all' || tab === 'people'
+  const showHouseholds = tab === 'all' || tab === 'families'
+  useEffect(() => { if (showPeople) void loadPeople(submittedTerm, photoOnly, true) }, [showPeople, submittedTerm, photoOnly, loadPeople])
+  useEffect(() => { if (showHouseholds) void loadHouseholds(submittedTerm) }, [showHouseholds, submittedTerm, loadHouseholds])
+
+  useEffect(() => setTab(dedicatedTab() ?? initialTab), [initialTab])
   useEffect(() => () => { if (debounceRef.current) window.clearTimeout(debounceRef.current) }, [])
 
   function updateTerm(value: string) {
@@ -266,7 +138,6 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
     if (normalized.length === 1) return
     debounceRef.current = window.setTimeout(() => {
       setSubmittedTerm(normalized)
-      void reload(normalized, photoOnly)
     }, 360)
   }
 
@@ -276,20 +147,17 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
     const value = term.trim()
     if (value.length === 1) return
     setSubmittedTerm(value)
-    void reload(value, photoOnly)
   }
 
   function clearSearch() {
     if (debounceRef.current) window.clearTimeout(debounceRef.current)
     setTerm('')
     setSubmittedTerm('')
-    void reload('', photoOnly)
   }
 
   function togglePhotoFilter() {
     const next = !photoOnly
     setPhotoOnly(next)
-    void reload(submittedTerm, next)
   }
 
   function openHousehold(item: DirectoryHousehold) {
@@ -323,8 +191,6 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
     }
   }
 
-  const showPeople = tab === 'all' || tab === 'people'
-  const showHouseholds = tab === 'all' || tab === 'families'
   const waitingForSecondCharacter = term.trim().length === 1
   const peopleHeading = submittedTerm
     ? `نتائج «${submittedTerm}»${photoOnly ? ' بصورة' : ''}`
@@ -347,7 +213,7 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
         {waitingForSecondCharacter && <div className="directory-search-tip">اكتب حرفًا ثانيًا لبدء البحث السريع.</div>}
         {tab !== 'families' && (
           <div className="directory-photo-filter-row" aria-label="فلتر الأفراد">
-            <button className={`directory-photo-filter${photoOnly ? ' active' : ''}`} type="button" aria-pressed={photoOnly} disabled={loading} onClick={togglePhotoFilter}>
+            <button className={`directory-photo-filter${photoOnly ? ' active' : ''}`} type="button" aria-pressed={photoOnly} onClick={togglePhotoFilter}>
               <PhotoFilterIcon />
               <span>من لديهم صورة</span>
               {photoOnly && <span className="directory-photo-filter-check" aria-hidden="true">✓</span>}
@@ -362,14 +228,11 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
       </div>
 
       {error && <div className="directory-inline-error" role="alert">{error}</div>}
-      {loading ? (
-        <div className="directory-skeleton-list" aria-label="جارٍ تحميل الدليل">{Array.from({ length: 5 }).map((_, index) => <span key={index} />)}</div>
-      ) : (
-        <div className="directory-result-stack" aria-live="polite">
+      <div className="directory-result-stack" aria-live="polite">
           {showPeople && (
             <section className="directory-result-section">
               <header><div><span>الأفراد</span><h2>{peopleHeading}</h2></div>{peopleCount != null && <strong>{peopleCount}</strong>}</header>
-              {people.length ? <div className="directory-person-list">{people.map((item) => <PersonCard key={item.id} item={item} onOpen={onOpenPerson} />)}</div> : <div className="directory-empty">{photoOnly ? 'لا توجد نتائج لأشخاص لديهم صورة.' : 'لا توجد نتائج أشخاص مطابقة.'}</div>}
+              {loading && !people.length ? <div className="directory-person-list arch-skeleton" aria-label="جارٍ التحميل">{Array.from({ length: 9 }, (_, index) => <span key={index} />)}</div> : people.length ? <div className="directory-person-list">{people.map((item) => <PersonCard key={item.id} item={item} onOpen={onOpenPerson} />)}</div> : <div className="directory-empty">{photoOnly ? 'لا توجد نتائج لأشخاص لديهم صورة.' : 'لا توجد نتائج أشخاص مطابقة.'}</div>}
               {peopleHasMore && <button className="directory-more" type="button" disabled={loadingMore === 'people'} onClick={() => void loadMore('people')}>{loadingMore === 'people' ? 'جارٍ التحميل…' : 'عرض المزيد من الأشخاص'}</button>}
             </section>
           )}
@@ -377,12 +240,11 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
           {showHouseholds && (
             <section className="directory-result-section family-results household-results">
               <header><div><span>الأسر</span><h2>{submittedTerm ? 'الأسر المطابقة' : 'أسر البلد'}</h2></div>{householdCount != null && <strong>{householdCount}</strong>}</header>
-              {households.length ? <div className="house-village">{households.map((item) => <HouseholdCard key={item.household_id} item={item} onOpen={openHousehold} />)}</div> : <div className="directory-empty">لا توجد أسر مطابقة.</div>}
+              {householdsLoading && !households.length ? <div className="house-village arch-skeleton houses" aria-label="جارٍ التحميل">{Array.from({ length: 6 }, (_, index) => <span key={index} />)}</div> : households.length ? <div className="house-village">{households.map((item) => <HouseholdCard key={item.household_id} item={item} onOpen={openHousehold} />)}</div> : <div className="directory-empty">لا توجد أسر مطابقة.</div>}
               {householdHasMore && <button className="directory-more" type="button" disabled={loadingMore === 'families'} onClick={() => void loadMore('families')}>{loadingMore === 'families' ? 'جارٍ تحميل المزيد…' : 'عرض المزيد من الأسر'}</button>}
             </section>
           )}
-        </div>
-      )}
+      </div>
     </section>
   )
 }

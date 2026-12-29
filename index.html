@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#b77914" />
-    <meta name="description" content="صلة — منصة العائلة وصلة القرابة." />
+    <meta name="theme-color" content="#14506E" />
+    <meta name="description" content="صلة القرابة — سجل أهل القرية: الأفراد والأسر والأخبار وشجرة النسب." />
     <meta name="application-name" content="صلة" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="صلة" />
-    <link rel="manifest" href="/Family/manifest.webmanifest?v=rgba1" />
-    <link rel="preload" as="image" href="/Family/brand/sila-approved-v4.jpg" fetchpriority="high" />
-    <link rel="icon" type="image/jpeg" href="/Family/brand/sila-approved-v4.jpg" />
-    <link rel="apple-touch-icon" href="/Family/icons/apple-touch-icon.png?v=rgba1" />
+    <link rel="manifest" href="/Family/manifest.webmanifest?v=nubia1" />
+    <link rel="icon" href="/Family/icons/favicon.ico?v=nubia1" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/Family/brand/sila-mark.svg?v=nubia1" />
+    <link rel="apple-touch-icon" href="/Family/icons/apple-touch-icon.png?v=nubia1" />
     <title>صلة القرابة</title>
     <style>
       #sila-splash {
@@ -22,81 +22,43 @@
         inset: 0;
         display: grid;
         place-items: center;
-        overflow: hidden;
-        background:
-          radial-gradient(circle at 14% 14%, rgba(239, 190, 86, .20), transparent 23rem),
-          radial-gradient(circle at 88% 84%, rgba(183, 121, 20, .12), transparent 22rem),
-          linear-gradient(180deg, #fffdf8 0%, #fff5df 100%);
-        opacity: 1;
-        visibility: visible;
-        transition: opacity .38s ease, visibility .38s ease;
+        background: #14506E;
+        color: #FFFAF0;
+        transition: opacity .3s ease, visibility .3s ease;
       }
-      #sila-splash::before,
       #sila-splash::after {
         position: absolute;
-        width: min(64vw, 360px);
-        aspect-ratio: 1;
-        border: 1px solid rgba(183, 121, 20, .14);
-        border-radius: 50%;
+        inset: auto 0 0;
+        height: 24px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cpath d='M0 24 12 4 24 24Z' fill='%23E9B04A'/%3E%3Cpath d='M24 24 36 4 48 24Z' fill='%23C4602B'/%3E%3C/svg%3E") repeat-x center / 48px 24px;
         content: '';
       }
-      #sila-splash::before { top: -18%; left: -18%; }
-      #sila-splash::after { right: -22%; bottom: -20%; }
-      #sila-splash.sila-splash-hide {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
+      #sila-splash.sila-splash-hide { opacity: 0; visibility: hidden; pointer-events: none; }
+      .sila-splash-inner { display: grid; justify-items: center; gap: 12px; text-align: center; }
+      .sila-splash-inner img { display: block; width: min(46vw, 184px); height: auto; aspect-ratio: 1; }
+      .sila-splash-inner strong { font: 800 28px/1.3 'Cairo Variable', Tahoma, sans-serif; }
+      .sila-splash-inner span { color: #CFE2EB; font: 500 16px/1.5 'Cairo Variable', Tahoma, sans-serif; }
+      @keyframes splash-gate { from { opacity: 0; transform: translateY(26px) scale(.86); } }
+      @keyframes splash-text { from { opacity: 0; transform: translateY(12px); } }
+      @keyframes splash-frieze { to { background-position: calc(50% + 48px) 0; } }
+      @media (prefers-reduced-motion: no-preference) {
+        .sila-splash-inner img { animation: splash-gate .6s cubic-bezier(.2,1.1,.35,1) backwards; }
+        .sila-splash-inner strong { animation: splash-text .45s ease-out .22s backwards; }
+        .sila-splash-inner span { animation: splash-text .45s ease-out .32s backwards; }
+        #sila-splash::after { animation: splash-frieze 1.4s linear infinite; }
       }
-      .sila-splash-inner {
-        position: relative;
-        display: grid;
-        width: min(72vw, 330px);
-        place-items: center;
-        padding: 18px;
-      }
-      .sila-splash-inner img {
-        display: block;
-        width: 100%;
-        height: auto;
-        border-radius: 30px;
-        box-shadow: 0 26px 72px rgba(126, 79, 8, .20);
-      }
-      .sila-splash-loader {
-        width: 62px;
-        height: 4px;
-        margin-top: 24px;
-        overflow: hidden;
-        border-radius: 99px;
-        background: rgba(183, 121, 20, .16);
-      }
-      .sila-splash-loader::after {
-        display: block;
-        width: 48%;
-        height: 100%;
-        border-radius: inherit;
-        background: linear-gradient(90deg, #b77914, #e3ad42);
-        content: '';
-        animation: silaSplashMove 1.05s ease-in-out infinite alternate;
-      }
-      @keyframes silaSplashMove { to { transform: translateX(-108%); } }
-      @media (max-width: 430px) {
-        .sila-splash-inner { width: min(70vw, 286px); padding: 12px; }
-        .sila-splash-inner img { border-radius: 26px; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .sila-splash-loader::after { animation: none; }
-        #sila-splash { transition-duration: .01ms; }
-      }
+      @media (prefers-reduced-motion: reduce) { #sila-splash { transition-duration: .01ms; } }
     </style>
-    <script type="module" crossorigin src="/Family/assets/index-BL_EzaOZ.js"></script>
+    <script type="module" crossorigin src="/Family/assets/index-CVNUEYfq.js"></script>
     <link rel="modulepreload" crossorigin href="/Family/assets/jsx-runtime-Cut7sifM.js">
-    <link rel="stylesheet" crossorigin href="/Family/assets/index-B8j72fBD.css">
+    <link rel="stylesheet" crossorigin href="/Family/assets/index-jnie5-_j.css">
   </head>
   <body>
     <div id="sila-splash" role="status" aria-label="جارٍ فتح صلة القرابة">
       <div class="sila-splash-inner">
-        <img src="/Family/brand/sila-approved-v4.jpg" alt="شعار صلة القرابة" fetchpriority="high" decoding="sync" />
-        <span class="sila-splash-loader" aria-hidden="true"></span>
+        <img src="/Family/brand/sila-mark.svg?v=nubia1" width="184" height="184" alt="" fetchpriority="high" decoding="sync" />
+        <strong>صلة القرابة</strong>
+        <span>سجل أهل القرية</span>
       </div>
     </div>
     <div id="root"></div>

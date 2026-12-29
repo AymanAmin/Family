@@ -438,7 +438,6 @@ footer { width: 100% !important; max-width: 1120px !important; margin: 24px auto
 
 /* ================= phone and tablet: behaves like a native app ================= */
 @media (max-width: 900px) {
-  html, body { overscroll-behavior-y: none !important; }
   .topbar { position: fixed !important; inset: 0 0 auto !important; z-index: 1200 !important; display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; height: calc(var(--bar-h) + var(--safe-t)) !important; min-height: 0 !important; margin: 0 !important; padding: var(--safe-t) 12px 0 10px !important; border-radius: 0 !important; }
   .desktop-nav, .account-copy { display: none !important; }
   .app-shell { padding: 0 !important; }

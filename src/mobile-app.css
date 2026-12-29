@@ -52,9 +52,9 @@
       max(14px, env(safe-area-inset-right))
       8px
       max(14px, env(safe-area-inset-left));
-    border-bottom: 1px solid rgb(12 77 61 / 8%);
+    border-bottom: 1px solid rgb(14 55 75 / 8%);
     background: rgb(250 252 251 / 88%);
-    box-shadow: 0 6px 24px rgb(7 56 45 / 7%);
+    box-shadow: 0 6px 24px rgb(10 39 53 / 7%);
     backdrop-filter: blur(22px) saturate(145%);
     -webkit-backdrop-filter: blur(22px) saturate(145%);
   }
@@ -68,7 +68,7 @@
     width: 40px;
     height: 40px;
     border-radius: 14px;
-    box-shadow: 0 7px 18px rgb(15 96 75 / 20%);
+    box-shadow: 0 7px 18px rgb(18 68 93 / 20%);
   }
 
   .brand strong {
@@ -97,11 +97,11 @@
     min-height: 42px;
     place-items: center;
     padding: 0;
-    border: 1px solid #d8e6e0;
+    border: 1px solid #d8e1e6;
     border-radius: 50%;
     color: transparent;
     background: white;
-    box-shadow: 0 5px 16px rgb(7 56 45 / 8%);
+    box-shadow: 0 5px 16px rgb(10 39 53 / 8%);
     font-size: 0;
   }
 
@@ -135,11 +135,11 @@
     align-items: end;
     height: var(--mobile-nav-height);
     padding: 7px 7px 5px;
-    border: 1px solid rgb(15 96 75 / 10%);
+    border: 1px solid rgb(18 68 93 / 10%);
     border-radius: 24px;
     background: rgb(255 255 255 / 94%);
     box-shadow:
-      0 18px 55px rgb(7 56 45 / 20%),
+      0 18px 55px rgb(10 39 53 / 20%),
       inset 0 1px 0 rgb(255 255 255 / 90%);
     backdrop-filter: blur(24px) saturate(150%);
     -webkit-backdrop-filter: blur(24px) saturate(150%);
@@ -156,7 +156,7 @@
     gap: 2px;
     padding: 5px 2px 3px;
     border-radius: 17px;
-    color: #6b7d76;
+    color: #6b777d;
     font-size: .66rem;
     font-weight: 700;
     line-height: 1.15;
@@ -212,7 +212,7 @@
     border-radius: 50%;
     color: white;
     background: linear-gradient(145deg, var(--green-600), var(--green-950));
-    box-shadow: 0 10px 24px rgb(7 56 45 / 27%);
+    box-shadow: 0 10px 24px rgb(10 39 53 / 27%);
     font-size: 1.75rem;
     font-weight: 400;
   }
@@ -223,8 +223,8 @@
 
   .topbar nav button:nth-child(3).active::before {
     box-shadow:
-      0 10px 26px rgb(7 56 45 / 30%),
-      0 0 0 4px rgb(21 116 91 / 13%);
+      0 10px 26px rgb(10 39 53 / 30%),
+      0 0 0 4px rgb(22 84 115 / 13%);
   }
 
   .topbar nav button:nth-child(3).active::after {
@@ -247,7 +247,7 @@
     top: calc(var(--mobile-bar-height) + env(safe-area-inset-top) + 10px);
     padding: 12px 14px;
     border-radius: 17px;
-    box-shadow: 0 18px 50px rgb(7 56 45 / 17%);
+    box-shadow: 0 18px 50px rgb(10 39 53 / 17%);
   }
 
   .setup-warning {
@@ -298,7 +298,7 @@
     margin-bottom: 20px;
     padding: 5px;
     border-radius: 17px;
-    box-shadow: 0 10px 30px rgb(7 56 45 / 10%);
+    box-shadow: 0 10px 30px rgb(10 39 53 / 10%);
   }
 
   .search-bar input {
@@ -353,7 +353,7 @@
     border: 1px solid var(--border) !important;
     border-radius: 21px;
     background: white;
-    box-shadow: 0 10px 28px rgb(7 56 45 / 8%);
+    box-shadow: 0 10px 28px rgb(10 39 53 / 8%);
     scroll-snap-align: start;
   }
 
@@ -370,7 +370,7 @@
     margin-inline: 8px;
     padding-top: 28px;
     border-radius: 28px;
-    background: linear-gradient(180deg, #eaf4f0 0%, rgb(234 244 240 / 28%) 100%);
+    background: linear-gradient(180deg, #eaf1f4 0%, rgb(234 241 244 / 28%) 100%);
   }
 
   .section-title {
@@ -415,7 +415,7 @@
   .review-row,
   .auth-card {
     border-radius: var(--mobile-card-radius);
-    box-shadow: 0 10px 30px rgb(7 56 45 / 8%);
+    box-shadow: 0 10px 30px rgb(10 39 53 / 8%);
   }
 
   .data-card {
@@ -478,10 +478,10 @@
     grid-template-columns: repeat(3, 1fr);
     margin: 0 0 14px;
     padding: 5px;
-    border: 1px solid rgb(15 96 75 / 7%);
+    border: 1px solid rgb(18 68 93 / 7%);
     border-radius: 17px;
-    background: rgb(234 242 238 / 92%);
-    box-shadow: 0 8px 24px rgb(7 56 45 / 7%);
+    background: rgb(234 239 242 / 92%);
+    box-shadow: 0 8px 24px rgb(10 39 53 / 7%);
     backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
   }
@@ -493,7 +493,7 @@
   .data-form {
     gap: 16px;
     padding: 19px;
-    border-color: rgb(15 96 75 / 9%);
+    border-color: rgb(18 68 93 / 9%);
   }
 
   .data-form input,
@@ -515,7 +515,7 @@
     z-index: 10;
     min-height: 54px;
     border-radius: 16px;
-    box-shadow: 0 12px 28px rgb(7 56 45 / 22%);
+    box-shadow: 0 12px 28px rgb(10 39 53 / 22%);
   }
 
   .review-row {

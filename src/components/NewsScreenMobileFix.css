@@ -26,7 +26,7 @@
   border: 0 !important;
   border-top: 1px solid #ece7e1 !important;
   border-radius: 0 !important;
-  background: #fff !important;
+  background: #ffffff !important;
   box-shadow: none !important;
   transform: none !important;
 }
@@ -51,7 +51,7 @@
   border-top: 1px solid #ece7e1 !important;
   border-inline-end: 1px solid #ece7e1 !important;
   border-radius: 0 !important;
-  background: #fff !important;
+  background: #ffffff !important;
   box-shadow: none !important;
   transform: none !important;
 }
@@ -71,7 +71,7 @@
   padding: 0 8px !important;
   border: 0 !important;
   border-radius: 0 !important;
-  color: #293554 !important;
+  color: #294654 !important;
   background: transparent !important;
   box-shadow: none !important;
   transform: none !important;
@@ -84,8 +84,8 @@
   place-items: center !important;
   flex: 0 0 24px !important;
   border-radius: 8px !important;
-  color: #fff !important;
-  background: #35a38e !important;
+  color: #ffffff !important;
+  background: #357ea3 !important;
   font-size: .72rem !important;
   line-height: 1 !important;
 }

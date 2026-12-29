@@ -13,7 +13,7 @@
     max(12px, calc(env(safe-area-inset-top) + 10px))
     14px
     max(12px, calc(env(safe-area-inset-bottom) + 10px)) !important;
-  background: rgb(9 31 43 / 42%) !important;
+  background: rgb(9 32 43 / 42%) !important;
   backdrop-filter: blur(5px) !important;
 }
 
@@ -25,7 +25,7 @@
   overflow: hidden !important;
   margin: 0 auto !important;
   border-radius: 24px !important;
-  box-shadow: 0 28px 85px rgb(8 34 50 / 28%) !important;
+  box-shadow: 0 28px 85px rgb(9 36 49 / 28%) !important;
 }
 
 .record-edit-form {
@@ -144,7 +144,7 @@
   color: #fffdf8 !important;
   -webkit-text-fill-color: #fffdf8 !important;
   opacity: 1 !important;
-  text-shadow: 0 1px 3px rgb(20 28 45 / 58%) !important;
+  text-shadow: 0 1px 3px rgb(20 37 45 / 58%) !important;
 }
 
 .family-overview-count::before,
@@ -163,26 +163,26 @@
 
 /* Warm person editor: cream paper, soft sand borders and amber accents. */
 .record-edit-overlay.person-edit-overlay {
-  background: rgb(63 49 36 / 46%) !important;
+  background: rgb(63 47 36 / 46%) !important;
   backdrop-filter: blur(7px) saturate(.92) !important;
 }
 
 .record-edit-sheet.person-edit-sheet {
-  border: 1px solid #ead8be !important;
+  border: 1px solid #ead9be !important;
   background: linear-gradient(180deg, #fffdf8 0%, #fffaf1 58%, #fbf1e3 100%) !important;
-  box-shadow: 0 30px 90px rgb(74 52 30 / 30%) !important;
+  box-shadow: 0 30px 90px rgb(74 48 30 / 30%) !important;
 }
 
 .person-edit-sheet .record-edit-heading {
-  border-bottom: 1px solid #ead8be !important;
+  border-bottom: 1px solid #ead9be !important;
   background:
     radial-gradient(circle at 12% 10%, rgb(255 255 255 / 82%), transparent 8rem),
-    linear-gradient(135deg, #fff8ec 0%, #f7e7cf 100%) !important;
+    linear-gradient(135deg, #fff8ec 0%, #f7e8cf 100%) !important;
 }
 
 .person-edit-sheet .record-edit-heading span {
-  color: #a46e35 !important;
-  -webkit-text-fill-color: #a46e35 !important;
+  color: #a46135 !important;
+  -webkit-text-fill-color: #a46135 !important;
   font-weight: 900 !important;
 }
 
@@ -192,8 +192,8 @@
 }
 
 .person-edit-sheet .record-edit-heading > button {
-  border-color: #e7cfad !important;
-  color: #9a6534 !important;
+  border-color: #e7d1ad !important;
+  color: #9a5d34 !important;
   background: #fffaf2 !important;
 }
 
@@ -202,17 +202,17 @@
 }
 
 .person-edit-sheet .record-edit-form label > span {
-  color: #66513e !important;
-  -webkit-text-fill-color: #66513e !important;
+  color: #664e3e !important;
+  -webkit-text-fill-color: #664e3e !important;
   font-weight: 850 !important;
 }
 
 .person-edit-sheet .record-edit-form input,
 .person-edit-sheet .record-edit-form select,
 .person-edit-sheet .record-edit-form textarea {
-  border-color: #e8dac7 !important;
-  color: #4f4338 !important;
-  -webkit-text-fill-color: #4f4338 !important;
+  border-color: #e8dbc7 !important;
+  color: #4f4138 !important;
+  -webkit-text-fill-color: #4f4138 !important;
   background: #fffefa !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 72%) !important;
 }
@@ -220,34 +220,34 @@
 .person-edit-sheet .record-edit-form input:focus,
 .person-edit-sheet .record-edit-form select:focus,
 .person-edit-sheet .record-edit-form textarea:focus {
-  border-color: #c8955b !important;
+  border-color: #c89e5b !important;
   outline: none !important;
-  box-shadow: 0 0 0 4px rgb(200 149 91 / 14%) !important;
+  box-shadow: 0 0 0 4px rgb(200 158 91 / 14%) !important;
 }
 
 .person-edit-sheet .life-status-card {
-  border-color: #e7d7c1 !important;
+  border-color: #e7d8c1 !important;
   background: linear-gradient(135deg, #fffaf2, #fbf1e4) !important;
 }
 
 .person-edit-sheet .life-status-card.alive .life-status-icon {
-  color: #4f8170 !important;
-  background: #e7f1ea !important;
+  color: #4f7081 !important;
+  background: #e7eef1 !important;
 }
 
 .person-edit-sheet .life-status-card.deceased .life-status-icon {
-  color: #9a6b3f !important;
-  background: #f4e5d2 !important;
+  color: #9a633f !important;
+  background: #f4e7d2 !important;
 }
 
 .person-edit-sheet .life-status-copy strong {
-  color: #5c4937 !important;
-  -webkit-text-fill-color: #5c4937 !important;
+  color: #5c4637 !important;
+  -webkit-text-fill-color: #5c4637 !important;
 }
 
 .person-edit-sheet .life-status-copy small {
-  color: #8c7a69 !important;
-  -webkit-text-fill-color: #8c7a69 !important;
+  color: #8c7769 !important;
+  -webkit-text-fill-color: #8c7769 !important;
 }
 
 .person-edit-photo-launcher {
@@ -260,19 +260,19 @@
   padding: 10px 12px !important;
   border: 1px solid #e5cfac !important;
   border-radius: 17px !important;
-  color: #5d4936 !important;
+  color: #5d4636 !important;
   background:
     radial-gradient(circle at 92% 18%, rgb(255 255 255 / 84%), transparent 8rem),
     linear-gradient(135deg, #fff7e8, #f7ead7) !important;
-  box-shadow: 0 8px 22px rgb(121 83 45 / 8%) !important;
+  box-shadow: 0 8px 22px rgb(121 75 45 / 8%) !important;
   text-align: right !important;
   cursor: pointer !important;
 }
 
 .person-edit-photo-launcher:hover {
-  border-color: #cf9c62 !important;
+  border-color: #cfa562 !important;
   transform: translateY(-1px);
-  box-shadow: 0 11px 26px rgb(121 83 45 / 12%) !important;
+  box-shadow: 0 11px 26px rgb(121 75 45 / 12%) !important;
 }
 
 .person-edit-photo-launcher-icon {
@@ -283,8 +283,8 @@
   border-radius: 14px !important;
   color: #fffaf2 !important;
   -webkit-text-fill-color: #fffaf2 !important;
-  background: linear-gradient(145deg, #9b6939, #c89255) !important;
-  box-shadow: 0 8px 18px rgb(143 94 49 / 22%) !important;
+  background: linear-gradient(145deg, #9b6039, #c89c55) !important;
+  box-shadow: 0 8px 18px rgb(143 87 49 / 22%) !important;
   font-size: 1rem !important;
   font-weight: 900 !important;
 }
@@ -296,42 +296,42 @@
 }
 
 .person-edit-photo-launcher-copy strong {
-  color: #5b4633 !important;
-  -webkit-text-fill-color: #5b4633 !important;
+  color: #5b4333 !important;
+  -webkit-text-fill-color: #5b4333 !important;
   font-size: .76rem !important;
   font-weight: 900 !important;
 }
 
 .person-edit-photo-launcher-copy small {
-  color: #8b7662 !important;
-  -webkit-text-fill-color: #8b7662 !important;
+  color: #8b7262 !important;
+  -webkit-text-fill-color: #8b7262 !important;
   font-size: .61rem !important;
   line-height: 1.5 !important;
 }
 
 .person-edit-photo-launcher > b {
   padding: 7px 9px !important;
-  border: 1px solid #dfc49e !important;
+  border: 1px solid #dfc69e !important;
   border-radius: 11px !important;
-  color: #8c5e30 !important;
-  -webkit-text-fill-color: #8c5e30 !important;
+  color: #8c5530 !important;
+  -webkit-text-fill-color: #8c5530 !important;
   background: #fffaf1 !important;
   font-size: .61rem !important;
   white-space: nowrap !important;
 }
 
 .person-edit-sheet .record-edit-form > .primary {
-  border-color: #9e6a38 !important;
+  border-color: #9e6138 !important;
   color: #fffaf4 !important;
   -webkit-text-fill-color: #fffaf4 !important;
-  background: linear-gradient(135deg, #8c5d32, #b98349) !important;
-  box-shadow: 0 10px 24px rgb(130 84 43 / 20%) !important;
+  background: linear-gradient(135deg, #8c5632, #b98e49) !important;
+  box-shadow: 0 10px 24px rgb(130 78 43 / 20%) !important;
 }
 
 .person-edit-sheet .record-edit-message {
-  border-color: #e3caa7 !important;
-  color: #76512f !important;
-  -webkit-text-fill-color: #76512f !important;
+  border-color: #e3cca7 !important;
+  color: #764b2f !important;
+  -webkit-text-fill-color: #764b2f !important;
   background: #fff6e9 !important;
 }
 

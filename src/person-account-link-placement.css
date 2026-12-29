@@ -5,10 +5,10 @@
   gap: 12px;
   margin: 10px 0 14px;
   padding: 11px 12px;
-  border: 1px solid #cee2dc;
+  border: 1px solid #cedbe2;
   border-radius: 16px;
-  background: linear-gradient(145deg, #f8fcfa, #eef8f4);
-  box-shadow: 0 7px 20px rgb(31 88 72 / 6%);
+  background: linear-gradient(145deg, #f8fcfa, #eef5f8);
+  box-shadow: 0 7px 20px rgb(31 69 88 / 6%);
 }
 
 .person-link-account-card > div {
@@ -18,7 +18,7 @@
 .person-link-account-card strong {
   display: block;
   margin: 0;
-  color: #244a78;
+  color: #245c78;
   font-size: .76rem;
   line-height: 1.5;
 }
@@ -37,7 +37,7 @@
   font-size: .66rem;
   font-weight: 900;
   white-space: nowrap;
-  box-shadow: 0 6px 16px rgb(35 74 120 / 12%);
+  box-shadow: 0 6px 16px rgb(35 92 120 / 12%);
 }
 
 @media (max-width: 620px) {

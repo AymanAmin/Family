@@ -249,7 +249,7 @@ export default function TopAncestorsScreen() {
         <div className="top-ancestors-title">
           <span className="eyebrow">أصول شجرة العائلة</span>
           <h1>الأجداد الأعلى</h1>
-          <p>جميع الأصول المعتمدة التي تبدأ منها فروع النسب في المنصة. تتحدث هذه الشاشة تلقائيًا مع أي تعديل معتمد في العلاقات.</p>
+          <p>كبار العائلات الذين تبدأ منهم فروع النسب.</p>
         </div>
         <div className="top-ancestors-mark" aria-hidden="true"><span>ج</span><i /><b /></div>
       </header>

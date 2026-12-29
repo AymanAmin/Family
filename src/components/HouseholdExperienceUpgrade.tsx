@@ -151,7 +151,7 @@ function HouseholdHomePreview({ onOpen }: { onOpen: (id: string) => void }) {
 
   return <section className="section-block household-home-block">
     <div className="section-title">
-      <div><span className="eyebrow">دليل الأسر</span><h2>الأسر المنشأة تلقائيًا</h2></div>
+      <div><span className="eyebrow">دليل الأسر</span><h2>أسر القرية</h2></div>
       <button className="text-link" type="button" onClick={() => {
         const tab = [...document.querySelectorAll<HTMLButtonElement>('.directory-tabs button')].find((button) => button.textContent?.includes('الأسر'))
         if (tab) tab.click()

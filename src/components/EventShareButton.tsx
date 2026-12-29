@@ -45,7 +45,7 @@ const labels: Record<string, string> = {
   other: 'مناسبة',
 }
 
-const FONT_FAMILY = "'Noto Kufi Arabic', 'Noto Sans Arabic', Tahoma, Arial, sans-serif"
+const FONT_FAMILY = "'Cairo Variable', 'Noto Sans Arabic', Tahoma, Arial, sans-serif"
 
 function formatDate(value?: string | null) {
   if (!value) return 'التاريخ غير محدد'
@@ -61,43 +61,43 @@ function formatDate(value?: string | null) {
 function theme(type: string): Theme {
   if (type === 'death') {
     return {
-      top: '#173b64', bottom: '#315d79', paper: '#fffdf9', accent: '#7bc9bd', accent2: '#c5a36a',
-      ink: '#203f68', muted: '#60717c', soft: '#eef4f2', prayer: '#f3f0e8', darkHeader: true,
+      top: '#174a64', bottom: '#316179', paper: '#fffdf9', accent: '#7bafc9', accent2: '#c5a26a',
+      ink: '#205068', muted: '#60737c', soft: '#eef4f2', prayer: '#f3f0e8', darkHeader: true,
     }
   }
   if (type === 'wedding') {
     return {
-      top: '#f8eee5', bottom: '#fffaf5', paper: '#ffffff', accent: '#ef7a50', accent2: '#c89c52',
-      ink: '#203f68', muted: '#60717c', soft: '#f9e5d5', prayer: '#fff7ef', darkHeader: false,
+      top: '#f8eee5', bottom: '#fffaf5', paper: '#ffffff', accent: '#ef8550', accent2: '#c89b52',
+      ink: '#205068', muted: '#60737c', soft: '#f9e5d5', prayer: '#fff7ef', darkHeader: false,
     }
   }
   if (type === 'birth') {
     return {
-      top: '#d9f1ed', bottom: '#f8fcfa', paper: '#ffffff', accent: '#3e8b9a', accent2: '#ef9b61',
-      ink: '#203f68', muted: '#60717c', soft: '#e7f5f2', prayer: '#f0faf7', darkHeader: false,
+      top: '#d9e9f1', bottom: '#f8fcfa', paper: '#ffffff', accent: '#3e7b9a', accent2: '#ef9b61',
+      ink: '#205068', muted: '#60737c', soft: '#e7f0f5', prayer: '#f0f7fa', darkHeader: false,
     }
   }
   if (type === 'naming') {
     return {
-      top: '#eaf4ee', bottom: '#fffdf7', paper: '#ffffff', accent: '#4e8b7e', accent2: '#d7a95f',
-      ink: '#203f68', muted: '#60717c', soft: '#edf6f1', prayer: '#fbf8ee', darkHeader: false,
+      top: '#eaf1f4', bottom: '#fffdf7', paper: '#ffffff', accent: '#4e778b', accent2: '#d7a95f',
+      ink: '#205068', muted: '#60737c', soft: '#edf3f6', prayer: '#fbf8ee', darkHeader: false,
     }
   }
   if (type === 'graduation') {
     return {
-      top: '#203f68', bottom: '#4b8794', paper: '#fffdf9', accent: '#f5aa5c', accent2: '#7bc9bd',
-      ink: '#203f68', muted: '#60717c', soft: '#eef6f4', prayer: '#fff8ed', darkHeader: true,
+      top: '#205068', bottom: '#4b7c94', paper: '#fffdf9', accent: '#f5ba5c', accent2: '#7bafc9',
+      ink: '#205068', muted: '#60737c', soft: '#eef3f6', prayer: '#fff8ed', darkHeader: true,
     }
   }
   if (type === 'general') {
     return {
-      top: '#244a78', bottom: '#66b9b1', paper: '#fffdf9', accent: '#f5aa5c', accent2: '#66b9b1',
-      ink: '#203f68', muted: '#60717c', soft: '#edf6f4', prayer: '#fff8ef', darkHeader: true,
+      top: '#245c78', bottom: '#669db9', paper: '#fffdf9', accent: '#f5ba5c', accent2: '#669db9',
+      ink: '#205068', muted: '#60737c', soft: '#edf3f6', prayer: '#fff8ef', darkHeader: true,
     }
   }
   return {
-    top: '#376d82', bottom: '#77bdb2', paper: '#fffdf9', accent: '#f5aa5c', accent2: '#7bc9bd',
-    ink: '#203f68', muted: '#60717c', soft: '#edf6f4', prayer: '#f8f8f1', darkHeader: true,
+    top: '#376982', bottom: '#77a6bd', paper: '#fffdf9', accent: '#f5ba5c', accent2: '#7bafc9',
+    ink: '#205068', muted: '#60737c', soft: '#edf3f6', prayer: '#f8f8f1', darkHeader: true,
   }
 }
 
@@ -434,7 +434,7 @@ function drawMetaRow(
   const fitted = fitWrappedText(ctx, value, maxWidth, maxLines, 27, 22, 700)
   const lineHeight = fitted.size + 14
   drawMetaIcon(ctx, kind, iconX, y - 8, t.accent)
-  ctx.fillStyle = '#526b7b'
+  ctx.fillStyle = '#526d7b'
   setFont(ctx, 700, fitted.size)
   const next = drawLines(ctx, fitted.lines, textRight, y, lineHeight)
   return next + 11
@@ -459,7 +459,7 @@ function drawPeople(
     if (y > maxBottom - 38) break
     setFont(ctx, 700, 24)
     const line = ellipsize(ctx, `• ${name}`, 720)
-    ctx.fillStyle = '#3d7897'
+    ctx.fillStyle = '#3d7997'
     ctx.fillText(line, 930, y)
     y += 39
   }
@@ -518,7 +518,7 @@ function drawPrayerBox(ctx: CanvasRenderingContext2D, type: string, t: Theme) {
   }
 
   const secondary = fitWrappedText(ctx, b.secondary, 690, 2, 19, 16, 500)
-  ctx.fillStyle = '#65747e'
+  ctx.fillStyle = '#65767e'
   setFont(ctx, 500, secondary.size)
   let sy = Math.max(y + 157, py + 4)
   for (const line of secondary.lines) {
@@ -566,7 +566,7 @@ async function renderEventImage(event: EventShareData) {
   const cardH = 1092
   roundedRect(ctx, cardX, cardY, cardW, cardH, 52)
   ctx.fillStyle = t.paper
-  ctx.shadowColor = 'rgba(24,55,78,.16)'
+  ctx.shadowColor = 'rgba(24,60,78,.16)'
   ctx.shadowBlur = 36
   ctx.shadowOffsetY = 18
   ctx.fill()
@@ -610,7 +610,7 @@ async function renderEventImage(event: EventShareData) {
   y = drawLines(ctx, title.lines, 930, y, titleLineHeight)
 
   const dividerY = Math.max(500, y + 3)
-  ctx.strokeStyle = '#dce7e7'
+  ctx.strokeStyle = '#dce3e7'
   ctx.lineWidth = 2
   ctx.beginPath(); ctx.moveTo(126, dividerY); ctx.lineTo(930, dividerY); ctx.stroke()
   drawSparkle(ctx, 540, dividerY, 7, t.accent)
@@ -628,12 +628,12 @@ async function renderEventImage(event: EventShareData) {
 
   drawPrayerBox(ctx, event.event_type, t)
 
-  ctx.strokeStyle = '#dfe7e5'
+  ctx.strokeStyle = '#dfe4e7'
   ctx.lineWidth = 1.5
   ctx.beginPath(); ctx.moveTo(128, 1222); ctx.lineTo(952, 1222); ctx.stroke()
   drawLeafSprig(ctx, 286, 1261, t.accent, false)
   drawLeafSprig(ctx, 794, 1261, t.accent, true)
-  ctx.fillStyle = '#78898f'
+  ctx.fillStyle = '#78878f'
   setFont(ctx, 600, 20)
   ctx.textAlign = 'center'
   ctx.fillText('مشاركة من منصة صلة  •  sila family', 540, 1266)

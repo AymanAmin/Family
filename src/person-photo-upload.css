@@ -5,21 +5,21 @@
   align-items: center;
   min-height: 72px;
   padding: 12px;
-  border: 1px dashed #9fc8c1;
+  border: 1px dashed #9fbac8;
   border-radius: 16px;
-  color: var(--brand-navy-950, #173653);
+  color: var(--brand-navy-950, #173f53);
   background: #f8fcfb;
   cursor: pointer;
 }
 
 .person-photo-upload-picker:hover {
-  border-color: var(--brand-teal-600, #3d9387);
-  background: #f1faf7;
+  border-color: var(--brand-teal-600, #3d7693);
+  background: #f1f7fa;
 }
 
 .person-photo-upload-picker:focus-within {
-  border-color: var(--brand-teal-600, #3d9387);
-  box-shadow: 0 0 0 4px rgb(61 147 135 / 13%);
+  border-color: var(--brand-teal-600, #3d7693);
+  box-shadow: 0 0 0 4px rgb(61 118 147 / 13%);
 }
 
 .person-photo-upload-picker.is-busy {
@@ -42,8 +42,8 @@
   width: 44px;
   height: 44px;
   border-radius: 13px;
-  color: var(--brand-teal-700, #2f766d);
-  background: #e4f3ef;
+  color: var(--brand-teal-700, #2f5e76);
+  background: #e4eef3;
   font-size: 1.35rem;
   font-weight: 800;
 }

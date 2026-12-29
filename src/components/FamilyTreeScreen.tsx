@@ -241,20 +241,20 @@ export default function FamilyTreeScreen({ initialPersonId, onOpenPerson, onAddP
         <div>
           <span className="tree-kicker">شجرة صلة</span>
           <h1>النسب والعلاقات</h1>
-          <p>اختر شخصًا واحدًا لعرض أصله وفرعه وأقرب علاقاته، وافتح التفاصيل فقط عند الحاجة.</p>
+          <p>اختر شخصًا لترى والديه وأبناءه وأجداده.</p>
         </div>
       </header>
 
       <nav className="tree-mode-tabs" aria-label="أدوات شجرة العائلة">
-        <button type="button" className={mode === 'tree' ? 'active' : ''} onClick={() => setMode('tree')}><span>⌘</span><b>الشجرة</b><small>العلاقات حول شخص</small></button>
-        <button type="button" className={mode === 'path' ? 'active' : ''} onClick={() => setMode('path')}><span>↝</span><b>صلة القرابة</b><small>ما صلة شخص بآخر؟</small></button>
+        <button type="button" className={mode === 'tree' ? 'active' : ''} onClick={() => setMode('tree')}><b>الشجرة</b></button>
+        <button type="button" className={mode === 'path' ? 'active' : ''} onClick={() => setMode('path')}><b>صلة القرابة</b></button>
       </nav>
 
       {mode === 'tree' ? (
         <div className="tree-workspace">
           <section className="tree-focus-card">
-            <div className="tree-card-heading"><div><span>نقطة البداية</span><h2>اختر شخصًا</h2></div>{focus && <button type="button" onClick={() => onOpenPerson(focus.id)}>فتح الملف</button>}</div>
-            <PeoplePicker searchMode="broad" label="الشخص المحوري" value={focusId} onChange={(id) => { setFocusId(id); if (id && !fromId) setFromId(id) }} />
+            <div className="tree-card-heading"><div><h2>شجرة مَن تريد أن ترى؟</h2></div>{focus && <button type="button" onClick={() => onOpenPerson(focus.id)}>فتح الملف</button>}</div>
+            <PeoplePicker searchMode="broad" label="اكتب اسم الشخص" value={focusId} onChange={(id) => { setFocusId(id); if (id && !fromId) setFromId(id) }} />
             {focusLoading && <div className="tree-inline-loading">جارٍ تجهيز الشجرة…</div>}
             {focus && !focusLoading && (
               <div className="tree-focus-summary">

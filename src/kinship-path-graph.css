@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  color: #7b8b85;
+  color: #7b868b;
   font-size: .56rem;
   font-weight: 800;
 }
@@ -33,10 +33,10 @@
   position: relative;
   min-width: 660px;
   margin-inline: auto;
-  border: 1px solid #e1ebe7;
+  border: 1px solid #e1e8eb;
   border-radius: 21px;
   background:
-    radial-gradient(circle at 50% 0%, rgb(97 182 171 / 10%), transparent 36%),
+    radial-gradient(circle at 50% 0%, rgb(97 154 182 / 10%), transparent 36%),
     linear-gradient(180deg, #fbfdfc 0%, #f6faf8 100%);
 }
 
@@ -49,37 +49,37 @@
 
 .kinship-branch-edge {
   fill: none;
-  stroke: #b9d0c8;
+  stroke: #b9c8d0;
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .kinship-branch-edge.marriage {
-  stroke: #d0aa62;
+  stroke: #d0a662;
   stroke-width: 4;
 }
 
 .kinship-branch-edge-pill {
-  fill: #fff;
-  stroke: #d9e5e1;
+  fill: #ffffff;
+  stroke: #d9e1e5;
   stroke-width: 1.5;
 }
 
 .kinship-branch-edge.marriage + .kinship-branch-edge-pill {
   fill: #fff9ed;
-  stroke: #e6c887;
+  stroke: #e6c287;
 }
 
 .kinship-branch-edge-label {
-  fill: #315f56;
+  fill: #31505f;
   font-family: Tahoma, Arial, sans-serif;
   font-size: 13px;
   font-weight: 900;
 }
 
 .kinship-branch-edge-inferred {
-  fill: #9a7739;
+  fill: #9a6039;
   font-family: Tahoma, Arial, sans-serif;
   font-size: 9px;
   font-weight: 800;
@@ -95,11 +95,11 @@
   gap: 4px 10px;
   min-width: 0;
   padding: 11px 12px;
-  border: 2px solid #dce8e4;
+  border: 2px solid #dce4e8;
   border-radius: 18px;
   color: inherit;
   background: rgb(255 255 255 / 97%);
-  box-shadow: 0 7px 19px rgb(14 72 57 / 7%);
+  box-shadow: 0 7px 19px rgb(14 53 72 / 7%);
   text-align: right;
 }
 
@@ -111,7 +111,7 @@
   place-items: center;
   border-radius: 15px;
   color: var(--green-800);
-  background: #e2f0ea;
+  background: #e2ebf0;
   font-size: 1rem;
   font-weight: 900;
 }
@@ -132,18 +132,18 @@
 }
 
 .kinship-branch-node small {
-  color: #81918b;
+  color: #818c91;
   font-size: .56rem;
   font-weight: 800;
 }
 
 .kinship-branch-node.from {
   border-color: #75a5bd;
-  box-shadow: 0 8px 22px rgb(61 120 151 / 14%);
+  box-shadow: 0 8px 22px rgb(61 121 151 / 14%);
 }
 
 .kinship-branch-node.from > span {
-  color: #285c7d;
+  color: #28617d;
   background: #e8f2f7;
 }
 
@@ -158,7 +158,7 @@
 }
 
 .kinship-branch-node:focus-visible {
-  outline: 3px solid rgb(29 111 88 / 24%);
+  outline: 3px solid rgb(29 84 111 / 24%);
   outline-offset: 3px;
 }
 

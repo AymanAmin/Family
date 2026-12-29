@@ -5,7 +5,7 @@ import './home-shortcut-enhancements'
 const SECTIONS_SCREEN = 'menu'
 
 const sectionsIcon = `
-<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<svg data-sections-icon viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <rect x="3.5" y="3.5" width="5" height="5" rx="1" />
   <rect x="9.5" y="3.5" width="5" height="5" rx="1" />
   <rect x="15.5" y="3.5" width="5" height="5" rx="1" />
@@ -93,7 +93,7 @@ function enhanceMobileSectionsButton() {
   button.setAttribute('title', 'الأقسام')
 
   const icon = button.querySelector<HTMLElement>('.mobile-nav-icon')
-  if (icon && icon.dataset.sectionsIcon !== 'true') {
+  if (icon && !icon.querySelector('svg[data-sections-icon]')) {
     icon.dataset.sectionsIcon = 'true'
     icon.innerHTML = sectionsIcon
   }

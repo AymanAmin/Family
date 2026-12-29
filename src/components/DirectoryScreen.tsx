@@ -92,31 +92,11 @@ function displayLineage(value: string | null) {
   return value.replace(/^عائلة\s+/, 'نسب ')
 }
 
-function DirectoryGenderIcon({ gender }: { gender: DirectoryPerson['gender'] }) {
-  if (gender === 'female') {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="9" r="5" />
-        <path d="M12 14v7" />
-        <path d="M9 18h6" />
-      </svg>
-    )
-  }
-
-  if (gender === 'male') {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="10" cy="14" r="5" />
-        <path d="M13.5 10.5 20 4" />
-        <path d="M15 4h5v5" />
-      </svg>
-    )
-  }
-
+function DirectoryPersonIcon() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+      <circle cx="12" cy="8.2" r="4.2" />
+      <path d="M3.8 20.5c.5-4.6 3.6-7 8.2-7s7.7 2.4 8.2 7z" />
     </svg>
   )
 }
@@ -131,10 +111,10 @@ function PhotoFilterIcon() {
 }
 
 function PersonCard({ item, onOpen }: { item: DirectoryPerson; onOpen: (item: DirectoryPerson) => void }) {
-  const meta = [item.birth_year ? String(item.birth_year) : '', item.is_deceased ? 'متوفى' : '', item.description || ''].filter(Boolean).slice(0, 2).join(' · ')
+  const meta = [item.birth_year ? `مواليد ${item.birth_year}` : '', item.is_deceased ? (item.gender === 'female' ? 'متوفاة' : 'متوفى') : '', item.description || ''].filter(Boolean).slice(0, 2).join(' · ')
   return (
     <button className="directory-person-card" type="button" onClick={() => onOpen(item)}>
-      <span className={`directory-avatar ${item.gender === 'female' ? 'female' : ''}`}><DirectoryGenderIcon gender={item.gender} /></span>
+      <span className={`directory-avatar ${item.gender === 'female' ? 'female' : ''}`}><DirectoryPersonIcon /></span>
       <span className="directory-card-copy">
         <span className="verified-name-line"><strong>{item.full_name}</strong>{item.is_verified && <VerifiedBadge compact />}</span>
         <small>{meta || 'ملف شخص'}</small>
@@ -368,8 +348,8 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
   const showHouseholds = tab === 'all' || tab === 'families'
   const waitingForSecondCharacter = term.trim().length === 1
   const peopleHeading = submittedTerm
-    ? `نتائج «${submittedTerm}»${photoOnly ? ' بصور بروفايل' : ''}`
-    : photoOnly ? 'الأفراد الذين لديهم صور بروفايل' : 'أحدث الأفراد المعتمدين'
+    ? `نتائج «${submittedTerm}»${photoOnly ? ' بصورة' : ''}`
+    : photoOnly ? 'أفراد لديهم صورة' : 'أُضيفوا حديثًا'
 
   return (
     <section className="directory-v2-page">
@@ -377,7 +357,7 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
         <div className="directory-v2-heading">
           <span className="directory-kicker">دليل صلة</span>
           <h1>اعثر على الشخص أو الأسرة بسرعة</h1>
-          <p>الأسر تُنشأ تلقائيًا من الزواج المعتمد، ويُجمع تعدد الزوجات في ملف أسرة واحد باسم الزوج.</p>
+          <p>اكتب الاسم أو جزءًا منه، ثم اختر من النتائج.</p>
         </div>
         <form className="directory-search-box" onSubmit={submit} role="search">
           <span className="directory-search-icon" aria-hidden="true">⌕</span>
@@ -390,14 +370,14 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
           <div className="directory-photo-filter-row" aria-label="فلتر الأفراد">
             <button className={`directory-photo-filter${photoOnly ? ' active' : ''}`} type="button" aria-pressed={photoOnly} disabled={loading} onClick={togglePhotoFilter}>
               <PhotoFilterIcon />
-              <span>صور بروفايل فقط</span>
+              <span>من لديهم صورة</span>
               {photoOnly && <span className="directory-photo-filter-check" aria-hidden="true">✓</span>}
             </button>
           </div>
         )}
         <div className="directory-tabs" role="tablist" aria-label="نوع النتائج">
           <button className={tab === 'all' ? 'active' : ''} type="button" onClick={() => setTab('all')}>الكل</button>
-          <button className={tab === 'people' ? 'active' : ''} type="button" onClick={() => setTab('people')}>الأشخاص {peopleCount != null && <b title="عدد تقديري سريع">≈{peopleCount}</b>}</button>
+          <button className={tab === 'people' ? 'active' : ''} type="button" onClick={() => setTab('people')}>الأشخاص {peopleCount != null && <b>{peopleCount}</b>}</button>
           <button className={tab === 'families' ? 'active' : ''} type="button" onClick={() => setTab('families')}>الأسر {householdCount != null && <b>{householdCount}</b>}</button>
         </div>
       </div>
@@ -409,17 +389,17 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
         <div className="directory-result-stack" aria-live="polite">
           {showPeople && (
             <section className="directory-result-section">
-              <header><div><span>الأفراد</span><h2>{peopleHeading}</h2></div>{peopleCount != null && <strong>≈{peopleCount}</strong>}</header>
-              {people.length ? <div className="directory-person-list">{people.map((item) => <PersonCard key={item.id} item={item} onOpen={onOpenPerson} />)}</div> : <div className="directory-empty">{photoOnly ? 'لا توجد نتائج لأشخاص لديهم صور بروفايل.' : 'لا توجد نتائج أشخاص مطابقة.'}</div>}
-              {peopleHasMore && <button className="directory-more" type="button" disabled={loadingMore === 'people'} onClick={() => void loadMore('people')}>{loadingMore === 'people' ? 'جارٍ التحميل…' : 'عرض 8 أشخاص إضافيين'}</button>}
+              <header><div><span>الأفراد</span><h2>{peopleHeading}</h2></div>{peopleCount != null && <strong>{peopleCount}</strong>}</header>
+              {people.length ? <div className="directory-person-list">{people.map((item) => <PersonCard key={item.id} item={item} onOpen={onOpenPerson} />)}</div> : <div className="directory-empty">{photoOnly ? 'لا توجد نتائج لأشخاص لديهم صورة.' : 'لا توجد نتائج أشخاص مطابقة.'}</div>}
+              {peopleHasMore && <button className="directory-more" type="button" disabled={loadingMore === 'people'} onClick={() => void loadMore('people')}>{loadingMore === 'people' ? 'جارٍ التحميل…' : 'عرض المزيد من الأشخاص'}</button>}
             </section>
           )}
 
           {showHouseholds && (
             <section className="directory-result-section family-results household-results">
-              <header><div><span>الأسر</span><h2>{submittedTerm ? 'الأسر المطابقة' : 'الأسر المنشأة تلقائيًا'}</h2></div>{householdCount != null && <strong>{householdCount}</strong>}</header>
+              <header><div><span>الأسر</span><h2>{submittedTerm ? 'الأسر المطابقة' : 'أسر القرية'}</h2></div>{householdCount != null && <strong>{householdCount}</strong>}</header>
               {households.length ? <div className="directory-family-grid">{households.map((item) => <HouseholdCard key={item.household_id} item={item} onOpen={openHousehold} />)}</div> : <div className="directory-empty">لا توجد أسر مطابقة.</div>}
-              {householdHasMore && <button className="directory-more" type="button" disabled={loadingMore === 'families'} onClick={() => void loadMore('families')}>{loadingMore === 'families' ? 'جارٍ تحميل المزيد…' : 'عرض 8 أسر إضافية'}</button>}
+              {householdHasMore && <button className="directory-more" type="button" disabled={loadingMore === 'families'} onClick={() => void loadMore('families')}>{loadingMore === 'families' ? 'جارٍ تحميل المزيد…' : 'عرض المزيد من الأسر'}</button>}
             </section>
           )}
         </div>

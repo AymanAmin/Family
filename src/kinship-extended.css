@@ -1,10 +1,10 @@
 .kin-extended-panel {
   margin-top: 18px;
   padding: 16px;
-  border: 1px solid #dce9e3;
+  border: 1px solid #dce5e9;
   border-radius: 22px;
   background:
-    radial-gradient(circle at 100% 0%, rgb(19 107 85 / 9%), transparent 36%),
+    radial-gradient(circle at 100% 0%, rgb(20 77 106 / 9%), transparent 36%),
     linear-gradient(180deg, #fbfefd, #f4faf7);
 }
 
@@ -19,7 +19,7 @@
 .kin-extended-heading span {
   display: block;
   margin-bottom: 3px;
-  color: #a27323;
+  color: #a25623;
   font-size: .72rem;
   font-weight: 900;
 }
@@ -45,7 +45,7 @@
 .kin-extended-grid .kin-group {
   min-width: 0;
   padding: 11px;
-  border: 1px solid #e2ece7;
+  border: 1px solid #e2e9ec;
   border-radius: 16px;
   background: rgb(255 255 255 / 88%);
 }
@@ -75,7 +75,7 @@
 
 .extended-note {
   margin-top: 12px;
-  border-color: #ead7a6;
+  border-color: #ead0a6;
   background: #fffaf0;
 }
 

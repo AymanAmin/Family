@@ -28,7 +28,7 @@
 .record-archive-trigger:focus-visible,
 .record-archive-cancel:focus-visible,
 .record-archive-confirm:focus-visible {
-  outline: 3px solid rgba(31, 105, 78, 0.2);
+  outline: 3px solid rgba(31, 80, 105, 0.2);
   outline-offset: 2px;
 }
 
@@ -72,7 +72,7 @@
 
 .record-archive-heading h2 {
   margin: 0;
-  color: #382821;
+  color: #382921;
   font-size: clamp(1.2rem, 5vw, 1.55rem);
 }
 
@@ -147,7 +147,7 @@
   box-sizing: border-box;
   border: 1px solid #d9cec5;
   border-radius: 12px;
-  background: #fff;
+  background: #ffffff;
   color: #302721;
   font: inherit;
   padding: 11px 12px;
@@ -198,7 +198,7 @@
 .record-archive-confirm {
   border: 1px solid #992f2f;
   background: #a83737;
-  color: #fff;
+  color: #ffffff;
 }
 
 .record-archive-confirm:disabled,

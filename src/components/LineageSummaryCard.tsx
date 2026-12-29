@@ -247,7 +247,6 @@ export default function LineageSummaryCard({ personId, personName, onOpenPerson,
         <div>
           <span className="eyebrow">النسب</span>
           <h3>{context ? 'الأصل والفرع' : 'مسار النسب'}</h3>
-          {!compact && <p>ملخص سريع؛ التفاصيل تظهر فقط عند طلبها.</p>}
         </div>
         {context && <span className="lineage-generation-badge">ج{context.generation}</span>}
       </header>

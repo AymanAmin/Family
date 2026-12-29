@@ -9,10 +9,10 @@
   height: max-content !important;
   min-height: 0 !important;
   overflow: hidden;
-  border-color: rgb(61 111 139 / 13%);
+  border-color: rgb(61 113 139 / 13%);
   background:
     linear-gradient(145deg, rgb(255 255 255 / 99%), rgb(250 253 252 / 98%));
-  box-shadow: 0 7px 22px rgb(35 74 120 / 5%);
+  box-shadow: 0 7px 22px rgb(35 92 120 / 5%);
 }
 
 .news-page .news-card::before {
@@ -57,7 +57,7 @@
 
 .news-page .news-card-kicker time {
   padding: 3px 0;
-  color: #829092;
+  color: #828d92;
   font-size: .61rem;
   line-height: 1.35;
 }
@@ -73,7 +73,7 @@
   display: block !important;
   overflow: visible !important;
   margin: 0;
-  color: #718184;
+  color: #717e84;
   font-size: .71rem;
   line-height: 1.72;
   -webkit-box-orient: initial !important;
@@ -83,7 +83,7 @@
 .news-page .news-meta {
   gap: 5px 11px;
   margin-top: 8px;
-  color: #788789;
+  color: #788389;
   font-size: .63rem;
   line-height: 1.55;
 }
@@ -105,7 +105,7 @@
 .news-page .news-people button {
   min-height: 27px;
   padding: 3px 8px;
-  border-color: rgb(76 145 132 / 22%);
+  border-color: rgb(76 122 145 / 22%);
   background: rgb(245 250 248 / 88%);
   font-size: .61rem;
 }
@@ -129,16 +129,16 @@
   height: 34px !important;
   min-height: 34px !important;
   padding: 0 !important;
-  border: 1px solid rgb(58 130 137 / 18%) !important;
+  border: 1px solid rgb(58 111 137 / 18%) !important;
   border-radius: 50% !important;
-  color: #397f83 !important;
-  background: rgb(242 249 247 / 94%) !important;
-  box-shadow: 0 4px 12px rgb(35 74 120 / 7%) !important;
+  color: #396a83 !important;
+  background: rgb(242 247 249 / 94%) !important;
+  box-shadow: 0 4px 12px rgb(35 92 120 / 7%) !important;
   line-height: 0 !important;
 }
 
 .news-page .event-share-button:hover {
-  background: #e9f6f2 !important;
+  background: #e9f2f6 !important;
   transform: translateY(-1px);
 }
 
@@ -194,9 +194,9 @@
   min-height: 30px !important;
   height: 30px !important;
   padding: 3px 9px !important;
-  border: 1px solid #dbe6e3 !important;
+  border: 1px solid #dbe2e6 !important;
   border-radius: 9px !important;
-  color: #4d6870 !important;
+  color: #4d6470 !important;
   background: #f8fbfa !important;
   box-shadow: none !important;
   font-size: .59rem !important;
@@ -211,7 +211,7 @@
   .news-page .news-card {
     width: 100%;
     border-radius: 17px;
-    box-shadow: 0 5px 16px rgb(35 74 120 / 4.5%);
+    box-shadow: 0 5px 16px rgb(35 92 120 / 4.5%);
   }
 
   .news-page .news-card-body {

@@ -8,29 +8,29 @@
   --sila-surface: #fffdf9;
   --sila-surface-soft: #f4f8f5;
   --sila-cream: #f7efe0;
-  --sila-mint: #e8f4ef;
-  --sila-navy: #293957;
-  --sila-navy-strong: #203557;
-  --sila-teal: #4d9198;
-  --sila-teal-deep: #2f7885;
-  --sila-gold: #aa7b35;
-  --sila-gold-soft: #ead6ad;
-  --sila-text: #2e3441;
+  --sila-mint: #e8f0f4;
+  --sila-navy: #294857;
+  --sila-navy-strong: #204557;
+  --sila-teal: #4d7f98;
+  --sila-teal-deep: #2f6885;
+  --sila-gold: #aa6435;
+  --sila-gold-soft: #ead3ad;
+  --sila-text: #2e3b41;
   --sila-muted: #7d817d;
   --sila-line: #e7e1d7;
-  --sila-line-teal: #d4e7e2;
+  --sila-line-teal: #d4e1e7;
   --sila-danger: #9e4248;
   --sila-radius-xl: 30px;
   --sila-radius-lg: 24px;
   --sila-radius-md: 18px;
-  --sila-shadow: 0 14px 38px rgb(48 55 65 / 5%);
+  --sila-shadow: 0 14px 38px rgb(48 59 65 / 5%);
 }
 
 body,
 .app-shell {
   background:
-    radial-gradient(circle at 94% 8%, rgb(77 145 152 / 5%), transparent 25rem),
-    radial-gradient(circle at 8% 30%, rgb(170 123 53 / 5%), transparent 24rem),
+    radial-gradient(circle at 94% 8%, rgb(77 127 152 / 5%), transparent 25rem),
+    radial-gradient(circle at 8% 30%, rgb(170 100 53 / 5%), transparent 24rem),
     var(--sila-bg) !important;
   color: var(--sila-text);
 }
@@ -61,8 +61,8 @@ body,
   border: 1px solid var(--sila-line-teal) !important;
   border-radius: var(--sila-radius-xl) !important;
   background:
-    radial-gradient(circle at 12% 80%, rgb(170 123 53 / 6%) 0 82px, transparent 83px),
-    linear-gradient(135deg, #fffdfa 0%, #f3faf7 100%) !important;
+    radial-gradient(circle at 12% 80%, rgb(170 100 53 / 6%) 0 82px, transparent 83px),
+    linear-gradient(135deg, #fffdfa 0%, #f3f8fa 100%) !important;
   box-shadow: var(--sila-shadow) !important;
 }
 
@@ -136,7 +136,7 @@ body,
 .home-navigation-hub-item {
   border-color: var(--sila-line) !important;
   background: var(--sila-surface) !important;
-  box-shadow: 0 8px 26px rgb(44 53 63 / 4%) !important;
+  box-shadow: 0 8px 26px rgb(44 57 63 / 4%) !important;
 }
 
 /* Buttons and fields */
@@ -160,8 +160,8 @@ body,
 .record-edit-form input,
 .record-edit-form select,
 .record-edit-form textarea {
-  border-color: #dfddd7 !important;
-  background: #fff !important;
+  border-color: #dfdcd7 !important;
+  background: #ffffff !important;
   color: var(--sila-text) !important;
   box-shadow: none !important;
 }
@@ -176,8 +176,8 @@ body,
 .record-edit-form input:focus,
 .record-edit-form select:focus,
 .record-edit-form textarea:focus {
-  border-color: rgb(77 145 152 / 48%) !important;
-  box-shadow: 0 0 0 4px rgb(77 145 152 / 8%) !important;
+  border-color: rgb(77 127 152 / 48%) !important;
+  box-shadow: 0 0 0 4px rgb(77 127 152 / 8%) !important;
   outline: 0 !important;
 }
 
@@ -186,9 +186,9 @@ body,
 .path-discover-button,
 .admin-load-more {
   border: 0 !important;
-  color: #fff !important;
+  color: #ffffff !important;
   background: linear-gradient(135deg, var(--sila-navy-strong), var(--sila-teal)) !important;
-  box-shadow: 0 10px 22px rgb(37 70 91 / 14%) !important;
+  box-shadow: 0 10px 22px rgb(37 73 91 / 14%) !important;
 }
 
 .secondary,
@@ -340,7 +340,7 @@ body,
 
 .directory-avatar.female,
 .directory-family-mark {
-  color: #94662c !important;
+  color: #94562c !important;
   background: #fbefd9 !important;
 }
 
@@ -382,7 +382,7 @@ body,
   height: 108px !important;
   border: 1px solid var(--sila-line-teal) !important;
   border-radius: 28px !important;
-  background: linear-gradient(145deg, #eef8f4, #e2f0e9) !important;
+  background: linear-gradient(145deg, #eef5f8, #e2ebf0) !important;
   box-shadow: none !important;
 }
 
@@ -409,12 +409,12 @@ body,
 
 .tree-mode-tabs button.active {
   color: var(--sila-navy) !important;
-  background: #fff !important;
-  box-shadow: 0 6px 20px rgb(43 55 66 / 6%) !important;
+  background: #ffffff !important;
+  box-shadow: 0 6px 20px rgb(43 58 66 / 6%) !important;
 }
 
 .tree-mode-tabs button.active > span {
-  color: #fff !important;
+  color: #ffffff !important;
   background: linear-gradient(145deg, var(--sila-navy), var(--sila-teal)) !important;
 }
 
@@ -465,9 +465,9 @@ body,
   place-items: center !important;
   border: 0 !important;
   border-radius: 26px !important;
-  color: #fff !important;
-  background: linear-gradient(145deg, var(--sila-navy), #50aaa4) !important;
-  box-shadow: 0 12px 26px rgb(42 77 89 / 14%) !important;
+  color: #ffffff !important;
+  background: linear-gradient(145deg, var(--sila-navy), #508caa) !important;
+  box-shadow: 0 12px 26px rgb(42 73 89 / 14%) !important;
 }
 
 .detail-page .detail-hero h1 {
@@ -516,7 +516,7 @@ body,
 
 /* Household profile */
 .household-profile-layer {
-  background: rgb(38 52 66 / 18%) !important;
+  background: rgb(38 57 66 / 18%) !important;
   backdrop-filter: blur(8px) !important;
 }
 
@@ -534,7 +534,7 @@ body,
 .household-profile-topbar button {
   border: 1px solid var(--sila-line) !important;
   color: var(--sila-navy) !important;
-  background: #fff !important;
+  background: #ffffff !important;
 }
 
 .household-profile-hero {
@@ -542,8 +542,8 @@ body,
 }
 
 .household-profile-avatar {
-  color: #fff !important;
-  background: linear-gradient(145deg, var(--sila-navy), #4cad9f) !important;
+  color: #ffffff !important;
+  background: linear-gradient(145deg, var(--sila-navy), #4c8dad) !important;
   box-shadow: none !important;
 }
 
@@ -617,7 +617,7 @@ body,
   place-items: center !important;
   align-content: center !important;
   border-radius: 25px !important;
-  color: #fff !important;
+  color: #ffffff !important;
   background: linear-gradient(150deg, var(--sila-navy), var(--sila-teal)) !important;
   box-shadow: none !important;
 }
@@ -668,8 +668,8 @@ body,
 }
 
 .review-actions .approve {
-  color: #1b7760 !important;
-  background: #e8f6ef !important;
+  color: #1b5877 !important;
+  background: #e8f1f6 !important;
 }
 
 .review-actions .reject {
@@ -748,7 +748,7 @@ body,
 .lineage-review-overlay,
 .lineage-structure-overlay,
 .scope-admin-overlay {
-  background: rgb(28 43 55 / 28%) !important;
+  background: rgb(28 46 55 / 28%) !important;
   backdrop-filter: blur(8px) !important;
 }
 
@@ -846,7 +846,7 @@ body.home-navigation-hub-active .app-shell > main > .home-navigation-hub-screen 
   padding: 22px !important;
   border: 1px solid var(--sila-line-teal) !important;
   border-radius: 24px !important;
-  background: linear-gradient(135deg, #fffdfa, #f2faf7) !important;
+  background: linear-gradient(135deg, #fffdfa, #f2f7fa) !important;
 }
 
 .admin-standalone-header h1 { color: var(--sila-navy) !important; }

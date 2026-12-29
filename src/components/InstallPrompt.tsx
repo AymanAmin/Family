@@ -139,7 +139,7 @@ export default function InstallPrompt() {
       {panel !== 'none' ? (
         <aside className="pwa-install-panel" role="dialog" aria-label="تثبيت تطبيق صلة">
           <button className="pwa-install-close" type="button" onClick={() => setPanel('none')} aria-label="إغلاق">×</button>
-          <img src={`${import.meta.env.BASE_URL}brand/sila-approved-v4.jpg`} alt="" aria-hidden="true" />
+          <img src={`${import.meta.env.BASE_URL}brand/sila-mark.svg`} alt="" aria-hidden="true" />
           <div className="pwa-install-panel-copy">
             {panel === 'chrome' ? (
               <>

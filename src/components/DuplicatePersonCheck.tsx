@@ -96,7 +96,7 @@ export default function DuplicatePersonCheck({ name, onOpenPerson }: Props) {
   }, [name])
 
   if (!hasCompletedFirstName(name)) {
-    return <div className="duplicate-person-hint"><span>⌕</span><p>بعد كتابة الاسم الأول ثم مسافة، سنبحث تلقائيًا عن أشخاص تبدأ أسماؤهم بما كتبته لتجنب التكرار.</p></div>
+    return <div className="duplicate-person-hint"><span>⌕</span><p>سنخبرك إن كان الاسم مضافًا من قبل، حتى لا يتكرر.</p></div>
   }
 
   return (

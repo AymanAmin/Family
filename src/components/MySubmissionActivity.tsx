@@ -102,7 +102,7 @@ export default function MySubmissionActivity({ active, role, onOpenPerson, onOpe
   return (
     <section className="my-activity-panel">
       <header className="my-activity-heading">
-        <div><span className="eyebrow">متابعة المساهمات</span><h2>طلباتي</h2><p>يعرض السجل إضافاتك وتصحيحاتك وحالة مراجعتها، ويتم تحميل {PAGE_SIZE} عناصر فقط في كل دفعة.</p></div>
+        <div><span className="eyebrow">متابعة المساهمات</span><h2>طلباتي</h2><p>كل ما أضفته أو صححته، وحالة مراجعته.</p></div>
         <span className={`my-role-pill role-${role}`}>{roleLabel(role)}</span>
       </header>
 

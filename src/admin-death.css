@@ -6,13 +6,13 @@
   justify-content: space-between;
   gap: 12px;
   padding: 11px 12px;
-  border: 1px solid #dbe7e2;
+  border: 1px solid #dbe3e7;
   border-radius: 16px;
-  background: linear-gradient(145deg, #f9fcfb, #eef6f2);
+  background: linear-gradient(145deg, #f9fcfb, #eef3f6);
 }
 
 .life-status-card.deceased {
-  border-color: #e6d9c8;
+  border-color: #e6dac8;
   background: linear-gradient(145deg, #fffaf4, #f7efe5);
 }
 
@@ -34,7 +34,7 @@
 }
 
 .life-status-copy small {
-  color: #72827b;
+  color: #727d82;
   font-size: .58rem;
   line-height: 1.5;
 }
@@ -46,14 +46,14 @@
   height: 34px;
   place-items: center;
   border-radius: 11px;
-  color: #14745a;
-  background: #dff2ea;
+  color: #165372;
+  background: #dfecf2;
   font-size: .76rem;
 }
 
 .life-status-card.deceased .life-status-icon {
-  color: #8a6536;
-  background: #f1e2cd;
+  color: #8a5836;
+  background: #f1e3cd;
 }
 
 .life-status-switch {
@@ -76,7 +76,7 @@
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background: #cbd8d3;
+  background: #cbd4d8;
   transition: .18s ease;
 }
 
@@ -87,14 +87,14 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 2px 7px rgb(15 68 54 / 18%);
+  background: #ffffff;
+  box-shadow: 0 2px 7px rgb(15 50 68 / 18%);
   content: '';
   transition: .18s ease;
 }
 
 .life-status-switch input:checked + span {
-  background: #9b7543;
+  background: #9b6643;
 }
 
 .life-status-switch input:checked + span::after {
@@ -106,12 +106,12 @@
 }
 
 .deceased-fact {
-  border-color: #eadbc6 !important;
+  border-color: #eadcc6 !important;
   background: linear-gradient(145deg, #fffaf5, #f7f0e7) !important;
 }
 
 .deceased-fact strong {
-  color: #7e5c31 !important;
+  color: #7e5031 !important;
 }
 
 .deceased-fact small,
@@ -126,10 +126,10 @@
   width: min(100%, 920px);
   margin: 14px auto 0;
   padding: 13px;
-  border: 1px solid #dce8e3;
+  border: 1px solid #dce4e8;
   border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 12px 32px rgb(7 56 45 / 6%);
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgb(10 39 53 / 6%);
 }
 
 .admin-users-heading {
@@ -146,7 +146,7 @@
 
 .admin-users-heading p {
   margin: 0;
-  color: #70817a;
+  color: #707b81;
   font-size: .62rem;
   line-height: 1.75;
 }
@@ -155,7 +155,7 @@
   width: fit-content;
   padding: 5px 8px;
   border-radius: 999px;
-  color: #8b6a37;
+  color: #8b5937;
   background: #faf1e1;
   font-size: .56rem;
   font-weight: 900;
@@ -168,7 +168,7 @@
   gap: 7px;
   min-height: 43px;
   padding: 5px 9px;
-  border: 1px solid #d6e3de;
+  border: 1px solid #d6dfe3;
   border-radius: 14px;
   background: #f9fcfa;
 }
@@ -192,15 +192,15 @@
   height: 30px;
   border: 0;
   border-radius: 9px;
-  color: #6f8078;
-  background: #edf4f1;
+  color: #6f7a80;
+  background: #edf2f4;
 }
 
 .admin-users-message {
   margin-top: 8px;
   padding: 8px 10px;
   border-radius: 11px;
-  color: #526a60;
+  color: #52626a;
   background: #f0f6f3;
   font-size: .62rem;
 }
@@ -216,14 +216,14 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: 9px;
   padding: 10px;
-  border: 1px solid #e0e9e5;
+  border: 1px solid #e0e6e9;
   border-radius: 15px;
   background: #fcfefd;
 }
 
 .admin-user-card.is-admin {
-  border-color: #d0e4dc;
-  background: linear-gradient(145deg, #f8fcfa, #eef7f3);
+  border-color: #d0dde4;
+  background: linear-gradient(145deg, #f8fcfa, #eef4f7);
 }
 
 .admin-user-avatar {
@@ -233,7 +233,7 @@
   place-items: center;
   border-radius: 12px;
   color: var(--green-800);
-  background: #dff0e9;
+  background: #dfeaf0;
   font-size: .82rem;
   font-weight: 900;
 }
@@ -265,7 +265,7 @@
 .admin-user-copy > small {
   display: block;
   margin-top: 2px;
-  color: #71817a;
+  color: #717c81;
   font-size: .56rem;
   text-align: right;
 }
@@ -283,9 +283,9 @@
   font-weight: 900;
 }
 
-.role-badge.member { color: #66766f; background: #eef2f0; }
-.role-badge.admin { color: #176649; background: #dff1e8; }
-.role-badge.primary { color: #856330; background: #f6ead4; }
+.role-badge.member { color: #667176; background: #eef2f0; }
+.role-badge.admin { color: #174c66; background: #dfebf1; }
+.role-badge.primary { color: #855230; background: #f6e9d4; }
 
 .admin-user-actions {
   grid-column: 1 / -1;
@@ -309,7 +309,7 @@
 }
 
 .admin-user-actions .promote { color: white; background: var(--green-700); }
-.admin-user-actions .demote { color: #8d513f; background: #f8eae5; }
+.admin-user-actions .demote { color: #8d593f; background: #f8ebe5; }
 
 .role-confirm-actions {
   display: grid;
@@ -319,14 +319,14 @@
 }
 
 .role-confirm-actions span {
-  color: #62736c;
+  color: #626d73;
   font-size: .56rem;
 }
 
 .role-confirm-actions button {
-  border: 1px solid #dce6e2;
-  color: #607068;
-  background: #fff;
+  border: 1px solid #dce3e6;
+  color: #606b70;
+  background: #ffffff;
 }
 
 .role-confirm-actions .confirm {
@@ -338,7 +338,7 @@
 .admin-users-more {
   width: 100%;
   margin-top: 9px;
-  border: 1px solid #d5e3dd;
+  border: 1px solid #d5dee3;
   color: var(--green-700);
   background: #f8fbfa;
 }

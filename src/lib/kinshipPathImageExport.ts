@@ -45,13 +45,13 @@ const NODE_W = 250
 const NODE_H = 104
 const ROW_GAP = 168
 const COL_GAP = 84
-const NAVY = '#203f68'
-const BLUE = '#3d7897'
-const TEAL = '#66b9b1'
+const NAVY = '#205068'
+const BLUE = '#3d7997'
+const TEAL = '#669db9'
 const PAPER = '#fffdf9'
 const MUTED = '#6b7e87'
-const BORDER = '#dce7e7'
-const GOLD = '#b68635'
+const BORDER = '#dce3e7'
+const GOLD = '#b66935'
 
 function esc(value: string) {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
@@ -203,11 +203,11 @@ function graphSvg(summary: KinshipPathImageSummary, layout: GraphLayout, xOffset
     const pos = edgeLabelPosition(edge)
     const labelWidth = Math.max(80, Math.min(142, edge.label.length * 14 + 32))
     const marriage = edge.to.relation_type === 'spouse'
-    svg += `<path d="${edgePath(edge)}" transform="translate(${xOffset} ${yOffset})" fill="none" stroke="${marriage ? '#d0aa62' : '#b9d0c8'}" stroke-width="${marriage ? 5 : 3}" stroke-linecap="round" stroke-linejoin="round"/>`
-    svg += `<rect x="${xOffset + pos.x - labelWidth / 2}" y="${yOffset + pos.y - 18}" width="${labelWidth}" height="36" rx="18" fill="${marriage ? '#fff8e9' : '#fff'}" stroke="${marriage ? '#e6c887' : '#d9e5e1'}" stroke-width="2"/>`
-    svg += `<text x="${xOffset + pos.x}" y="${yOffset + pos.y + 5}" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="15" font-weight="900" fill="#315f56">${esc(edge.label)}</text>`
+    svg += `<path d="${edgePath(edge)}" transform="translate(${xOffset} ${yOffset})" fill="none" stroke="${marriage ? '#d0a662' : '#b9c8d0'}" stroke-width="${marriage ? 5 : 3}" stroke-linecap="round" stroke-linejoin="round"/>`
+    svg += `<rect x="${xOffset + pos.x - labelWidth / 2}" y="${yOffset + pos.y - 18}" width="${labelWidth}" height="36" rx="18" fill="${marriage ? '#fff8e9' : '#ffffff'}" stroke="${marriage ? '#e6c287' : '#d9e1e5'}" stroke-width="2"/>`
+    svg += `<text x="${xOffset + pos.x}" y="${yOffset + pos.y + 5}" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="15" font-weight="900" fill="#31505f">${esc(edge.label)}</text>`
     if (edge.inferred) {
-      svg += `<text x="${xOffset + pos.x}" y="${yOffset + pos.y + 31}" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="10" font-weight="800" fill="#9a7739">✦ مستنتج</text>`
+      svg += `<text x="${xOffset + pos.x}" y="${yOffset + pos.y + 31}" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="10" font-weight="800" fill="#9a6039">✦ مستنتج</text>`
     }
   }
 
@@ -215,9 +215,9 @@ function graphSvg(summary: KinshipPathImageSummary, layout: GraphLayout, xOffset
     const isFrom = node.person_id === summary.path[0]?.person_id
     const isTo = node.person_id === summary.path[summary.path.length - 1]?.person_id
     const fill = isFrom ? '#eef6fa' : isTo ? '#fbf0f6' : '#ffffff'
-    const stroke = isFrom ? '#76a7bd' : isTo ? '#bf8bab' : BORDER
-    const avatarFill = isFrom ? '#dceef5' : isTo ? '#f5dfeb' : node.gender === 'female' ? '#f5e9ee' : '#e2f0ea'
-    const avatarText = isFrom ? '#285c7d' : isTo ? '#8c4c75' : node.gender === 'female' ? '#875f70' : '#315f56'
+    const stroke = isFrom ? '#76a5bd' : isTo ? '#bf8bab' : BORDER
+    const avatarFill = isFrom ? '#dcedf5' : isTo ? '#f5dfeb' : node.gender === 'female' ? '#f5e9ee' : '#e2ebf0'
+    const avatarText = isFrom ? '#28617d' : isTo ? '#8c4c75' : node.gender === 'female' ? '#875f70' : '#31505f'
     const x = xOffset + node.x
     const y = yOffset + node.y
     const nameLines = splitText(node.full_name, 22, 2)
@@ -289,18 +289,18 @@ function buildSvg(summary: KinshipPathImageSummary) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
     <defs>
       <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf9"/><stop offset="1" stop-color="#f4faf8"/></linearGradient>
-      <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#173d32" flood-opacity=".08"/></filter>
+      <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#17303d" flood-opacity=".08"/></filter>
     </defs>
     <rect width="100%" height="100%" fill="url(#paper)"/>
-    <circle cx="${centerX}" cy="70" r="32" fill="#e7f4f1" stroke="#cce4df" stroke-width="2"/>
+    <circle cx="${centerX}" cy="70" r="32" fill="#e7f0f4" stroke="#ccdce4" stroke-width="2"/>
     ${svgText(centerX, 80, 'ص', 25, NAVY, 900, 4, 1)}
     ${svgText(centerX, 126, 'صلة القرابة', 31, NAVY, 900, 20, 1)}
     ${svgLines(centerX, subtitleY, subtitleLines, 20, BLUE, 800, 1.32)}
 
-    <rect x="${centerX - relationCardWidth / 2}" y="${relationTop}" width="${relationCardWidth}" height="${relationCardHeight}" rx="26" fill="#ffffff" stroke="#cfe3dc" stroke-width="2" filter="url(#shadow)"/>
+    <rect x="${centerX - relationCardWidth / 2}" y="${relationTop}" width="${relationCardWidth}" height="${relationCardHeight}" rx="26" fill="#ffffff" stroke="#cfdce3" stroke-width="2" filter="url(#shadow)"/>
     ${svgLines(centerX, relationLabelY, relationLines, 29, NAVY, 900, 1.24)}
-    <rect x="${centerX - 122}" y="${badgeY}" width="108" height="28" rx="14" fill="#eaf6f1"/><text x="${centerX - 68}" y="${badgeY + 19}" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="12" font-weight="900" fill="#315f56">${esc(relationKind)}</text>
-    ${degreeLabel ? `<rect x="${centerX + 14}" y="${badgeY}" width="108" height="28" rx="14" fill="#eef4f8"/><text x="${centerX + 68}" y="${badgeY + 19}" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="12" font-weight="900" fill="#3d6d89">${esc(degreeLabel)}</text>` : ''}
+    <rect x="${centerX - 122}" y="${badgeY}" width="108" height="28" rx="14" fill="#eaf2f6"/><text x="${centerX - 68}" y="${badgeY + 19}" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="12" font-weight="900" fill="#31505f">${esc(relationKind)}</text>
+    ${degreeLabel ? `<rect x="${centerX + 14}" y="${badgeY}" width="108" height="28" rx="14" fill="#eef5f8"/><text x="${centerX + 68}" y="${badgeY + 19}" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="12" font-weight="900" fill="#3d7089">${esc(degreeLabel)}</text>` : ''}
 
     ${roundedRect(PADDING, graphTop, inner, graphCardHeight, '#fbfdfc', BORDER, 28, 2)}
     ${graph}
@@ -309,7 +309,7 @@ function buildSvg(summary: KinshipPathImageSummary) {
     ${svgText(centerX, detailTop + 31, 'توضيح العلاقة', 15, TEAL, 900, 28, 1)}
     ${svgLines(centerX, detailTop + 61, detailLines, 16, MUTED, 700, 1.55)}
 
-    ${roundedRect(PADDING, linkTop, inner, linkCardHeight, '#fff8ee', '#ead8b7', 22, 2)}
+    ${roundedRect(PADDING, linkTop, inner, linkCardHeight, '#fff8ee', '#ead6b7', 22, 2)}
     ${svgText(centerX, linkTop + 34, 'افتح الرابط لمشاهدة صلة القرابة والتفاصيل المحدثة', 15, GOLD, 900, 50, 1)}
     ${svgLines(centerX, linkTop + 70, urlLines, 13, NAVY, 700, 1.55)}
 

@@ -7,6 +7,7 @@ import PeoplePicker from './components/PeoplePicker'
 import EventPeopleFields, { eventParticipantPayload, eventParticipantsRequired } from './components/EventPeopleFields'
 import { PersonVerifiedBadge } from './components/VerifiedBadge'
 import EventShareButton from './components/EventShareButton'
+import NubianScene from './components/NubianScene'
 import ModerationRequestDetails from './components/ModerationRequestDetails'
 
 const DirectoryScreen = lazy(() => import('./components/DirectoryScreen'))
@@ -166,6 +167,18 @@ const inverseRelationshipLabels: Record<string, string> = {
   other: 'صلة أخرى',
 }
 
+const viewTitles: Record<View, string> = {
+  home: 'صلة القرابة',
+  news: 'الأخبار والمناسبات',
+  search: 'دليل الأهالي',
+  tree: 'شجرة العائلة',
+  add: 'إضافة جديدة',
+  admin: 'لوحة الإدارة',
+  person: 'الملف الشخصي',
+  family: 'ملف الأسرة',
+  account: 'حسابي',
+}
+
 const roleLabels: Record<string, string> = {
   member: 'عضو',
   verified_member: 'عضو موثّق',
@@ -195,7 +208,7 @@ function personId(value: RelatedPerson): string {
 
 function formatDate(value: string | null | undefined): string {
   if (!value) return 'غير محدد'
-  return new Intl.DateTimeFormat('ar-SA', { dateStyle: 'medium' }).format(new Date(value))
+  return new Intl.DateTimeFormat('ar-SA', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(value))
 }
 
 function friendlyError(message: string): string {
@@ -1130,11 +1143,19 @@ function App() {
   const userName = profile?.display_name || session?.user.user_metadata.full_name || session?.user.email?.split('@')[0] || 'عضو'
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell view-${view}`}>
       <header className="topbar">
+        {view !== 'home' && (
+          <div className="app-bar">
+            <button className="app-bar-back" type="button" onClick={() => goBackCached('home')} aria-label="رجوع">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+            </button>
+            <strong>{viewTitles[view]}</strong>
+          </div>
+        )}
         <button className="brand" type="button" onClick={() => navigateFresh('home')}>
           <span className="brand-mark">ص</span>
-          <span><strong>صلة المنطقة</strong><small>سجل أهالي المنطقة</small></span>
+          <span><strong>صلة القرابة</strong><small>سجل أهل القرية</small></span>
         </button>
         <nav className="desktop-nav">
           <button onClick={() => navigateFresh('home')} className={view === 'home' ? 'active' : ''}>الرئيسية</button>
@@ -1180,18 +1201,20 @@ function App() {
         {schemaReady && view === 'home' && (
           <>
 
-            <section className="hero-panel home-search-hero" aria-label="البحث في دليل المنطقة">
+            <section className="hero-panel home-search-hero" aria-label="البحث في دليل الأهالي">
               <div className="hero-copy">
+                <p className="home-greeting"><strong>{session ? `أهلًا ${userName}` : 'أهلًا بك'}</strong><span>ابحث عن أهلك، وتابع أخبار القرية</span></p>
                 <form className="search-bar home-search-bar" onSubmit={runSearch}>
                   <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="ابحث باسم شخص أو أسرة" aria-label="ابحث باسم شخص أو أسرة" />
                   <button className="primary" type="submit">بحث</button>
                 </form>
               </div>
+              <NubianScene />
             </section>
 
             <section className="nasab-dashboard">
               <div className="app-services unified-home-stats" aria-label="اختصارات وإحصائيات المنصة">
-                <button className="service-tile stat-service-tile" type="button" onClick={() => navigateFresh('search', { directoryTerm: '', directoryTab: 'families' })}><span className="service-icon">{platformStats?.approved_families ?? '—'}</span><span><strong>الأسر</strong><small>الأسر المنشأة تلقائيًا</small></span></button>
+                <button className="service-tile stat-service-tile" type="button" onClick={() => navigateFresh('search', { directoryTerm: '', directoryTab: 'families' })}><span className="service-icon">{platformStats?.approved_families ?? '—'}</span><span><strong>الأسر</strong><small>أسر القرية</small></span></button>
                 <button className="service-tile stat-service-tile" type="button" onClick={() => navigateFresh('search', { directoryTerm: '', directoryTab: 'people' })}><span className="service-icon">{platformStats?.approved_people ?? '—'}</span><span><strong>الأفراد</strong><small>ملفات الأشخاص الموثقة</small></span></button>
                 <button className="service-tile stat-service-tile" type="button" onClick={() => navigateFresh('news')}><span className="service-icon">{platformStats?.approved_events ?? '—'}</span><span><strong>المناسبات</strong><small>الأخبار والمناسبات المنشورة</small></span></button>
                 <button className="service-tile" type="button" onClick={() => navigateFresh('tree')}><span className="service-icon">ش</span><span><strong>شجرة العائلة</strong><small>استكشف القرابة ومسارات النسب</small></span></button>
@@ -1199,15 +1222,14 @@ function App() {
                 <button className="service-tile" type="button" onClick={() => session ? setView('account') : document.getElementById('auth-panel')?.scrollIntoView({ behavior: 'smooth' })}><span className="service-icon">{session ? userName[0] : 'د'}</span><span><strong>{session ? 'حسابي' : 'الدخول'}</strong><small>{session ? 'الربط والملف الشخصي' : 'ساهم في توثيق العائلة'}</small></span></button>
               </div>
 
-              <article className="family-welcome-card compact-family-welcome">
-                <span className="eyebrow">صلة — البيت الرقمي للعائلة</span>
-                <h2>{session ? `مرحبًا ${userName}، أهلك أقرب إليك.` : 'عائلتك، تاريخها، وأخبارها في مكان واحد.'}</h2>
-                <p>استعرض الأسر والأفراد، وثّق صلات القرابة، وتابع المناسبات من واجهة واحدة مصممة لكل الأجيال.</p>
-              </article>
+              <button className="family-welcome-card compact-family-welcome home-tree-card" type="button" onClick={() => navigateFresh('tree')}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="5" r="2.6" /><circle cx="5" cy="18.5" r="2.6" /><circle cx="19" cy="18.5" r="2.6" /><path d="M12 7.6v4.2M5 15.9v-1.6a2.5 2.5 0 0 1 2.5-2.5h9a2.5 2.5 0 0 1 2.5 2.5v1.6" /></svg>
+                <span><strong>شجرة النسب</strong><small>أجدادك وفروع عائلتك</small></span>
+              </button>
             </section>
 
             <section className="section-block soft">
-              <div className="section-title"><div><span className="eyebrow">آخر الأخبار</span><h2>المناسبات المعتمدة</h2></div><button className="text-link" type="button" onClick={() => navigateFresh('news')}>كل الأخبار</button></div>
+              <div className="section-title"><div><span className="eyebrow">آخر الأخبار</span><h2>أخبار القرية</h2></div><button className="text-link" type="button" onClick={() => navigateFresh('news')}>كل الأخبار</button></div>
               {approvedEvents.length ? (
                 <div className="cards-grid event-grid">
                   {approvedEvents.slice(0, 6).map((item) => (
@@ -1229,14 +1251,7 @@ function App() {
               ) : <div className="empty-state"><strong>لا توجد مناسبات منشورة</strong><span>ستظهر المناسبات هنا بعد اعتمادها.</span></div>}
             </section>
 
-            <section className="home-content-grid home-tree-only">
-              <article className="family-tree-preview">
-                <div className="home-section-heading"><h2>شجرة العائلة</h2><button type="button" onClick={() => navigateFresh('tree')}>فتح الشجرة</button></div>
-                <div className="tree-orbit" aria-label="معاينة رمزية لشجرة العائلة"><span className="tree-root">صلة</span><span className="tree-node n1">جد</span><span className="tree-node n2">أب</span><span className="tree-node n3">أم</span><span className="tree-node n4">ابن</span><span className="tree-node n5">ابنة</span></div>
-              </article>
-            </section>
-
-            <div className="household-home-anchor" aria-label="الأسر المنشأة تلقائيًا" />
+            <div className="household-home-anchor" aria-label="أسر القرية" />
 
 
           </>
@@ -1302,7 +1317,6 @@ function App() {
             </div>
             <div className="detail-facts">
               <article><span>مكان الأصل</span><strong>{selectedFamily.origin_place || 'غير محدد'}</strong></article>
-              <article><span>دليل الأفراد</span><strong>تحميل تدريجي</strong></article>
               <article><span>حالة السجل</span><strong>{selectedFamily.status === 'approved' ? 'معتمد' : 'بانتظار الاعتماد'}</strong></article>
             </div>
             <Suspense fallback={<LazyPanelFallback />}>
@@ -1346,8 +1360,8 @@ function App() {
               />
             </Suspense>
             {isAdmin && <div className="relationship-sync-card">
-              <div className="relationship-sync-copy"><span className="relationship-sync-icon" aria-hidden="true">↻</span><div><strong>إعادة مزامنة العلاقات</strong><small>يعيد فحص علاقات هذا الفرد مع جميع الأشخاص، وينظف التكرار غير الصالح، ثم يبني القرابات المستنتجة من جديد.</small></div></div>
-              <button className="secondary relationship-sync-button" type="button" disabled={relationshipSyncBusy} onClick={() => void resyncSelectedPersonRelationships()}>{relationshipSyncBusy ? 'جارٍ المزامنة…' : 'إعادة المزامنة'}</button>
+              <div className="relationship-sync-copy"><span className="relationship-sync-icon" aria-hidden="true">↻</span><div><strong>تحديث صلات القرابة</strong><small>استخدمه إذا ظهرت قرابة ناقصة أو مكررة في هذا الملف.</small></div></div>
+              <button className="secondary relationship-sync-button" type="button" disabled={relationshipSyncBusy} onClick={() => void resyncSelectedPersonRelationships()}>{relationshipSyncBusy ? 'جارٍ التحديث…' : 'تحديث الصلات'}</button>
             </div>}
             <PersonFamilyMemberships personId={selectedPerson.id} recordCreatedBy={selectedPerson.created_by} sessionUserId={session?.user.id} isAdmin={isAdmin} isLinkedPerson={profile?.linked_person_id === selectedPerson.id} onChanged={async () => { await loadCommunityData(); await openPersonById(selectedPerson.id) }} />
             <Suspense fallback={<LazyPanelFallback />}><DirectRelationshipManager key={`${selectedPerson.id}-${relationshipRefresh}`} personId={selectedPerson.id} sessionUserId={session?.user.id} isAdmin={isAdmin} onOpenPerson={(id) => void openPersonById(id)} onChanged={() => setRelationshipRefresh((value) => value + 1)} /></Suspense>
@@ -1458,8 +1472,8 @@ function App() {
         {schemaReady && view === 'admin' && canModerate && (
           <section className="page-section admin-console">
             <div className="admin-console-hero">
-              <div><span className="eyebrow">لوحة الإدارة</span><h1>إدارة المحتوى والمستخدمين</h1><p>كل قسم يُحمّل بياناته عند فتحه فقط لتبقى اللوحة سريعة على الجوال.</p></div>
-              <span className="admin-console-count"><b>{pending.length}</b><small>طلب محمّل</small></span>
+              <div><span className="eyebrow">لوحة الإدارة</span><h1>إدارة المحتوى والمستخدمين</h1><p>راجع الطلبات الجديدة وأدر الأعضاء.</p></div>
+              <span className="admin-console-count"><b>{pending.length}</b><small>طلب جديد</small></span>
             </div>
 
             <div className="admin-console-tabs" role="tablist" aria-label="أقسام لوحة الإدارة">
@@ -1492,7 +1506,7 @@ function App() {
 
         {!session && view === 'home' && (
           <section className="auth-section" id="auth-panel">
-            <div className="auth-intro"><span className="eyebrow">حساب المنصة</span><h2>سجّل للمساهمة في توثيق المنطقة</h2><p>الزوار يستطيعون البحث والعرض، والتسجيل مطلوب فقط للإضافة والمتابعة.</p></div>
+            <div className="auth-intro"><span className="eyebrow">حساب المنصة</span><h2>سجّل وساهم في توثيق أهل القرية</h2><p>الزوار يستطيعون البحث والعرض، والتسجيل مطلوب فقط للإضافة والمتابعة.</p></div>
             <div className="auth-card">
               <div className="auth-tabs"><button className={authMode === 'signin' ? 'active' : ''} onClick={() => setAuthMode('signin')}>دخول</button><button className={authMode === 'signup' ? 'active' : ''} onClick={() => setAuthMode('signup')}>حساب جديد</button></div>
               <form onSubmit={handleAuth} className="auth-form">
@@ -1509,7 +1523,7 @@ function App() {
         )}
       </main>
 
-      <footer><strong>صلة المنطقة</strong><span>بيانات موثقة، خصوصية واضحة، ومراجعة إدارية قبل النشر.</span></footer>
+      <footer><strong>صلة القرابة</strong><span>بيانات موثقة، خصوصية واضحة، ومراجعة إدارية قبل النشر.</span></footer>
     </div>
   )
 }

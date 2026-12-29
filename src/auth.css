@@ -15,7 +15,7 @@
   padding-inline: 10px;
   border: 0;
   border-radius: 11px;
-  color: #63756f;
+  color: #636f75;
   background: transparent;
   font-weight: 700;
 }
@@ -23,7 +23,7 @@
 .auth-tabs button.active {
   color: var(--primary-800);
   background: white;
-  box-shadow: 0 5px 14px rgb(7 56 45 / 9%);
+  box-shadow: 0 5px 14px rgb(10 39 53 / 9%);
 }
 
 .email-auth-form {
@@ -39,7 +39,7 @@
 }
 
 .email-auth-form label > span {
-  color: #39564c;
+  color: #394c56;
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -48,7 +48,7 @@
   width: 100%;
   min-height: 50px;
   padding: 10px 13px;
-  border: 1px solid #cbd9d3;
+  border: 1px solid #cbd4d9;
   border-radius: 13px;
   outline: none;
   color: var(--ink);
@@ -57,16 +57,16 @@
 }
 
 .email-auth-form input::placeholder {
-  color: #91a09a;
+  color: #919ba0;
 }
 
 .email-auth-form input:hover {
-  border-color: #a9bdb5;
+  border-color: #a9b6bd;
 }
 
 .email-auth-form input:focus {
   border-color: var(--primary-600);
-  box-shadow: 0 0 0 4px rgb(21 116 91 / 11%);
+  box-shadow: 0 0 0 4px rgb(22 84 115 / 11%);
 }
 
 .email-auth-form input:disabled {
@@ -107,7 +107,7 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 12px;
-  color: #82918c;
+  color: #828c91;
   font-size: 0.72rem;
 }
 
@@ -119,8 +119,8 @@
 }
 
 .inline-message.success {
-  color: #176b4b !important;
-  background: #e8f7f0;
+  color: #174f6b !important;
+  background: #e8f2f7;
 }
 
 @media (max-width: 420px) {

@@ -189,7 +189,7 @@ export default function AdminPendingDashboard() {
       ) : (
         <div className="admin-pending-clear" role="status">
           <span aria-hidden="true">✓</span>
-          <div><strong>لا توجد طلبات معلقة</strong><small>كل الطلبات الواقعة ضمن صلاحياتك تمت مراجعتها.</small></div>
+          <div><strong>لا توجد طلبات معلقة</strong><small>راجعت كل الطلبات.</small></div>
         </div>
       )}
 

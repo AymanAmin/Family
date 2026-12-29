@@ -113,7 +113,7 @@ function resetDirectoryCopy(page: HTMLElement) {
 
   if (kicker) kicker.textContent = 'دليل صلة'
   if (title) title.textContent = 'اعثر على الشخص أو الأسرة بسرعة'
-  if (description) description.textContent = 'الأسر تُنشأ تلقائيًا من الزواج المعتمد، ويُجمع تعدد الزوجات في ملف أسرة واحد باسم الزوج.'
+  if (description) description.textContent = 'اكتب الاسم أو جزءًا منه، ثم اختر من النتائج.'
   if (input) {
     input.placeholder = 'ابحث باسم شخص أو أسرة…'
     input.setAttribute('aria-label', 'البحث في دليل الأشخاص والأسر')

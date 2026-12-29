@@ -19,7 +19,7 @@ export default function KinshipNetwork({ personId, personName, onOpenPerson, onA
       <div>
         <span className="eyebrow">شجرة النسب</span>
         <h2>نسب وعلاقات {personName.split(' ')[0]}</h2>
-        <p>ابدأ بشبكة العلاقات لرؤية الوالدين والإخوة والزواج والقرابات الممتدة، وانتقل إلى هيكل النسب عند الحاجة إلى الجد الأعلى والفروع والأجيال.</p>
+        <p>اضغط على أي اسم لفتح ملفه.</p>
       </div>
       <div className="kinship-heading-actions">{onAddRelation && <button className="text-link" type="button" onClick={onAddRelation}>إضافة صلة</button>}</div>
     </div>

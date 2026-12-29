@@ -47,14 +47,14 @@ type ShareFamily = {
 }
 
 const COLORS = {
-  navy: '#17395f',
-  blue: '#2e7394',
-  teal: '#50b8b1',
-  mint: '#e9f6f3',
-  mintStrong: '#d7eee9',
-  ink: '#183a5f',
-  muted: '#718081',
-  line: '#d9e6e3',
+  navy: '#17475f',
+  blue: '#2e7294',
+  teal: '#5095b8',
+  mint: '#e9f2f6',
+  mintStrong: '#d7e6ee',
+  ink: '#18475f',
+  muted: '#717c81',
+  line: '#d9e2e6',
   white: '#ffffff',
   paper: '#f8fbfa',
   cream: '#fffaf3',
@@ -217,25 +217,24 @@ async function shareFile(file: File, title: string, entityType: ShareEntity, rec
   return 'downloaded' as const
 }
 
+const brandMark = new Image()
+brandMark.src = `${import.meta.env.BASE_URL}brand/sila-mark.svg`
+
 function drawBrand(ctx: CanvasRenderingContext2D, width: number) {
   const right = width - 92
-  const gradient = ctx.createLinearGradient(right - 120, 40, right, 150)
-  gradient.addColorStop(0, COLORS.blue)
-  gradient.addColorStop(1, COLORS.teal)
-  fillRoundRect(ctx, right - 110, 54, 110, 110, 34, gradient as unknown as string)
-  drawText(ctx, 'ص', right - 55, 132, '700 64px Arial', COLORS.white, 'center')
-  drawText(ctx, 'صلة القرابة', right - 142, 102, '700 40px \"Noto Naskh Arabic\", \"Traditional Arabic\", Georgia, serif', COLORS.navy)
-  drawText(ctx, 'سجل أهالي المنطقة', right - 142, 143, '400 24px Arial', COLORS.muted)
-  drawText(ctx, 'بطاقة مشاركة موثقة من البيانات المنشورة', 92, 116, '400 22px Arial', COLORS.muted, 'left')
+  if (brandMark.complete && brandMark.naturalWidth) ctx.drawImage(brandMark, right - 110, 54, 110, 110)
+  drawText(ctx, 'صلة القرابة', right - 142, 102, '700 40px "Cairo Variable", Arial, sans-serif', COLORS.navy)
+  drawText(ctx, 'سجل أهل القرية', right - 142, 143, "400 24px 'Cairo Variable', Arial", COLORS.muted)
+  drawText(ctx, 'بطاقة مشاركة موثقة من البيانات المنشورة', 92, 116, "400 22px 'Cairo Variable', Arial", COLORS.muted, 'left')
 }
 
 function drawFact(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, label: string, value: string) {
   fillRoundRect(ctx, x, y, width, 126, 30, COLORS.white)
   strokeRoundRect(ctx, x, y, width, 126, 30)
-  drawText(ctx, label, x + width - 30, y + 43, '400 23px Arial', COLORS.muted)
-  ctx.font = '700 30px Arial'
+  drawText(ctx, label, x + width - 30, y + 43, "400 23px 'Cairo Variable', Arial", COLORS.muted)
+  ctx.font = "700 30px 'Cairo Variable', Arial"
   const lines = wrapText(ctx, value, width - 60, 2)
-  lines.forEach((line, index) => drawText(ctx, line, x + width - 30, y + 86 + index * 32, '700 30px Arial', COLORS.ink))
+  lines.forEach((line, index) => drawText(ctx, line, x + width - 30, y + 86 + index * 32, "700 30px 'Cairo Variable', Arial", COLORS.ink))
 }
 
 function sectionHeight(rows: number, columns = 2) {
@@ -253,8 +252,8 @@ function drawPeopleSection(ctx: CanvasRenderingContext2D, title: string, people:
   fillRoundRect(ctx, margin, y, innerWidth, height, 36, COLORS.white)
   strokeRoundRect(ctx, margin, y, innerWidth, height, 36)
   fillRoundRect(ctx, width - margin - 92, y + 28, 58, 58, 18, COLORS.mintStrong)
-  drawText(ctx, String(people.length), width - margin - 63, y + 68, '700 24px Arial', COLORS.blue, 'center')
-  drawText(ctx, title, width - margin - 118, y + 66, '700 31px Arial', COLORS.ink)
+  drawText(ctx, String(people.length), width - margin - 63, y + 68, "700 24px 'Cairo Variable', Arial", COLORS.blue, 'center')
+  drawText(ctx, title, width - margin - 118, y + 66, "700 31px 'Cairo Variable', Arial", COLORS.ink)
 
   people.forEach((person, index) => {
     const row = Math.floor(index / columns)
@@ -264,11 +263,11 @@ function drawPeopleSection(ctx: CanvasRenderingContext2D, title: string, people:
     fillRoundRect(ctx, x, cardY, cardWidth, 72, 24, COLORS.paper)
     const avatarX = x + cardWidth - 48
     fillRoundRect(ctx, avatarX - 26, cardY + 10, 52, 52, 17, COLORS.mintStrong)
-    drawText(ctx, person.full_name.trim().charAt(0) || '؟', avatarX, cardY + 47, '700 25px Arial', COLORS.blue, 'center')
-    ctx.font = '700 24px Arial'
+    drawText(ctx, person.full_name.trim().charAt(0) || '؟', avatarX, cardY + 47, "700 25px 'Cairo Variable', Arial", COLORS.blue, 'center')
+    ctx.font = "700 24px 'Cairo Variable', Arial"
     const name = wrapText(ctx, person.full_name, cardWidth - 115, 1)[0] ?? person.full_name
-    drawText(ctx, name, avatarX - 42, cardY + 36, '700 24px Arial', COLORS.ink)
-    if (person.relation_detail) drawText(ctx, person.relation_detail, avatarX - 42, cardY + 61, '400 17px Arial', COLORS.muted)
+    drawText(ctx, name, avatarX - 42, cardY + 36, "700 24px 'Cairo Variable', Arial", COLORS.ink)
+    if (person.relation_detail) drawText(ctx, person.relation_detail, avatarX - 42, cardY + 61, "400 17px 'Cairo Variable', Arial", COLORS.muted)
   })
 
   return y + height + 24
@@ -351,7 +350,7 @@ async function renderPersonCard(recordId: string) {
   const bg = ctx.createLinearGradient(0, 0, width, height)
   bg.addColorStop(0, COLORS.cream)
   bg.addColorStop(0.45, COLORS.paper)
-  bg.addColorStop(1, '#edf8f5')
+  bg.addColorStop(1, '#edf4f8')
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, width, height)
   drawBrand(ctx, width)
@@ -363,12 +362,12 @@ async function renderPersonCard(recordId: string) {
   avatarGradient.addColorStop(0, COLORS.navy)
   avatarGradient.addColorStop(1, COLORS.teal)
   fillRoundRect(ctx, width - 314, 266, 142, 142, 44, avatarGradient as unknown as string)
-  drawText(ctx, person.full_name.trim().charAt(0) || '؟', width - 243, 362, '700 66px Arial', COLORS.white, 'center')
-  drawText(ctx, 'شجرة العائلة لـ', width - 350, 286, '600 24px Arial', COLORS.teal)
-  drawText(ctx, person.full_name, width - 350, 350, '700 48px Arial', COLORS.navy)
+  drawText(ctx, person.full_name.trim().charAt(0) || '؟', width - 243, 362, "700 66px 'Cairo Variable', Arial", COLORS.white, 'center')
+  drawText(ctx, 'شجرة العائلة لـ', width - 350, 286, "600 24px 'Cairo Variable', Arial", COLORS.teal)
+  drawText(ctx, person.full_name, width - 350, 350, "700 48px 'Cairo Variable', Arial", COLORS.navy)
   const description = person.description || 'لا توجد نبذة مضافة لهذا الشخص.'
-  ctx.font = '400 25px Arial'
-  wrapText(ctx, description, width - 610, 3).forEach((line, index) => drawText(ctx, line, width - 350, 398 + index * 34, '400 25px Arial', COLORS.muted))
+  ctx.font = "400 25px 'Cairo Variable', Arial"
+  wrapText(ctx, description, width - 610, 3).forEach((line, index) => drawText(ctx, line, width - 350, 398 + index * 34, "400 25px 'Cairo Variable', Arial", COLORS.muted))
 
   const factGap = 18
   const factWidth = (width - margin * 2 - factGap * 2) / 3
@@ -377,22 +376,22 @@ async function renderPersonCard(recordId: string) {
   drawFact(ctx, margin + factWidth + factGap, 570, factWidth, 'سنة الميلاد', person.birth_year ? String(person.birth_year) : 'غير محددة')
   drawFact(ctx, margin, 570, factWidth, 'الحالة', person.is_deceased ? `متوفى · ${formatDate(person.death_date)}` : 'على قيد الحياة')
 
-  drawText(ctx, 'شجرة العائلة والقرابات', width - margin, 770, '700 39px Arial', COLORS.navy)
-  drawText(ctx, `إجمالي الصلات الظاهرة: ${kinship.length}`, width - margin, 808, '400 22px Arial', COLORS.muted)
+  drawText(ctx, 'شجرة العائلة والقرابات', width - margin, 770, "700 39px 'Cairo Variable', Arial", COLORS.navy)
+  drawText(ctx, `إجمالي الصلات الظاهرة: ${kinship.length}`, width - margin, 808, "400 22px 'Cairo Variable', Arial", COLORS.muted)
 
   let y = 840
   if (!groupKeys.length) {
     fillRoundRect(ctx, margin, y, width - margin * 2, 160, 36, COLORS.white)
     strokeRoundRect(ctx, margin, y, width - margin * 2, 160, 36)
-    drawText(ctx, 'لا توجد علاقات عائلية منشورة لهذا الشخص حتى الآن.', width - margin - 38, y + 92, '600 28px Arial', COLORS.muted)
+    drawText(ctx, 'لا توجد علاقات عائلية منشورة لهذا الشخص حتى الآن.', width - margin - 38, y + 92, "600 28px 'Cairo Variable', Arial", COLORS.muted)
     y += 184
   } else {
     for (const key of groupKeys) y = drawPeopleSection(ctx, relationLabels[key] || key, grouped.get(key) ?? [], y, width)
   }
 
-  drawText(ctx, 'ساهم معنا في استكمال الشجرة والملف بإضافة المعلومات الموثوقة.', width / 2, height - 122, 'italic 600 22px Arial', COLORS.blue, 'center')
-  drawText(ctx, 'صلة القرابة · تم إنشاء الصورة من البيانات المعتمدة في الدليل', width / 2, height - 78, '400 21px Arial', COLORS.muted, 'center')
-  drawText(ctx, new Intl.DateTimeFormat('ar-SA', { dateStyle: 'medium' }).format(new Date()), width / 2, height - 45, '400 18px Arial', COLORS.muted, 'center')
+  drawText(ctx, 'ساهم معنا في استكمال الشجرة والملف بإضافة المعلومات الموثوقة.', width / 2, height - 122, "italic 600 22px 'Cairo Variable', Arial", COLORS.blue, 'center')
+  drawText(ctx, 'صلة القرابة · تم إنشاء الصورة من البيانات المعتمدة في الدليل', width / 2, height - 78, "400 21px 'Cairo Variable', Arial", COLORS.muted, 'center')
+  drawText(ctx, new Intl.DateTimeFormat('ar-SA', { dateStyle: 'medium' }).format(new Date()), width / 2, height - 45, "400 18px 'Cairo Variable', Arial", COLORS.muted, 'center')
   return { canvas, title: person.full_name, filename: `صلة-الشخص-${sanitizedFilePart(person.full_name)}.png` }
 }
 
@@ -414,7 +413,7 @@ async function renderFamilyCard(recordId: string) {
   const bg = ctx.createLinearGradient(0, 0, width, height)
   bg.addColorStop(0, COLORS.cream)
   bg.addColorStop(0.48, COLORS.paper)
-  bg.addColorStop(1, '#edf8f5')
+  bg.addColorStop(1, '#edf4f8')
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, width, height)
   drawBrand(ctx, width)
@@ -426,19 +425,19 @@ async function renderFamilyCard(recordId: string) {
   avatarGradient.addColorStop(0, COLORS.navy)
   avatarGradient.addColorStop(1, COLORS.teal)
   fillRoundRect(ctx, width - 314, 274, 142, 142, 44, avatarGradient as unknown as string)
-  drawText(ctx, 'ع', width - 243, 368, '700 60px Arial', COLORS.white, 'center')
-  drawText(ctx, 'ملف أسرة', width - 350, 288, '600 24px Arial', COLORS.teal)
-  drawText(ctx, family.name, width - 350, 354, '700 48px Arial', COLORS.navy)
-  ctx.font = '400 25px Arial'
-  wrapText(ctx, family.description || 'لا توجد نبذة مضافة لهذه العائلة حتى الآن.', width - 610, 3).forEach((line, index) => drawText(ctx, line, width - 350, 405 + index * 34, '400 25px Arial', COLORS.muted))
+  drawText(ctx, 'ع', width - 243, 368, "700 60px 'Cairo Variable', Arial", COLORS.white, 'center')
+  drawText(ctx, 'ملف أسرة', width - 350, 288, "600 24px 'Cairo Variable', Arial", COLORS.teal)
+  drawText(ctx, family.name, width - 350, 354, "700 48px 'Cairo Variable', Arial", COLORS.navy)
+  ctx.font = "400 25px 'Cairo Variable', Arial"
+  wrapText(ctx, family.description || 'لا توجد نبذة مضافة لهذه العائلة حتى الآن.', width - 610, 3).forEach((line, index) => drawText(ctx, line, width - 350, 405 + index * 34, "400 25px 'Cairo Variable', Arial", COLORS.muted))
 
   const factGap = 18
   const factWidth = (width - margin * 2 - factGap) / 2
   drawFact(ctx, margin + factWidth + factGap, 590, factWidth, 'مكان الأصل', family.origin_place || 'غير محدد')
   drawFact(ctx, margin, 590, factWidth, 'عدد الأفراد المعتمدين', String(members.length))
 
-  drawText(ctx, 'أفراد العائلة', width - margin, 790, '700 39px Arial', COLORS.navy)
-  drawText(ctx, 'الأسماء المنشورة والمعتمدة فقط', width - margin, 828, '400 22px Arial', COLORS.muted)
+  drawText(ctx, 'أفراد العائلة', width - margin, 790, "700 39px 'Cairo Variable', Arial", COLORS.navy)
+  drawText(ctx, 'الأسماء المنشورة والمعتمدة فقط', width - margin, 828, "400 22px 'Cairo Variable', Arial", COLORS.muted)
 
   const innerWidth = width - margin * 2
   const gap = 18
@@ -448,7 +447,7 @@ async function renderFamilyCard(recordId: string) {
   strokeRoundRect(ctx, margin, sectionY, innerWidth, membersHeight, 38)
 
   if (!members.length) {
-    drawText(ctx, 'لا يوجد أفراد معتمدون مرتبطون بهذه العائلة حتى الآن.', width - margin - 38, sectionY + 100, '600 28px Arial', COLORS.muted)
+    drawText(ctx, 'لا يوجد أفراد معتمدون مرتبطون بهذه العائلة حتى الآن.', width - margin - 38, sectionY + 100, "600 28px 'Cairo Variable', Arial", COLORS.muted)
   } else members.forEach((member, index) => {
     const row = Math.floor(index / columns)
     const col = index % columns
@@ -457,17 +456,17 @@ async function renderFamilyCard(recordId: string) {
     fillRoundRect(ctx, x, y, cardWidth, 72, 22, member.isPrimary ? COLORS.mint : COLORS.paper)
     const avatarX = x + cardWidth - 46
     fillRoundRect(ctx, avatarX - 25, y + 11, 50, 50, 16, COLORS.mintStrong)
-    drawText(ctx, member.full_name.trim().charAt(0) || '؟', avatarX, y + 47, '700 24px Arial', COLORS.blue, 'center')
-    ctx.font = '700 22px Arial'
+    drawText(ctx, member.full_name.trim().charAt(0) || '؟', avatarX, y + 47, "700 24px 'Cairo Variable', Arial", COLORS.blue, 'center')
+    ctx.font = "700 22px 'Cairo Variable', Arial"
     const name = wrapText(ctx, member.full_name, cardWidth - 108, 1)[0] ?? member.full_name
-    drawText(ctx, name, avatarX - 38, y + 35, '700 22px Arial', COLORS.ink)
+    drawText(ctx, name, avatarX - 38, y + 35, "700 22px 'Cairo Variable', Arial", COLORS.ink)
     const meta = [member.isPrimary ? 'عائلة أساسية' : '', member.birth_year ? String(member.birth_year) : ''].filter(Boolean).join(' · ')
-    if (meta) drawText(ctx, meta, avatarX - 38, y + 60, '400 16px Arial', COLORS.muted)
+    if (meta) drawText(ctx, meta, avatarX - 38, y + 60, "400 16px 'Cairo Variable', Arial", COLORS.muted)
   })
 
-  drawText(ctx, 'ساهم معنا في استكمال الشجرة والملف بإضافة المعلومات الموثوقة.', width / 2, height - 122, 'italic 600 22px Arial', COLORS.blue, 'center')
-  drawText(ctx, 'صلة القرابة · تم إنشاء الصورة من البيانات المعتمدة في الدليل', width / 2, height - 78, '400 21px Arial', COLORS.muted, 'center')
-  drawText(ctx, new Intl.DateTimeFormat('ar-SA', { dateStyle: 'medium' }).format(new Date()), width / 2, height - 45, '400 18px Arial', COLORS.muted, 'center')
+  drawText(ctx, 'ساهم معنا في استكمال الشجرة والملف بإضافة المعلومات الموثوقة.', width / 2, height - 122, "italic 600 22px 'Cairo Variable', Arial", COLORS.blue, 'center')
+  drawText(ctx, 'صلة القرابة · تم إنشاء الصورة من البيانات المعتمدة في الدليل', width / 2, height - 78, "400 21px 'Cairo Variable', Arial", COLORS.muted, 'center')
+  drawText(ctx, new Intl.DateTimeFormat('ar-SA', { dateStyle: 'medium' }).format(new Date()), width / 2, height - 45, "400 18px 'Cairo Variable', Arial", COLORS.muted, 'center')
   return { canvas, title: family.name, filename: `صلة-العائلة-${sanitizedFilePart(family.name)}.png` }
 }
 
@@ -481,6 +480,7 @@ export default function RecordShareButton({ entityType, recordId }: Props) {
     setMessage('')
     try {
       if (typeof document !== 'undefined' && 'fonts' in document) await document.fonts.ready
+      await brandMark.decode().catch((): void => undefined)
       const result = entityType === 'people' ? await renderPersonCard(recordId) : await renderFamilyCard(recordId)
       const blob = await canvasBlob(result.canvas)
       const file = new File([blob], result.filename, { type: 'image/png' })

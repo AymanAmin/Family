@@ -222,7 +222,7 @@ export default function PersonFamilyOverview({ personId, personName, personGende
           {mode === 'new' ? <>
             <label><span>الاسم الكامل *</span><input value={name} onChange={(event) => setName(event.target.value)} placeholder="اكتب الاسم فقط" required /></label>
             <DuplicatePersonCheck name={name} onOpenPerson={selectExistingPerson} />
-            <div className="context-auto-note"><b>{slotConfig[activeSlot].relationLabel}</b><span>سيتم تحديد الجنس والصلة تلقائيًا، ثم يُحدّث النسب والأسرة من العلاقات المعتمدة دون اختيار عائلة يدويًا.</span></div>
+            <div className="context-auto-note"><b>{slotConfig[activeSlot].relationLabel}</b><span>سنربطه بالعائلة تلقائيًا بعد الحفظ.</span></div>
           </> : <PeoplePicker label={`اختر ${slotConfig[activeSlot].relationLabel} من الدليل`} value={existingId} onChange={setExistingId} excludeId={personId} required />}
           {message && <div className="context-sheet-error">{message}</div>}
           <button className="primary context-sheet-submit" type="submit" disabled={busy}>{busy ? 'جارٍ الحفظ…' : isAdmin ? 'إضافة مباشرة' : 'إرسال للمراجعة'}</button>
@@ -234,7 +234,7 @@ export default function PersonFamilyOverview({ personId, personName, personGende
 
   return <section className="family-overview-card detail-section" aria-label={`الأسرة المباشرة لـ ${personName}`}>
     <header className="family-overview-heading">
-      <div><span className="eyebrow">الأسرة والنسب</span><h2>الأسرة المباشرة</h2><p>أهم معلومات النسب والعلاقات في شاشة واحدة. الأسرة تتكون تلقائيًا من الزواج وعلاقات الأب والأم المعتمدة.</p></div>
+      <div><span className="eyebrow">الأسرة والنسب</span><h2>الأسرة المباشرة</h2><p>الوالدان والزواج والأبناء والإخوة.</p></div>
       <span className="family-overview-count">{rows.length}</span>
     </header>
 

@@ -5,12 +5,12 @@
  */
 
 :root {
-  --heritage-green: #143f34;
-  --heritage-green-2: #1f5a49;
-  --heritage-mint: #e9f2ed;
+  --heritage-green: #14313f;
+  --heritage-green-2: #1f465a;
+  --heritage-mint: #e9eff2;
   --heritage-cream: #f7f1e5;
-  --heritage-gold: #b88a43;
-  --heritage-gold-soft: #efe1c8;
+  --heritage-gold: #b87243;
+  --heritage-gold-soft: #efe0c8;
 }
 
 .nasab-dashboard {
@@ -30,7 +30,7 @@
   background:
     radial-gradient(circle at 16% 20%, rgb(255 255 255 / 12%), transparent 12rem),
     linear-gradient(135deg, var(--heritage-green-2), var(--heritage-green));
-  box-shadow: 0 28px 68px rgb(15 67 53 / 22%);
+  box-shadow: 0 28px 68px rgb(15 50 67 / 22%);
 }
 
 .family-welcome-card::after {
@@ -49,7 +49,7 @@
 }
 
 .family-welcome-card .eyebrow {
-  color: #d8eadf;
+  color: #d8e4ea;
 }
 
 .family-welcome-card h2 {
@@ -63,7 +63,7 @@
 .family-welcome-card p {
   max-width: 690px;
   margin: 0;
-  color: #d4e4dd;
+  color: #d4dfe4;
   line-height: 1.9;
 }
 
@@ -106,18 +106,18 @@
   align-content: space-between;
   gap: 14px;
   padding: 17px;
-  border: 1px solid #e2e9e5;
+  border: 1px solid #e2e7e9;
   border-radius: 22px;
   color: inherit;
   background: white;
-  box-shadow: 0 10px 30px rgb(14 64 50 / 7%);
+  box-shadow: 0 10px 30px rgb(14 47 64 / 7%);
   text-align: right;
   transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
 
 .service-tile:hover {
-  border-color: #bcd1c8;
-  box-shadow: 0 16px 38px rgb(14 64 50 / 11%);
+  border-color: #bccad1;
+  box-shadow: 0 16px 38px rgb(14 47 64 / 11%);
   transform: translateY(-2px);
 }
 
@@ -135,7 +135,7 @@
 
 .service-tile:nth-child(2) .service-icon,
 .service-tile:nth-child(4) .service-icon {
-  color: #76531d;
+  color: #76411d;
   background: var(--heritage-gold-soft);
 }
 
@@ -176,7 +176,7 @@
 
 .family-tree-preview {
   align-self: start;
-  background: linear-gradient(160deg, #fff, var(--heritage-cream));
+  background: linear-gradient(160deg, #ffffff, var(--heritage-cream));
 }
 
 .tree-orbit {
@@ -188,7 +188,7 @@
   margin-top: 16px;
   border-radius: 22px;
   background:
-    radial-gradient(circle, rgb(20 63 52 / 7%) 1px, transparent 1px),
+    radial-gradient(circle, rgb(20 49 63 / 7%) 1px, transparent 1px),
     #fbfcfb;
   background-size: 18px 18px;
 }
@@ -196,7 +196,7 @@
 .tree-orbit::before,
 .tree-orbit::after {
   position: absolute;
-  border: 1px solid #cadbd4;
+  border: 1px solid #cad5db;
   border-radius: 50%;
   content: '';
 }
@@ -221,7 +221,7 @@
   border-radius: 50%;
   color: white;
   background: var(--heritage-green-2);
-  box-shadow: 0 12px 30px rgb(14 64 50 / 20%);
+  box-shadow: 0 12px 30px rgb(14 47 64 / 20%);
   font-family: 'Noto Kufi Arabic';
   font-weight: 800;
 }
@@ -237,7 +237,7 @@
   border-radius: 50%;
   color: var(--heritage-green);
   background: var(--heritage-gold-soft);
-  box-shadow: 0 7px 18px rgb(14 64 50 / 13%);
+  box-shadow: 0 7px 18px rgb(14 47 64 / 13%);
   font-size: .72rem;
   font-weight: 800;
 }

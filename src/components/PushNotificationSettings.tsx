@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useEffect, useMemo, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
@@ -231,7 +232,7 @@ export default function PushNotificationSettings() {
       setSubscription(current)
       localStorage.removeItem('family-push-prompt-dismissed')
       setDismissed(false)
-      setMessage('تم تفعيل الإشعارات، وستصل عبر Web Push حتى عند إغلاق التطبيق.')
+      setMessage('تم تفعيل الإشعارات، وستصلك حتى لو كان التطبيق مغلقًا.')
       setOpen(true)
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'تعذر تفعيل الإشعارات.')
@@ -286,6 +287,9 @@ export default function PushNotificationSettings() {
     openAdminModeration(tab)
   }
 
+  const [barHost, setBarHost] = useState<HTMLElement | null>(null)
+  useEffect(() => setBarHost(document.querySelector<HTMLElement>('.account-area')), [])
+
   if (!session || !supported) return null
 
   const active = permission === 'granted' && Boolean(subscription)
@@ -309,15 +313,15 @@ export default function PushNotificationSettings() {
         </aside>
       )}
 
-      <button className={`push-floating-button ${active ? 'active' : ''} ${pendingTotal > 0 ? 'has-pending' : ''}`} type="button" aria-label={pendingTotal > 0 ? `الإشعارات، ${pendingTotal} طلبًا معلقًا` : 'إعدادات الإشعارات'} onClick={() => setOpen((value) => !value)}>
-        <span>🔔</span>
+      {barHost && createPortal(<button className={`push-floating-button ${active ? 'active' : ''} ${pendingTotal > 0 ? 'has-pending' : ''}`} type="button" aria-label={pendingTotal > 0 ? `الإشعارات، ${pendingTotal} طلبًا معلقًا` : 'إعدادات الإشعارات'} onClick={() => setOpen((value) => !value)}>
+        <span><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5.5 2.2 7 2.2 7H3.8S6 15 6 9.5Z" /><path d="M10 20a2.2 2.2 0 0 0 4 0" /></svg></span>
         {pendingTotal > 0 ? <b className="push-pending-badge">{pendingTotal > 99 ? '99+' : pendingTotal}</b> : <i aria-hidden="true" />}
-      </button>
+      </button>, barHost)}
 
       {open && (
         <aside className="push-settings-sheet" role="dialog" aria-label="إعدادات الإشعارات">
           <div className="push-sheet-head">
-            <div><strong>إشعارات الجهاز</strong><span>{active ? 'مفعّلة وتعمل عبر Web Push في الخلفية' : permission === 'denied' ? 'محظورة من إعدادات المتصفح' : 'غير مفعّلة'}</span></div>
+            <div><strong>إشعارات الجهاز</strong><span>{active ? 'مفعّلة على هذا الجهاز' : permission === 'denied' ? 'محظورة من إعدادات المتصفح' : 'غير مفعّلة'}</span></div>
             <button type="button" onClick={() => setOpen(false)}>×</button>
           </div>
 

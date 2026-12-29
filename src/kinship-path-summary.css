@@ -3,7 +3,7 @@
   gap: 10px;
   margin: 4px 0 10px;
   padding: 12px;
-  border: 1px solid #cfe3dc;
+  border: 1px solid #cfdce3;
   border-radius: 17px;
   background: linear-gradient(145deg, #f5fbf8, #ffffff);
 }
@@ -22,10 +22,10 @@
   height: 38px;
   place-items: center;
   border-radius: 12px;
-  color: #fff;
+  color: #ffffff;
   background: linear-gradient(145deg, var(--green-600), var(--green-800));
   font-size: .9rem;
-  box-shadow: 0 6px 15px rgb(12 88 67 / 16%);
+  box-shadow: 0 6px 15px rgb(16 61 84 / 16%);
 }
 
 .path-kinship-label > div {
@@ -53,12 +53,12 @@
   gap: 4px;
   padding: 9px 10px;
   border-radius: 13px;
-  background: #fff;
+  background: #ffffff;
 }
 
 .path-kinship-explanation p {
   margin: 0;
-  color: #5f746c;
+  color: #5f6d74;
   font-size: .68rem;
   line-height: 1.9;
 }

@@ -60,9 +60,9 @@
     min-height: calc(var(--phone-header-height) + env(safe-area-inset-top)) !important;
     padding: calc(6px + env(safe-area-inset-top)) 13px 6px !important;
     border: 0 !important;
-    border-bottom: 1px solid rgb(15 74 59 / 8%) !important;
+    border-bottom: 1px solid rgb(15 54 74 / 8%) !important;
     background: rgb(252 253 252 / 97%) !important;
-    box-shadow: 0 4px 18px rgb(12 63 50 / 6%) !important;
+    box-shadow: 0 4px 18px rgb(12 46 63 / 6%) !important;
     backdrop-filter: blur(18px) saturate(145%) !important;
     -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
     transform: translateZ(0) !important;
@@ -128,10 +128,10 @@
     min-height: var(--phone-nav-height) !important;
     margin: 0 !important;
     padding: 6px 6px 4px !important;
-    border: 1px solid rgb(16 80 63 / 9%) !important;
+    border: 1px solid rgb(16 59 80 / 9%) !important;
     border-radius: 23px !important;
     background: rgb(255 255 255 / 97%) !important;
-    box-shadow: 0 14px 42px rgb(7 56 45 / 20%) !important;
+    box-shadow: 0 14px 42px rgb(10 39 53 / 20%) !important;
     backdrop-filter: blur(20px) saturate(150%) !important;
     -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
     transform: translateZ(0) !important;
@@ -149,7 +149,7 @@
     padding: 4px 2px 3px !important;
     border: 0 !important;
     border-radius: 16px !important;
-    color: #6c7d76 !important;
+    color: #6c777d !important;
     background: transparent !important;
     font-size: .61rem !important;
     font-weight: 800 !important;
@@ -167,7 +167,7 @@
 
   .mobile-bottom-nav button.active:not(.add-nav-action) {
     color: var(--green-700) !important;
-    background: #eaf5f0 !important;
+    background: #eaf1f5 !important;
   }
 
   .mobile-bottom-nav button.active:not(.add-nav-action)::after {
@@ -195,13 +195,13 @@
     border-radius: 50% !important;
     color: white !important;
     background: linear-gradient(145deg, var(--green-600), var(--green-950)) !important;
-    box-shadow: 0 9px 24px rgb(7 56 45 / 28%) !important;
+    box-shadow: 0 9px 24px rgb(10 39 53 / 28%) !important;
     font-size: 1.55rem !important;
     font-weight: 400 !important;
   }
 
   .mobile-bottom-nav .add-nav-action.active .mobile-nav-icon {
-    box-shadow: 0 10px 26px rgb(7 56 45 / 31%), 0 0 0 4px rgb(21 116 91 / 12%) !important;
+    box-shadow: 0 10px 26px rgb(10 39 53 / 31%), 0 0 0 4px rgb(22 84 115 / 12%) !important;
   }
 
   /* Prevent old phone rules from locking scrolling. */

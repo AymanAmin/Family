@@ -253,21 +253,21 @@ body:has(.detail-page .context-sheet-backdrop) {
 /* Warm person-profile palette. Keep these selectors intentionally specific so
    they win over the shared unified-theme compatibility layer loaded later. */
 .page-section.detail-page {
-  --sila-teal: #b78945;
-  --sila-teal-deep: #94682d;
-  --sila-line-teal: #eadcc2;
+  --sila-teal: #b77345;
+  --sila-teal-deep: #94562d;
+  --sila-line-teal: #eadbc2;
   --sila-mint: #f8efe0;
-  --green-600: #b78945;
-  --green-700: #9e7135;
-  --green-800: #7e5728;
-  --green-900: #5f452b;
-  --brand-teal-600: #a97838;
+  --green-600: #b77345;
+  --green-700: #9e5f35;
+  --green-800: #7e4a28;
+  --green-900: #5f402b;
+  --brand-teal-600: #a96538;
 }
 
 .page-section.detail-page > .detail-hero {
-  border-color: #eadcc2 !important;
+  border-color: #eadbc2 !important;
   background:
-    radial-gradient(circle at 12% 82%, rgb(183 137 69 / 9%) 0 86px, transparent 87px),
+    radial-gradient(circle at 12% 82%, rgb(183 115 69 / 9%) 0 86px, transparent 87px),
     linear-gradient(135deg, #fffdf8 0%, #faf4e8 100%) !important;
 }
 
@@ -275,12 +275,12 @@ body:has(.detail-page .context-sheet-backdrop) {
 .page-section.detail-page .detail-section .eyebrow,
 .page-section.detail-page .family-overview-card header > span,
 .page-section.detail-page .lineage-summary-card header > span {
-  color: #94682d !important;
+  color: #94562d !important;
 }
 
 .page-section.detail-page .detail-avatar {
-  background: linear-gradient(145deg, #293957, #b78945) !important;
-  box-shadow: 0 12px 26px rgb(133 94 42 / 16%) !important;
+  background: linear-gradient(145deg, #294857, #b77345) !important;
+  box-shadow: 0 12px 26px rgb(133 78 42 / 16%) !important;
 }
 
 .page-section.detail-page .detail-hero h1,
@@ -295,10 +295,10 @@ body:has(.detail-page .context-sheet-backdrop) {
 .page-section.detail-page button.primary,
 .page-section.detail-page .person-profile-action.primary-action,
 .page-section.detail-page .path-discover-button {
-  border-color: #b78945 !important;
-  color: #fff !important;
-  background: linear-gradient(135deg, #293957 0%, #8f6937 58%, #b78945 100%) !important;
-  box-shadow: 0 9px 22px rgb(126 87 40 / 16%) !important;
+  border-color: #b77345 !important;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #294857 0%, #8f5a37 58%, #b77345 100%) !important;
+  box-shadow: 0 9px 22px rgb(126 74 40 / 16%) !important;
 }
 
 /* Every non-destructive profile action gets the same warm neutral treatment. */
@@ -309,8 +309,8 @@ body:has(.detail-page .context-sheet-backdrop) {
 .page-section.detail-page .person-profile-action.secondary-action,
 .page-section.detail-page .tree-card-heading button,
 .page-section.detail-page .context-sheet button:not(.primary):not(.record-archive-trigger):not(.person-photo-remove) {
-  border-color: #e4d2b3 !important;
-  color: #76552d !important;
+  border-color: #e4d1b3 !important;
+  color: #764a2d !important;
   background: #fff8eb !important;
   box-shadow: none !important;
 }
@@ -318,7 +318,7 @@ body:has(.detail-page .context-sheet-backdrop) {
 .page-section.detail-page .person-photo-admin-trigger > span,
 .page-section.detail-page .person-profile-action.secondary-action .person-profile-action-icon,
 .page-section.detail-page .record-share-message {
-  color: #9a6d31 !important;
+  color: #9a5b31 !important;
 }
 
 .page-section.detail-page .person-profile-action.secondary-action .person-profile-action-icon {
@@ -326,9 +326,9 @@ body:has(.detail-page .context-sheet-backdrop) {
 }
 
 .page-section.detail-page .person-detail-quick-actions {
-  border-color: #eadcc2 !important;
+  border-color: #eadbc2 !important;
   background: linear-gradient(145deg, #fffdf8, #faf3e6) !important;
-  box-shadow: 0 9px 24px rgb(126 87 40 / 6%) !important;
+  box-shadow: 0 9px 24px rgb(126 74 40 / 6%) !important;
 }
 
 /* Destructive actions stay clearly red rather than inheriting any warm/teal action color. */

@@ -3,8 +3,8 @@
   padding: clamp(18px, 3vw, 28px);
   border: 1px solid color-mix(in srgb, var(--border, #d8ded8) 82%, transparent);
   border-radius: 24px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--surface, #fff) 96%, #eef6ef), var(--surface, #fff));
-  box-shadow: 0 14px 40px rgba(23, 48, 31, 0.06);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--surface, #ffffff) 96%, #eef3f6), var(--surface, #ffffff));
+  box-shadow: 0 14px 40px rgba(23, 40, 48, 0.06);
 }
 
 .admin-backup-heading {
@@ -21,7 +21,7 @@
 .admin-backup-heading p {
   margin: 0;
   max-width: 72ch;
-  color: var(--muted, #657267);
+  color: var(--muted, #656e72);
   line-height: 1.8;
 }
 
@@ -29,20 +29,20 @@
   min-width: 0;
   padding: 14px 16px;
   border-radius: 18px;
-  background: color-mix(in srgb, var(--primary, #184f34) 8%, #fff);
-  border: 1px solid color-mix(in srgb, var(--primary, #184f34) 18%, transparent);
+  background: color-mix(in srgb, var(--primary, #183d4f) 8%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--primary, #183d4f) 18%, transparent);
   display: grid;
   gap: 3px;
 }
 
 .backup-freshness.stale {
   background: #fff8ec;
-  border-color: #ecd8ae;
+  border-color: #ecd4ae;
 }
 
 .backup-freshness span,
 .backup-freshness small {
-  color: var(--muted, #657267);
+  color: var(--muted, #656e72);
   font-size: 0.82rem;
 }
 
@@ -63,7 +63,7 @@
   padding: 15px;
   border: 1px solid var(--border, #d8ded8);
   border-radius: 18px;
-  background: var(--surface, #fff);
+  background: var(--surface, #ffffff);
   color: inherit;
   text-align: start;
   display: grid;
@@ -80,20 +80,20 @@
 
 .backup-format-grid button span {
   grid-column: 1 / -1;
-  color: var(--muted, #657267);
+  color: var(--muted, #656e72);
   line-height: 1.55;
   font-size: 0.88rem;
 }
 
 .backup-format-grid button small {
   direction: ltr;
-  color: var(--muted, #657267);
+  color: var(--muted, #656e72);
   font-weight: 700;
 }
 
 .backup-format-grid button.active {
-  border-color: var(--primary, #184f34);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary, #184f34) 10%, transparent);
+  border-color: var(--primary, #183d4f);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary, #183d4f) 10%, transparent);
 }
 
 .backup-format-grid button:focus-visible,
@@ -101,7 +101,7 @@
 .backup-file-picker:focus-within,
 .backup-restore-confirm input:focus-visible,
 .backup-restore-button:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--primary, #184f34) 35%, transparent);
+  outline: 3px solid color-mix(in srgb, var(--primary, #183d4f) 35%, transparent);
   outline-offset: 3px;
 }
 
@@ -111,8 +111,8 @@
   padding: 14px 16px;
   border-radius: 16px;
   background: #fff8ec;
-  border: 1px solid #ead7ae;
-  color: #60491c;
+  border: 1px solid #ead3ae;
+  color: #60371c;
 }
 
 .backup-security-note span {
@@ -133,7 +133,7 @@
 
 .backup-result {
   min-height: 44px;
-  color: var(--muted, #657267);
+  color: var(--muted, #656e72);
   line-height: 1.6;
   display: grid;
   gap: 3px;
@@ -165,7 +165,7 @@
 
 .backup-restore-heading p {
   margin: 0;
-  color: var(--muted, #657267);
+  color: var(--muted, #656e72);
   line-height: 1.75;
   max-width: 72ch;
 }
@@ -174,10 +174,10 @@
   position: relative;
   min-height: 48px;
   padding: 0 18px;
-  border: 1px solid color-mix(in srgb, var(--primary, #184f34) 45%, var(--border, #d8ded8));
+  border: 1px solid color-mix(in srgb, var(--primary, #183d4f) 45%, var(--border, #d8ded8));
   border-radius: 14px;
-  background: var(--surface, #fff);
-  color: var(--primary, #184f34);
+  background: var(--surface, #ffffff);
+  color: var(--primary, #183d4f);
   font-weight: 800;
   display: inline-flex;
   align-items: center;
@@ -205,7 +205,7 @@
   padding: 16px;
   border: 1px solid color-mix(in srgb, var(--border, #d8ded8) 90%, transparent);
   border-radius: 18px;
-  background: var(--surface, #fff);
+  background: var(--surface, #ffffff);
 }
 
 .backup-restore-summary {
@@ -218,13 +218,13 @@
   min-width: 0;
   padding: 12px;
   border-radius: 13px;
-  background: color-mix(in srgb, var(--primary, #184f34) 5%, #fff);
+  background: color-mix(in srgb, var(--primary, #183d4f) 5%, #ffffff);
   display: grid;
   gap: 3px;
 }
 
 .backup-restore-summary span {
-  color: var(--muted, #657267);
+  color: var(--muted, #656e72);
   font-size: 0.8rem;
 }
 
@@ -255,7 +255,7 @@
 
 .backup-restore-confirm > span {
   font-size: 0.88rem;
-  color: var(--muted, #657267);
+  color: var(--muted, #656e72);
 }
 
 .backup-restore-confirm input {
@@ -264,7 +264,7 @@
   padding-inline: 13px;
   border: 1px solid var(--border, #d8ded8);
   border-radius: 12px;
-  background: var(--surface, #fff);
+  background: var(--surface, #ffffff);
   color: inherit;
   font: inherit;
 }
@@ -275,7 +275,7 @@
   border: 1px solid #9d3a31;
   border-radius: 13px;
   background: #8c3129;
-  color: #fff;
+  color: #ffffff;
   font: inherit;
   font-weight: 800;
   cursor: pointer;
@@ -332,11 +332,11 @@
 @media (hover: hover) and (pointer: fine) {
   .backup-format-grid button:hover {
     transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--primary, #184f34) 45%, var(--border, #d8ded8));
+    border-color: color-mix(in srgb, var(--primary, #183d4f) 45%, var(--border, #d8ded8));
   }
 
   .backup-file-picker:hover {
-    background: color-mix(in srgb, var(--primary, #184f34) 5%, #fff);
+    background: color-mix(in srgb, var(--primary, #183d4f) 5%, #ffffff);
   }
 
   .backup-restore-button:not(:disabled):hover {

@@ -15,10 +15,10 @@
   flex: 0 0 auto;
   min-height: 40px;
   padding: 7px 11px;
-  border: 1px solid #c7dfda;
+  border: 1px solid #c7d7df;
   border-radius: 12px;
-  color: #285f78;
-  background: #f3faf8;
+  color: #285d78;
+  background: #f3f8fa;
 }
 
 .membership-card {
@@ -26,15 +26,15 @@
 }
 
 .membership-card.primary-membership {
-  border-color: #a9d2c9;
+  border-color: #a9c4d2;
   background:
-    radial-gradient(circle at 92% 12%, rgb(116 197 185 / 17%), transparent 9rem),
-    linear-gradient(145deg, #fbfffd, #f2faf7);
+    radial-gradient(circle at 92% 12%, rgb(116 170 197 / 17%), transparent 9rem),
+    linear-gradient(145deg, #fbfffd, #f2f7fa);
 }
 
 .membership-card.is-editing {
-  border-color: #79b9b0;
-  box-shadow: 0 12px 30px rgb(35 74 120 / 8%);
+  border-color: #79a4b9;
+  box-shadow: 0 12px 30px rgb(35 92 120 / 8%);
 }
 
 .membership-title-line {
@@ -48,8 +48,8 @@
   display: inline-flex;
   padding: 3px 7px;
   border-radius: 999px;
-  color: #21695f;
-  background: #ddf3ec;
+  color: #215169;
+  background: #ddecf3;
   font-size: .6rem;
   font-weight: 900;
 }
@@ -81,9 +81,9 @@
 
 .membership-edit-action,
 .make-primary-family {
-  border: 1px solid #bddbd5;
-  color: #286c71;
-  background: #f4fbf9;
+  border: 1px solid #bdd1db;
+  color: #285971;
+  background: #f4f9fb;
 }
 
 .membership-delete-action {
@@ -98,10 +98,10 @@
   gap: 10px;
   margin-top: 3px;
   padding: 13px;
-  border: 1px solid #d7e7e3;
+  border: 1px solid #d7e2e7;
   border-radius: 15px;
   background:
-    radial-gradient(circle at 100% 0%, rgb(121 201 190 / 15%), transparent 10rem),
+    radial-gradient(circle at 100% 0%, rgb(121 174 201 / 15%), transparent 10rem),
     #fbfdfc;
 }
 
@@ -113,7 +113,7 @@
 
 .membership-editor-title strong,
 .membership-form-heading strong {
-  color: #234a78;
+  color: #235c78;
   font-family: 'Noto Kufi Arabic';
   font-size: .82rem;
 }
@@ -128,7 +128,7 @@
 .membership-card-editor label {
   display: grid;
   gap: 5px;
-  color: #365967;
+  color: #365767;
   font-size: .72rem;
   font-weight: 800;
 }
@@ -139,7 +139,7 @@
   width: 100%;
   min-height: 42px;
   padding: 8px 10px;
-  border: 1px solid #d4e4df;
+  border: 1px solid #d4dfe4;
   border-radius: 11px;
   outline: 0;
   color: var(--ink);
@@ -155,8 +155,8 @@
 .membership-card-editor input:focus,
 .membership-card-editor select:focus,
 .membership-card-editor textarea:focus {
-  border-color: #68aaa4;
-  box-shadow: 0 0 0 3px rgb(79 158 170 / 10%);
+  border-color: #6894aa;
+  box-shadow: 0 0 0 3px rgb(79 140 170 / 10%);
 }
 
 .membership-editor-actions {
@@ -170,10 +170,10 @@
 }
 
 .membership-add-form {
-  border-color: #cfe3de;
+  border-color: #cfdce3;
   background:
-    radial-gradient(circle at 100% 0%, rgb(121 201 190 / 16%), transparent 11rem),
-    linear-gradient(145deg, #fbfefd, #f3faf7);
+    radial-gradient(circle at 100% 0%, rgb(121 174 201 / 16%), transparent 11rem),
+    linear-gradient(145deg, #fbfefd, #f3f8fa);
 }
 
 @media (max-width: 760px) {

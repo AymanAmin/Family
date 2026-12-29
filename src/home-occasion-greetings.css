@@ -9,13 +9,13 @@
   position: relative;
   overflow: hidden;
   padding: 18px;
-  border: 1px solid rgb(210 174 113 / 38%);
+  border: 1px solid rgb(210 173 113 / 38%);
   border-radius: 28px;
   background:
     radial-gradient(circle at 8% 12%, rgb(255 255 255 / 75%) 0 7%, transparent 8%),
     radial-gradient(circle at 93% 90%, rgb(255 255 255 / 55%) 0 9%, transparent 10%),
-    linear-gradient(135deg, #fff8ef 0%, #fffdf9 45%, #eef9f5 100%);
-  box-shadow: 0 18px 45px rgb(34 77 67 / 9%);
+    linear-gradient(135deg, #fff8ef 0%, #fffdf9 45%, #eef5f9 100%);
+  box-shadow: 0 18px 45px rgb(34 63 77 / 9%);
 }
 
 .home-occasion-greetings::before,
@@ -55,7 +55,7 @@
 }
 
 .home-occasion-heading-copy small {
-  color: #7f746a;
+  color: #7f726a;
   font-size: .72rem;
   font-weight: 800;
 }
@@ -72,10 +72,10 @@
   min-width: 46px;
   height: 46px;
   place-items: center;
-  border: 1px solid rgb(212 172 102 / 28%);
+  border: 1px solid rgb(212 170 102 / 28%);
   border-radius: 16px;
   background: rgb(255 255 255 / 78%);
-  box-shadow: 0 8px 24px rgb(97 68 21 / 8%);
+  box-shadow: 0 8px 24px rgb(97 51 21 / 8%);
   font-size: 1.45rem;
 }
 
@@ -94,20 +94,20 @@
   gap: 11px;
   min-width: 0;
   padding: 13px 14px;
-  border: 1px solid rgb(111 155 144 / 19%);
+  border: 1px solid rgb(111 140 155 / 19%);
   border-radius: 20px;
   background: rgb(255 255 255 / 82%);
-  box-shadow: 0 8px 22px rgb(31 75 65 / 6%);
+  box-shadow: 0 8px 22px rgb(31 60 75 / 6%);
 }
 
 .home-occasion-card.wedding {
-  border-color: rgb(218 167 98 / 26%);
+  border-color: rgb(218 172 98 / 26%);
   background: linear-gradient(135deg, rgb(255 255 255 / 92%), rgb(255 247 237 / 93%));
 }
 
 .home-occasion-card.birth {
-  border-color: rgb(90 174 157 / 25%);
-  background: linear-gradient(135deg, rgb(255 255 255 / 92%), rgb(239 250 247 / 94%));
+  border-color: rgb(90 146 174 / 25%);
+  background: linear-gradient(135deg, rgb(255 255 255 / 92%), rgb(239 246 250 / 94%));
 }
 
 .home-occasion-symbol {
@@ -122,7 +122,7 @@
 }
 
 .home-occasion-card.birth .home-occasion-symbol {
-  background: #e6f6f1;
+  background: #e6f1f6;
 }
 
 .home-occasion-card-copy {
@@ -138,33 +138,33 @@
   align-items: center;
   padding: 3px 8px;
   border-radius: 999px;
-  color: #376b79;
-  background: #edf6f5;
+  color: #376379;
+  background: #edf3f6;
   font-size: .62rem;
   font-weight: 900;
 }
 
 .home-occasion-card.today .home-occasion-relative {
-  color: #80591a;
+  color: #80431a;
   background: #fff1cf;
 }
 
 .home-occasion-card-copy strong {
   overflow-wrap: anywhere;
-  color: #183f59;
+  color: #184359;
   font-size: .9rem;
   line-height: 1.62;
 }
 
 .home-occasion-card-copy p {
   margin: 0;
-  color: #71807d;
+  color: #717b80;
   font-size: .7rem;
   line-height: 1.62;
 }
 
 .home-occasion-family {
-  color: #8b7559;
+  color: #8b6d59;
   font-size: .62rem;
   font-weight: 800;
 }

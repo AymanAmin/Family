@@ -21,7 +21,7 @@ type Props = {
   groups: ShareGroup[]
 }
 
-const FONT_FAMILY = "'Noto Kufi Arabic', 'Noto Sans Arabic', Tahoma, Arial, sans-serif"
+const FONT_FAMILY = "'Cairo Variable', 'Noto Sans Arabic', Tahoma, Arial, sans-serif"
 
 export function householdShareUrl(householdId: string): string {
   const url = new URL(window.location.href)
@@ -100,14 +100,14 @@ function drawStat(ctx: CanvasRenderingContext2D, x: number, y: number, value: nu
   roundedRect(ctx, x, y, 205, 112, 24)
   ctx.fillStyle = '#f4faf8'
   ctx.fill()
-  ctx.strokeStyle = '#d8ebe5'
+  ctx.strokeStyle = '#d8e5eb'
   ctx.lineWidth = 2
   ctx.stroke()
   ctx.textAlign = 'center'
-  ctx.fillStyle = '#245b70'
+  ctx.fillStyle = '#245770'
   setFont(ctx, 900, 32)
   ctx.fillText(String(value), x + 102.5, y + 47)
-  ctx.fillStyle = '#718681'
+  ctx.fillStyle = '#717f86'
   setFont(ctx, 700, 18)
   ctx.fillText(label, x + 102.5, y + 82)
   ctx.textAlign = 'right'
@@ -121,25 +121,25 @@ function drawSpouseGroup(ctx: CanvasRenderingContext2D, group: ShareGroup, index
   roundedRect(ctx, x, y, width, height, 26)
   ctx.fillStyle = group.unassigned ? '#fff9ed' : '#ffffff'
   ctx.fill()
-  ctx.strokeStyle = group.unassigned ? '#ead9b7' : '#dce9e5'
+  ctx.strokeStyle = group.unassigned ? '#ead6b7' : '#dce5e9'
   ctx.lineWidth = 2
   ctx.stroke()
 
-  ctx.fillStyle = group.unassigned ? '#8b6c37' : '#2b5f57'
+  ctx.fillStyle = group.unassigned ? '#8b5937' : '#2b4e5f'
   setFont(ctx, 850, 23)
   ctx.fillText(ellipsize(ctx, title, width - 180), x + width - 34, y + 42)
 
   roundedRect(ctx, x + 26, y + 20, 115, 44, 18)
-  ctx.fillStyle = group.unassigned ? '#f6e8c9' : '#e8f4f0'
+  ctx.fillStyle = group.unassigned ? '#f6e5c9' : '#e8f0f4'
   ctx.fill()
   ctx.textAlign = 'center'
-  ctx.fillStyle = group.unassigned ? '#866936' : '#3b6d63'
+  ctx.fillStyle = group.unassigned ? '#865636' : '#3b5c6d'
   setFont(ctx, 800, 16)
   ctx.fillText(`${children.length} أبناء`, x + 83.5, y + 49)
   ctx.textAlign = 'right'
 
   if (children.length) {
-    ctx.fillStyle = '#70817d'
+    ctx.fillStyle = '#707b81'
     setFont(ctx, 600, 18)
     const names = children.slice(0, 8).join(' · ')
     const suffix = children.length > 8 ? ` · +${children.length - 8}` : ''
@@ -150,7 +150,7 @@ function drawSpouseGroup(ctx: CanvasRenderingContext2D, group: ShareGroup, index
       lineY += 31
     }
   } else {
-    ctx.fillStyle = '#98a6a2'
+    ctx.fillStyle = '#98a1a6'
     setFont(ctx, 600, 17)
     ctx.fillText('لا يوجد أبناء مشتركون مسجلون', x + width - 34, y + 92)
   }
@@ -171,9 +171,9 @@ async function renderHouseholdImage(props: Props, shareUrl: string): Promise<Blo
   ctx.textBaseline = 'alphabetic'
 
   const background = ctx.createLinearGradient(0, 0, 1080, 1350)
-  background.addColorStop(0, '#183e67')
-  background.addColorStop(.52, '#2f7185')
-  background.addColorStop(1, '#63b9ad')
+  background.addColorStop(0, '#184d67')
+  background.addColorStop(.52, '#2f6885')
+  background.addColorStop(1, '#639cb9')
   ctx.fillStyle = background
   ctx.fillRect(0, 0, 1080, 1350)
 
@@ -199,20 +199,20 @@ async function renderHouseholdImage(props: Props, shareUrl: string): Promise<Blo
 
   roundedRect(ctx, 48, 180, 984, 1100, 52)
   ctx.fillStyle = '#fffdf9'
-  ctx.shadowColor = 'rgba(20,44,64,.22)'
+  ctx.shadowColor = 'rgba(20,49,64,.22)'
   ctx.shadowBlur = 38
   ctx.shadowOffsetY = 16
   ctx.fill()
   ctx.shadowColor = 'transparent'
 
   roundedRect(ctx, 790, 232, 176, 48, 20)
-  ctx.fillStyle = '#e4f3ee'
+  ctx.fillStyle = '#e4eef3'
   ctx.fill()
-  ctx.fillStyle = '#397267'
+  ctx.fillStyle = '#395f72'
   setFont(ctx, 800, 18)
   ctx.fillText('ملف أسرة موثّق', 936, 264)
 
-  ctx.fillStyle = '#203f68'
+  ctx.fillStyle = '#205068'
   setFont(ctx, 900, 43)
   const titleLines = wrapRtl(ctx, props.householdName, 840, 2)
   let titleY = 340
@@ -221,7 +221,7 @@ async function renderHouseholdImage(props: Props, shareUrl: string): Promise<Blo
     titleY += 58
   }
 
-  ctx.fillStyle = '#6e807b'
+  ctx.fillStyle = '#6e7a80'
   setFont(ctx, 650, 20)
   const contextText = [props.lineageName, props.branchName].filter(Boolean).join(' · ') || 'النسب والفرع يتحدثان تلقائيًا عند اكتمال البيانات'
   ctx.fillText(ellipsize(ctx, contextText, 820), 950, Math.max(430, titleY + 8))
@@ -232,10 +232,10 @@ async function renderHouseholdImage(props: Props, shareUrl: string): Promise<Blo
   drawStat(ctx, 535, statsY, props.directChildrenCount, 'أبناء')
   drawStat(ctx, 760, statsY, props.spouseCount, props.spouseCount === 1 ? 'زوجة' : 'زوجات')
 
-  ctx.fillStyle = '#315950'
+  ctx.fillStyle = '#314c59'
   setFont(ctx, 850, 24)
   ctx.fillText('تكوين الأسرة', 950, 635)
-  ctx.fillStyle = '#869690'
+  ctx.fillStyle = '#869196'
   setFont(ctx, 600, 16)
   ctx.fillText('الزوجات والأبناء بحسب العلاقات المعتمدة', 950, 666)
 
@@ -247,25 +247,25 @@ async function renderHouseholdImage(props: Props, shareUrl: string): Promise<Blo
   }
 
   if (props.groups.length > visibleGroups.length && y < 1140) {
-    ctx.fillStyle = '#6f827c'
+    ctx.fillStyle = '#6f7c82'
     setFont(ctx, 700, 17)
     ctx.fillText(`+ ${props.groups.length - visibleGroups.length} أقسام أخرى داخل ملف الأسرة`, 950, y + 4)
   }
 
-  ctx.strokeStyle = '#dce7e4'
+  ctx.strokeStyle = '#dce3e7'
   ctx.lineWidth = 1.5
   ctx.beginPath(); ctx.moveTo(90, 1187); ctx.lineTo(950, 1187); ctx.stroke()
 
-  ctx.fillStyle = '#4a6b72'
+  ctx.fillStyle = '#4a6572'
   setFont(ctx, 700, 17)
   ctx.fillText('افتح الملف الكامل عبر الرابط:', 950, 1226)
-  ctx.fillStyle = '#397d87'
+  ctx.fillStyle = '#396d87'
   setFont(ctx, 600, 15)
   const readableUrl = shareUrl.replace(/^https?:\/\//, '')
   ctx.fillText(ellipsize(ctx, readableUrl, 790), 950, 1256)
 
   ctx.textAlign = 'center'
-  ctx.fillStyle = '#e7f6f2'
+  ctx.fillStyle = '#e7f1f6'
   setFont(ctx, 700, 17)
   ctx.fillText('مشاركة من منصة صلة  •  سجل الأسرة والنسب', 540, 1320)
   ctx.textAlign = 'right'

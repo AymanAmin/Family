@@ -1,8 +1,8 @@
 /* On-demand moderation diff — dense, readable, mobile-first. */
 .secondary-review-row.has-details {
   grid-template-columns: minmax(0, 1fr) auto;
-  border-color: #bfd9cf;
-  background: linear-gradient(145deg, #fff, #f7fbf9);
+  border-color: #bfd0d9;
+  background: linear-gradient(145deg, #ffffff, #f7fbf9);
 }
 .secondary-review-actions {
   display: grid;
@@ -12,10 +12,10 @@
 .secondary-review-actions .review-detail-toggle {
   grid-column: 1 / -1;
   min-height: 32px;
-  border: 1px solid #cfdfd8;
+  border: 1px solid #cfdadf;
   border-radius: 9px;
   color: var(--green-800);
-  background: #eef6f2;
+  background: #eef3f6;
   font-size: .56rem;
   font-weight: 900;
 }
@@ -25,7 +25,7 @@
   gap: 8px;
   margin-top: 4px;
   padding: 10px;
-  border: 1px solid #d8e6e0;
+  border: 1px solid #d8e1e6;
   border-radius: 14px;
   background: #fbfdfc;
 }
@@ -35,7 +35,7 @@
   justify-content: space-between;
   gap: 10px;
   padding-bottom: 8px;
-  border-bottom: 1px solid #e5ece9;
+  border-bottom: 1px solid #e5eaec;
 }
 .edit-request-diff > header > div { display: grid; gap: 1px; }
 .edit-request-diff > header span,
@@ -56,29 +56,29 @@
 }
 .edit-diff-row {
   padding: 7px;
-  border: 1px solid #e5ece9;
+  border: 1px solid #e5eaec;
   border-radius: 11px;
-  background: #fff;
+  background: #ffffff;
 }
 .edit-diff-row > strong {
   align-self: center;
-  color: #50675e;
+  color: #505f67;
   font-size: .57rem;
 }
 .edit-diff-row > span {
   min-width: 0;
   padding: 7px 8px;
   border-radius: 9px;
-  color: #697b73;
+  color: #69757b;
   background: #f3f6f5;
   font-size: .56rem;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
 .edit-diff-row > span.proposed {
-  color: #075e47;
-  background: #e7f5ee;
-  box-shadow: inset 3px 0 0 #77b69e;
+  color: #103e55;
+  background: #e7f0f5;
+  box-shadow: inset 3px 0 0 #77a1b6;
 }
 .edit-diff-loading,
 .edit-diff-error {
@@ -89,19 +89,19 @@
   margin-top: 4px;
   padding: 10px;
   border-radius: 11px;
-  color: #71817b;
+  color: #717c81;
   background: #f4f8f6;
   font-size: .57rem;
 }
 .edit-diff-loading i {
   width: 15px;
   height: 15px;
-  border: 2px solid #d3e2dc;
+  border: 2px solid #d3dde2;
   border-top-color: var(--green-600);
   border-radius: 50%;
   animation: edit-diff-spin .75s linear infinite;
 }
-.edit-diff-error { color: #8b5146; background: #fbefec; }
+.edit-diff-error { color: #8b5146; background: #fbf1ec; }
 @keyframes edit-diff-spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 760px) {
@@ -126,11 +126,11 @@
     position: absolute;
     top: 5px;
     right: 7px;
-    color: #8a9892;
+    color: #8a9398;
     font-size: .43rem;
     font-weight: 900;
     content: 'الحالي';
   }
-  .edit-diff-row > span.proposed::before { color: #3a8069; content: 'المقترح'; }
+  .edit-diff-row > span.proposed::before { color: #3a6980; content: 'المقترح'; }
   .edit-request-diff > header { align-items: flex-start; }
 }

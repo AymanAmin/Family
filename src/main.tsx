@@ -1,6 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/cairo/wght.css'
 import App from './App'
+import './app-motion'
 import './detail-avatar-icons'
 import './brand-identity'
 import './stats-swipe-fix'
@@ -29,6 +31,7 @@ import HouseholdPortalLifecycleFix from './components/HouseholdPortalLifecycleFi
 import StructuredScopeExperience from './components/StructuredScopeExperience'
 import AdminScopeAssignments from './components/AdminScopeAssignments'
 import PersonPhotoEverywhere from './components/PersonPhotoEverywhere'
+import UpdatePrompt from './components/UpdatePrompt'
 import TopAncestorsScreen from './components/TopAncestorsScreen'
 import './styles.css'
 import './mobile-app.css'
@@ -71,6 +74,7 @@ import './person-profile-compact.css'
 import './modal-position-fix.css'
 import './news-card-compact.css'
 import './news-feed-inspired.css'
+import './sila-design.css'
 
 type FamilyHistoryState = Record<string, unknown> & {
   __familyApp?: boolean
@@ -300,6 +304,7 @@ createRoot(rootElement).render(
     <StructuredScopeExperience />
     <AdminScopeAssignments />
     <InstallPrompt />
+    <UpdatePrompt />
     <PushNotificationSettings />
     <AdminPendingDashboard />
     <AdminLineageReview />

@@ -16,10 +16,10 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
   align-items: center;
   overflow: hidden;
   padding: 30px;
-  border: 1px solid rgba(148, 163, 184, .2);
+  border: 1px solid rgba(148, 172, 184, .2);
   border-radius: 28px;
-  background: linear-gradient(135deg, rgba(15, 118, 110, .12), rgba(255, 255, 255, .96) 52%, rgba(180, 83, 9, .08));
-  box-shadow: 0 18px 50px rgba(15, 23, 42, .08);
+  background: linear-gradient(135deg, rgba(21, 82, 112, .12), rgba(255, 255, 255, .96) 52%, rgba(180, 83, 9, .08));
+  box-shadow: 0 18px 50px rgba(15, 33, 42, .08);
 }
 
 .top-ancestors-back {
@@ -42,7 +42,7 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
 .top-ancestors-title p {
   margin: 0;
   max-width: 720px;
-  color: #64748b;
+  color: #647e8b;
   line-height: 1.9;
 }
 
@@ -53,7 +53,7 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
   display: grid;
   place-items: center;
   border-radius: 28px;
-  background: rgba(15, 118, 110, .1);
+  background: rgba(21, 82, 112, .1);
 }
 
 .top-ancestors-mark > span {
@@ -64,8 +64,8 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 10px 25px rgba(15, 118, 110, .16);
+  background: #ffffff;
+  box-shadow: 0 10px 25px rgba(21, 82, 112, .16);
   font-size: 28px;
   font-weight: 800;
 }
@@ -76,7 +76,7 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
   bottom: 14px;
   width: 2px;
   height: 38px;
-  background: rgba(15, 118, 110, .35);
+  background: rgba(21, 82, 112, .35);
   transform-origin: bottom;
 }
 
@@ -94,15 +94,15 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
   display: grid;
   gap: 3px;
   padding: 18px 20px;
-  border: 1px solid rgba(148, 163, 184, .2);
+  border: 1px solid rgba(148, 172, 184, .2);
   border-radius: 20px;
-  background: #fff;
-  box-shadow: 0 8px 28px rgba(15, 23, 42, .05);
+  background: #ffffff;
+  box-shadow: 0 8px 28px rgba(15, 33, 42, .05);
 }
 
 .top-ancestors-summary small,
 .top-ancestors-summary span {
-  color: #64748b;
+  color: #647e8b;
 }
 
 .top-ancestors-summary strong {
@@ -122,17 +122,17 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
   display: grid;
   gap: 7px;
   font-size: 13px;
-  color: #64748b;
+  color: #647e8b;
 }
 
 .top-ancestors-search input,
 .top-ancestors-sort select {
   width: 100%;
   min-height: 48px;
-  border: 1px solid rgba(148, 163, 184, .35);
+  border: 1px solid rgba(148, 172, 184, .35);
   border-radius: 14px;
-  background: #fff;
-  color: #0f172a;
+  background: #ffffff;
+  color: #0f212a;
   padding: 0 14px;
   font: inherit;
   outline: none;
@@ -140,15 +140,15 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
 
 .top-ancestors-search input:focus,
 .top-ancestors-sort select:focus {
-  border-color: rgba(15, 118, 110, .6);
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, .08);
+  border-color: rgba(21, 82, 112, .6);
+  box-shadow: 0 0 0 3px rgba(21, 82, 112, .08);
 }
 
 .top-ancestors-refresh {
   min-height: 48px;
-  border: 1px solid rgba(148, 163, 184, .3);
+  border: 1px solid rgba(148, 172, 184, .3);
   border-radius: 14px;
-  background: #fff;
+  background: #ffffff;
   padding: 0 18px;
   font: inherit;
   cursor: pointer;
@@ -166,10 +166,10 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
   gap: 17px;
   min-width: 0;
   padding: 22px;
-  border: 1px solid rgba(148, 163, 184, .2);
+  border: 1px solid rgba(148, 172, 184, .2);
   border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 10px 34px rgba(15, 23, 42, .06);
+  background: #ffffff;
+  box-shadow: 0 10px 34px rgba(15, 33, 42, .06);
 }
 
 .top-ancestor-card-head {
@@ -201,7 +201,7 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
   place-items: center;
   overflow: hidden;
   border-radius: 50%;
-  background: linear-gradient(145deg, rgba(15, 118, 110, .16), rgba(180, 83, 9, .14));
+  background: linear-gradient(145deg, rgba(21, 82, 112, .16), rgba(180, 83, 9, .14));
   font-size: 26px;
   font-weight: 800;
 }
@@ -222,7 +222,7 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
 }
 
 .top-ancestor-copy small {
-  color: #0f766e;
+  color: #155270;
   font-weight: 700;
 }
 
@@ -233,7 +233,7 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
 }
 
 .top-ancestor-copy em {
-  color: #64748b;
+  color: #647e8b;
   font-size: 12px;
   font-style: normal;
 }
@@ -245,7 +245,7 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
 
 .top-ancestor-spouses > small,
 .top-ancestor-section-title small {
-  color: #64748b;
+  color: #647e8b;
 }
 
 .top-ancestor-spouses > div,
@@ -261,10 +261,10 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
   align-items: center;
   gap: 7px;
   max-width: 100%;
-  border: 1px solid rgba(148, 163, 184, .24);
+  border: 1px solid rgba(148, 172, 184, .24);
   border-radius: 999px;
   background: #f8fafc;
-  color: #334155;
+  color: #334a55;
   padding: 6px 10px 6px 8px;
   font: inherit;
   font-size: 12px;
@@ -280,7 +280,7 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
   place-items: center;
   overflow: hidden;
   border-radius: 50%;
-  background: rgba(15, 118, 110, .1);
+  background: rgba(21, 82, 112, .1);
   font-size: 11px;
   font-weight: 800;
 }
@@ -306,7 +306,7 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
 }
 
 .top-ancestor-metrics small {
-  color: #64748b;
+  color: #647e8b;
   font-size: 11px;
 }
 
@@ -329,15 +329,15 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
   min-width: 28px;
   height: 28px;
   border-radius: 999px;
-  background: rgba(15, 118, 110, .09);
-  color: #0f766e;
+  background: rgba(21, 82, 112, .09);
+  color: #155270;
   font-size: 12px;
   font-weight: 800;
 }
 
 .top-ancestor-branches p {
   margin: 0;
-  color: #64748b;
+  color: #647e8b;
   font-size: 13px;
 }
 
@@ -360,10 +360,10 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
   place-items: center;
   gap: 8px;
   min-height: 190px;
-  border: 1px dashed rgba(148, 163, 184, .4);
+  border: 1px dashed rgba(148, 172, 184, .4);
   border-radius: 22px;
-  background: #fff;
-  color: #64748b;
+  background: #ffffff;
+  color: #647e8b;
   text-align: center;
   padding: 24px;
 }
@@ -374,7 +374,7 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
 
 .top-ancestors-empty strong,
 .top-ancestors-loading strong {
-  color: #0f172a;
+  color: #0f212a;
 }
 
 .top-ancestors-empty p {
@@ -384,8 +384,8 @@ body.top-ancestors-active main > *:not(.top-ancestors-screen) {
 .top-ancestors-loading > span {
   width: 28px;
   height: 28px;
-  border: 3px solid rgba(148, 163, 184, .25);
-  border-top-color: #0f766e;
+  border: 3px solid rgba(148, 172, 184, .25);
+  border-top-color: #155270;
   border-radius: 50%;
   animation: top-ancestors-spin .8s linear infinite;
 }

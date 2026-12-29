@@ -22,13 +22,13 @@ type LineageRow = { name: string; detail: string; spouses: string[]; depth: numb
 const WIDTH = 1200
 const PADDING = 54
 const INNER = WIDTH - PADDING * 2
-const NAVY = '#203f68'
-const BLUE = '#3d7897'
-const TEAL = '#66b9b1'
-const TEAL_LIGHT = '#e8f5f2'
+const NAVY = '#205068'
+const BLUE = '#3d7997'
+const TEAL = '#669db9'
+const TEAL_LIGHT = '#e8f1f5'
 const PAPER = '#fffdf9'
 const MUTED = '#6b7e87'
-const BORDER = '#dce7e7'
+const BORDER = '#dce3e7'
 const SOFT = '#f8fbfa'
 const SAND = '#fff8ee'
 
@@ -74,10 +74,10 @@ function nodeCard(x: number, y: number, w: number, node: ShareNode, highlighted 
   const center = x + w / 2
   const nameY = y + 35
   const detailY = y + 66
-  return `${roundedRect(x, y, w, h, highlighted ? TEAL_LIGHT : '#fff', highlighted ? '#abd8d0' : BORDER, 18)}
+  return `${roundedRect(x, y, w, h, highlighted ? TEAL_LIGHT : '#ffffff', highlighted ? '#abc9d8' : BORDER, 18)}
     ${svgText(center, nameY, node.name, 19, NAVY, 900, Math.max(18, Math.floor(w / 12)))}
     ${node.detail ? svgText(center, detailY, node.detail, 14, MUTED, 700, Math.max(20, Math.floor(w / 10))) : ''}
-    ${node.badge ? `<rect x="${x + 14}" y="${y + 10}" width="70" height="24" rx="12" fill="#fff4d8" stroke="#ead7a1"/><text x="${x + 49}" y="${y + 27}" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="11" font-weight="800" fill="#80652d">${esc(node.badge.replace('✦', '').trim())}</text>` : ''}`
+    ${node.badge ? `<rect x="${x + 14}" y="${y + 10}" width="70" height="24" rx="12" fill="#fff4d8" stroke="#eacea1"/><text x="${x + 49}" y="${y + 27}" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="11" font-weight="800" fill="#804e2d">${esc(node.badge.replace('✦', '').trim())}</text>` : ''}`
 }
 
 function parseKinNode(element: Element): ShareNode {
@@ -101,7 +101,7 @@ function renderCardsSection(title: string, nodes: ShareNode[], y: number, accent
   const cardW = (INNER - 36 - gap * (cols - 1)) / cols
   const rows = Math.ceil(nodes.length / cols)
   const height = 62 + rows * 106 + 18
-  let svg = `${roundedRect(PADDING, y, INNER, height, accent ? '#f2faf8' : SOFT, accent ? '#c6e5df' : BORDER, 24)}${svgText(WIDTH / 2, y + 35, title, 21, NAVY, 900, 34)}`
+  let svg = `${roundedRect(PADDING, y, INNER, height, accent ? '#f2f7fa' : SOFT, accent ? '#c6dbe5' : BORDER, 24)}${svgText(WIDTH / 2, y + 35, title, 21, NAVY, 900, 34)}`
   nodes.forEach((node, index) => {
     const row = Math.floor(index / cols)
     const col = index % cols
@@ -119,7 +119,7 @@ function shell(subtitle: string, subject: string, content: string, height: numbe
   const date = new Intl.DateTimeFormat('ar-SA', { dateStyle: 'long' }).format(new Date())
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}">
     <rect width="100%" height="100%" fill="${PAPER}"/>
-    <circle cx="${WIDTH / 2}" cy="68" r="31" fill="${TEAL_LIGHT}" stroke="#cce4df" stroke-width="2"/>
+    <circle cx="${WIDTH / 2}" cy="68" r="31" fill="${TEAL_LIGHT}" stroke="#ccdce4" stroke-width="2"/>
     ${svgText(WIDTH / 2, 78, 'ص', 25, NAVY, 900, 4)}
     ${svgText(WIDTH / 2, 122, 'صلة القرابة', 29, NAVY, 900, 20)}
     ${svgText(WIDTH / 2, 157, subtitle, 20, BLUE, 800, 24)}
@@ -154,7 +154,7 @@ function buildNetworkSvg(options: CaptureOptions) {
     groups.shift()
   }
 
-  content += `<line x1="${WIDTH / 2}" y1="${y - 20}" x2="${WIDTH / 2}" y2="${y + 5}" stroke="#9bc9c1" stroke-width="4"/>`
+  content += `<line x1="${WIDTH / 2}" y1="${y - 20}" x2="${WIDTH / 2}" y2="${y + 5}" stroke="#9bbac9" stroke-width="4"/>`
   const selfW = 510
   content += nodeCard((WIDTH - selfW) / 2, y, selfW, { name: selfName, detail: 'الشخص الحالي' }, true)
   y += 122
@@ -218,7 +218,7 @@ function buildLineageSvg(options: CaptureOptions) {
   let content = ''
   const rootW = 620
   const rootX = (WIDTH - rootW) / 2
-  content += `${roundedRect(rootX, y, rootW, 132, TEAL_LIGHT, '#add8d0', 26)}${svgText(WIDTH / 2, y + 31, 'الجد الأعلى', 15, BLUE, 900, 18)}${svgText(WIDTH / 2, y + 68, rootName, 25, NAVY, 900, 32)}${lineageName ? svgText(WIDTH / 2, y + 98, lineageName, 15, MUTED, 700, 38) : ''}${rootSpouses.length ? svgText(WIDTH / 2, y + 120, `الزوج/الزوجة: ${rootSpouses.join('، ')}`, 12, MUTED, 700, 58) : ''}`
+  content += `${roundedRect(rootX, y, rootW, 132, TEAL_LIGHT, '#adcad8', 26)}${svgText(WIDTH / 2, y + 31, 'الجد الأعلى', 15, BLUE, 900, 18)}${svgText(WIDTH / 2, y + 68, rootName, 25, NAVY, 900, 32)}${lineageName ? svgText(WIDTH / 2, y + 98, lineageName, 15, MUTED, 700, 38) : ''}${rootSpouses.length ? svgText(WIDTH / 2, y + 120, `الزوج/الزوجة: ${rootSpouses.join('، ')}`, 12, MUTED, 700, 58) : ''}`
   y += 157
 
   if (stats.length) {
@@ -228,7 +228,7 @@ function buildLineageSvg(options: CaptureOptions) {
     const startX = (WIDTH - (cardW * cols + gap * (cols - 1))) / 2
     stats.slice(0, 3).forEach((stat, index) => {
       const x = startX + index * (cardW + gap)
-      content += `${roundedRect(x, y, cardW, 78, '#fff', BORDER, 16)}${svgText(x + cardW / 2, y + 31, stat.value || '—', 23, NAVY, 900, 10)}${svgText(x + cardW / 2, y + 59, stat.label, 13, MUTED, 700, 18)}`
+      content += `${roundedRect(x, y, cardW, 78, '#ffffff', BORDER, 16)}${svgText(x + cardW / 2, y + 31, stat.value || '—', 23, NAVY, 900, 10)}${svgText(x + cardW / 2, y + 59, stat.label, 13, MUTED, 700, 18)}`
     })
     y += 104
   }

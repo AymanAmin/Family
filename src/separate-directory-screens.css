@@ -28,18 +28,18 @@ body.separate-directory-screen-active .family-welcome-card {
 /* Dedicated people/family screens use the warm Sila palette instead of teal. */
 .directory-v2-page.directory-people-screen,
 .directory-v2-page.directory-families-screen {
-  --directory-warm: #aa7b35;
-  --directory-warm-deep: #8e6428;
+  --directory-warm: #aa6435;
+  --directory-warm-deep: #8e5128;
   --directory-warm-soft: #f7efe0;
   --directory-warm-softer: #fffaf2;
-  --directory-warm-line: #eadcc4;
+  --directory-warm-line: #eadbc4;
 }
 
 .directory-v2-page.directory-people-screen .directory-v2-hero,
 .directory-v2-page.directory-families-screen .directory-v2-hero {
   border-color: var(--directory-warm-line) !important;
   background:
-    radial-gradient(circle at 12% 80%, rgb(170 123 53 / 9%) 0 82px, transparent 83px),
+    radial-gradient(circle at 12% 80%, rgb(170 100 53 / 9%) 0 82px, transparent 83px),
     linear-gradient(135deg, #fffdfa 0%, #fff8ed 100%) !important;
 }
 
@@ -58,21 +58,21 @@ body.separate-directory-screen-active .family-welcome-card {
 .directory-v2-page.directory-families-screen .directory-search-box {
   border-color: var(--directory-warm-line) !important;
   background: rgb(255 253 249 / 96%) !important;
-  box-shadow: 0 10px 28px rgb(120 82 29 / 7%) !important;
+  box-shadow: 0 10px 28px rgb(120 65 29 / 7%) !important;
 }
 
 .directory-v2-page.directory-people-screen .directory-search-box:focus-within,
 .directory-v2-page.directory-families-screen .directory-search-box:focus-within {
-  border-color: rgb(170 123 53 / 52%) !important;
-  box-shadow: 0 0 0 4px rgb(170 123 53 / 9%) !important;
+  border-color: rgb(170 100 53 / 52%) !important;
+  box-shadow: 0 0 0 4px rgb(170 100 53 / 9%) !important;
 }
 
 .directory-v2-page.directory-people-screen .directory-search-submit,
 .directory-v2-page.directory-families-screen .directory-search-submit {
   border: 0 !important;
-  color: #fff !important;
-  background: linear-gradient(135deg, #293957 0%, #aa7b35 100%) !important;
-  box-shadow: 0 9px 20px rgb(94 67 31 / 16%) !important;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #294857 0%, #aa6435 100%) !important;
+  box-shadow: 0 9px 20px rgb(94 56 31 / 16%) !important;
 }
 
 .directory-v2-page.directory-people-screen .directory-search-submit:active,
@@ -82,7 +82,7 @@ body.separate-directory-screen-active .family-welcome-card {
 
 .directory-v2-page.directory-people-screen .directory-clear,
 .directory-v2-page.directory-families-screen .directory-clear {
-  color: #866f54 !important;
+  color: #866854 !important;
   background: #f5eee4 !important;
 }
 
@@ -100,25 +100,25 @@ body.separate-directory-screen-active .family-welcome-card {
   align-items: center;
   gap: 7px;
   padding: 7px 12px;
-  border: 1px solid #d8e5df;
+  border: 1px solid #d8e1e5;
   border-radius: 999px;
-  color: #657970;
+  color: #657279;
   background: rgb(255 255 255 / 88%);
   font-size: .72rem;
   font-weight: 900;
-  box-shadow: 0 5px 14px rgb(7 56 45 / 5%);
+  box-shadow: 0 5px 14px rgb(10 39 53 / 5%);
   transition: border-color .18s ease, background .18s ease, color .18s ease, transform .18s ease;
 }
 
 .directory-photo-filter:hover:not(:disabled) {
-  border-color: #b8d3c8;
+  border-color: #b8cad3;
   transform: translateY(-1px);
 }
 
 .directory-photo-filter.active {
-  border-color: #9fc8b8;
+  border-color: #9fbac8;
   color: var(--green-800);
-  background: #eaf5f0;
+  background: #eaf1f5;
 }
 
 .directory-photo-filter:disabled {
@@ -132,17 +132,17 @@ body.separate-directory-screen-active .family-welcome-card {
   height: 18px;
   place-items: center;
   border-radius: 50%;
-  color: #fff;
-  background: var(--green-700, #0f604b);
+  color: #ffffff;
+  background: var(--green-700, #12445d);
   font-size: .62rem;
   line-height: 1;
 }
 
 .directory-v2-page.directory-people-screen .directory-photo-filter {
   border-color: var(--directory-warm-line) !important;
-  color: #866f54 !important;
+  color: #866854 !important;
   background: rgb(255 253 249 / 94%) !important;
-  box-shadow: 0 6px 16px rgb(120 82 29 / 6%) !important;
+  box-shadow: 0 6px 16px rgb(120 65 29 / 6%) !important;
 }
 
 .directory-v2-page.directory-people-screen .directory-photo-filter:hover:not(:disabled) {
@@ -151,13 +151,13 @@ body.separate-directory-screen-active .family-welcome-card {
 }
 
 .directory-v2-page.directory-people-screen .directory-photo-filter.active {
-  border-color: #cfa867 !important;
+  border-color: #cfa767 !important;
   color: var(--directory-warm-deep) !important;
   background: var(--directory-warm-soft) !important;
 }
 
 .directory-v2-page.directory-people-screen .directory-photo-filter-check {
-  color: #fff !important;
+  color: #ffffff !important;
   background: var(--directory-warm-deep) !important;
 }
 
@@ -177,7 +177,7 @@ body.separate-directory-screen-active .family-welcome-card {
 
 .directory-v2-page.directory-people-screen .directory-avatar.female,
 .directory-v2-page.directory-families-screen .directory-avatar.female {
-  color: #94662c !important;
+  color: #94562c !important;
   background: linear-gradient(145deg, #faecd8, #fff6e9) !important;
 }
 
@@ -185,13 +185,13 @@ body.separate-directory-screen-active .family-welcome-card {
 .directory-v2-page.directory-families-screen .directory-person-card:hover,
 .directory-v2-page.directory-people-screen .directory-family-card:hover,
 .directory-v2-page.directory-families-screen .directory-family-card:hover {
-  border-color: #dfc79f !important;
-  box-shadow: 0 8px 22px rgb(120 82 29 / 8%) !important;
+  border-color: #dfc69f !important;
+  box-shadow: 0 8px 22px rgb(120 65 29 / 8%) !important;
 }
 
 .directory-v2-page.directory-people-screen .directory-more,
 .directory-v2-page.directory-families-screen .directory-more {
-  border-color: #dec79f !important;
+  border-color: #dec69f !important;
   color: var(--directory-warm-deep) !important;
   background: var(--directory-warm-softer) !important;
 }

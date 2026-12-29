@@ -68,7 +68,7 @@ function PersonScopePanel({ personId }: { personId: string }) {
   return (
     <section className="structured-person-context" aria-label="النسب والأسر المرتبطة">
       <header>
-        <div><span className="eyebrow">السياق العائلي الصحيح</span><h2>النسب والأسر</h2><p>تُستنتج هذه الارتباطات تلقائيًا من الآباء والزواج والفروع المعتمدة؛ لا تحتاج إلى تسجيل عائلة يدويًا.</p></div>
+        <div><span className="eyebrow">العائلة</span><h2>النسب والأسر</h2><p>الأسر والفروع التي ينتمي إليها هذا الشخص.</p></div>
         <span className="structured-context-count">{rows.length}</span>
       </header>
 

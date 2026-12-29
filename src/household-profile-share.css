@@ -4,7 +4,7 @@
 
 .household-profile-layer{
   background:linear-gradient(180deg,#f7faf9 0%,#f3f7f5 58%,#f8f6f1 100%)!important;
-  color:#294c45!important;
+  color:#29404c!important;
 }
 
 .household-profile-page{
@@ -24,7 +24,7 @@
   margin:0 0 10px!important;
   padding:8px 2px!important;
   border:0!important;
-  border-bottom:1px solid #dde8e4!important;
+  border-bottom:1px solid #dde4e8!important;
   background:rgb(247 250 249 / 94%)!important;
   backdrop-filter:blur(16px)!important;
 }
@@ -34,18 +34,18 @@
   width:40px!important;
   height:40px!important;
   place-items:center!important;
-  border:1px solid #d6e2de!important;
+  border:1px solid #d6dee2!important;
   border-radius:13px!important;
-  color:#526f68!important;
-  background:#fff!important;
-  box-shadow:0 5px 16px rgb(40 73 66 / 6%)!important;
+  color:#52656f!important;
+  background:#ffffff!important;
+  box-shadow:0 5px 16px rgb(40 62 73 / 6%)!important;
   font-size:24px!important;
   line-height:1!important;
 }
 
 .household-profile-topbar>div{display:grid!important;gap:0!important;text-align:right!important}
-.household-profile-topbar small{color:#97a49f!important;font-size:12px!important}
-.household-profile-topbar strong{color:#244d58!important;font-size:21px!important;font-weight:900!important}
+.household-profile-topbar small{color:#97a0a4!important;font-size:12px!important}
+.household-profile-topbar strong{color:#244758!important;font-size:21px!important;font-weight:900!important}
 
 /* Identity hero — deliberately flex based so RTL can never collapse the name column. */
 .household-profile-hero{
@@ -57,10 +57,10 @@
   gap:10px 12px!important;
   overflow:hidden!important;
   padding:15px!important;
-  border:1px solid #d8e7e2!important;
+  border:1px solid #d8e2e7!important;
   border-radius:22px!important;
-  background:linear-gradient(145deg,#fff 0%,#f0f8f5 100%)!important;
-  box-shadow:0 10px 28px rgb(35 76 67 / 6%)!important;
+  background:linear-gradient(145deg,#ffffff 0%,#f0f5f8 100%)!important;
+  box-shadow:0 10px 28px rgb(35 62 76 / 6%)!important;
   direction:rtl!important;
 }
 
@@ -69,7 +69,7 @@
   width:150px!important;
   height:150px!important;
   inset:-96px auto auto -44px!important;
-  border:1px solid rgb(69 160 151 / 10%)!important;
+  border:1px solid rgb(69 130 160 / 10%)!important;
   border-radius:50%!important;
   background:transparent!important;
   content:''!important;
@@ -82,7 +82,7 @@
   height:92px!important;
   inset:auto -46px -54px auto!important;
   border-radius:30px!important;
-  background:linear-gradient(145deg,rgb(45 106 132 / 4%),rgb(79 170 157 / 9%))!important;
+  background:linear-gradient(145deg,rgb(45 103 132 / 4%),rgb(79 140 170 / 9%))!important;
   content:''!important;
   transform:rotate(24deg)!important;
   pointer-events:none!important;
@@ -99,9 +99,9 @@
   place-items:center!important;
   border:0!important;
   border-radius:18px!important;
-  color:#fff!important;
-  background:linear-gradient(145deg,#255b7b,#49a79e)!important;
-  box-shadow:0 8px 20px rgb(36 99 100 / 16%)!important;
+  color:#ffffff!important;
+  background:linear-gradient(145deg,#255e7b,#4988a7)!important;
+  box-shadow:0 8px 20px rgb(36 79 100 / 16%)!important;
   font-size:25px!important;
   font-weight:950!important;
 }
@@ -122,8 +122,8 @@
   margin:0 0 4px!important;
   padding:3px 8px!important;
   border-radius:999px!important;
-  color:#4e7e75!important;
-  background:#e5f2ee!important;
+  color:#4e6e7e!important;
+  background:#e5eef2!important;
   font-size:11px!important;
   font-weight:900!important;
 }
@@ -132,7 +132,7 @@
   display:block!important;
   width:100%!important;
   margin:0!important;
-  color:#244d58!important;
+  color:#244758!important;
   font-size:23px!important;
   font-weight:950!important;
   line-height:1.45!important;
@@ -145,7 +145,7 @@
 .household-profile-title p{
   display:block!important;
   margin:4px 0 0!important;
-  color:#71847e!important;
+  color:#717e84!important;
   font-size:13px!important;
   line-height:1.7!important;
   white-space:normal!important;
@@ -163,17 +163,17 @@
   gap:6px!important;
   justify-content:flex-start!important;
   padding:7px 10px!important;
-  border:1px solid #dbe7e3!important;
+  border:1px solid #dbe3e7!important;
   border-radius:11px!important;
-  color:#35675f!important;
+  color:#355667!important;
   background:rgb(255 255 255 / 76%)!important;
   text-align:right!important;
 }
 
-.household-open-husband>span{flex:0 0 auto!important;color:#899994!important;font-size:11px!important;font-weight:800!important}
+.household-open-husband>span{flex:0 0 auto!important;color:#899499!important;font-size:11px!important;font-weight:800!important}
 .household-open-husband>span:after{content:' •'!important}
-.household-open-husband>strong{overflow:hidden!important;min-width:0!important;color:#315f57!important;font-size:13px!important;font-weight:900!important;text-overflow:ellipsis!important;white-space:nowrap!important}
-.household-open-husband>i{margin-inline-start:auto!important;color:#4f867b!important;font-size:18px!important;font-style:normal!important}
+.household-open-husband>strong{overflow:hidden!important;min-width:0!important;color:#31505f!important;font-size:13px!important;font-weight:900!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.household-open-husband>i{margin-inline-start:auto!important;color:#4f7486!important;font-size:18px!important;font-style:normal!important}
 
 /* One real metrics ribbon — never 2x2 on mobile. */
 .household-profile-stats{
@@ -183,10 +183,10 @@
   gap:0!important;
   overflow:hidden!important;
   margin:9px 0 7px!important;
-  border:1px solid #dbe7e3!important;
+  border:1px solid #dbe3e7!important;
   border-radius:15px!important;
-  background:#fff!important;
-  box-shadow:0 6px 18px rgb(39 79 70 / 4%)!important;
+  background:#ffffff!important;
+  box-shadow:0 6px 18px rgb(39 66 79 / 4%)!important;
 }
 
 .household-profile-stats article{
@@ -206,8 +206,8 @@
   text-align:center!important;
 }
 .household-profile-stats article:last-child{border-inline-end:0!important}
-.household-profile-stats strong{color:#28665c!important;font-size:21px!important;font-weight:950!important;line-height:1!important}
-.household-profile-stats span{color:#7b8d87!important;font-size:11px!important;font-weight:800!important;white-space:nowrap!important}
+.household-profile-stats strong{color:#285166!important;font-size:21px!important;font-weight:950!important;line-height:1!important}
+.household-profile-stats span{color:#7b878d!important;font-size:11px!important;font-weight:800!important;white-space:nowrap!important}
 
 /* Sharing is a utility, not a content card. */
 .household-share-panel{
@@ -237,11 +237,11 @@
 .household-share-actions button>span{display:grid!important;width:25px!important;height:25px!important;flex:0 0 25px!important;place-items:center!important;border-radius:8px!important;font-size:12px!important}
 .household-share-actions b{font-size:12px!important;font-weight:900!important;white-space:nowrap!important}
 .household-share-actions small{display:none!important}
-.household-share-image{border:1px solid #cfe0dc!important;color:#315e65!important;background:#fff!important}
-.household-share-image>span{color:#fff!important;background:linear-gradient(145deg,#286b89,#48a195)!important}
-.household-share-link{border:1px solid #d7e4e0!important;color:#3d6961!important;background:#f8fbfa!important}
-.household-share-link>span{color:#40786d!important;background:#e6f2ee!important}
-.household-share-message{margin-top:6px!important;padding:6px 8px!important;border-radius:9px!important;color:#52736b!important;background:#edf6f3!important;font-size:11px!important;font-weight:750!important;text-align:center!important}
+.household-share-image{border:1px solid #cfdae0!important;color:#315465!important;background:#ffffff!important}
+.household-share-image>span{color:#ffffff!important;background:linear-gradient(145deg,#286989,#4883a1)!important}
+.household-share-link{border:1px solid #d7e0e4!important;color:#3d5a69!important;background:#f8fbfa!important}
+.household-share-link>span{color:#406578!important;background:#e6eef2!important}
+.household-share-message{margin-top:6px!important;padding:6px 8px!important;border-radius:9px!important;color:#526873!important;background:#edf3f6!important;font-size:11px!important;font-weight:750!important;text-align:center!important}
 
 /* Lineage becomes one quiet information row. */
 .household-profile-context{
@@ -252,19 +252,19 @@
   gap:7px 10px!important;
   margin:8px 0 14px!important;
   padding:9px 11px!important;
-  border:1px solid #e0e9e6!important;
+  border:1px solid #e0e6e9!important;
   border-radius:13px!important;
   background:rgb(255 255 255 / 72%)!important;
   box-shadow:none!important;
 }
 .household-profile-context>header{display:block!important;min-width:auto!important}
-.household-profile-context>header span{color:#467970!important;font-size:12px!important;font-weight:900!important}
+.household-profile-context>header span{color:#466879!important;font-size:12px!important;font-weight:900!important}
 .household-profile-context>header strong{display:none!important}
 .household-profile-context-grid{display:flex!important;min-width:0!important;flex:1 1 240px!important;align-items:center!important;flex-wrap:wrap!important;gap:5px 12px!important}
 .household-profile-context-grid>div{display:flex!important;min-width:0!important;align-items:center!important;gap:5px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
-.household-profile-context-grid>div+div:before{display:inline!important;margin-inline-end:4px!important;color:#aebdb8!important;content:'•'!important}
-.household-profile-context-grid small{color:#929f9b!important;font-size:10px!important}
-.household-profile-context-grid strong{overflow:hidden!important;color:#3b625c!important;font-size:12px!important;font-weight:850!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.household-profile-context-grid>div+div:before{display:inline!important;margin-inline-end:4px!important;color:#aeb8bd!important;content:'•'!important}
+.household-profile-context-grid small{color:#929b9f!important;font-size:10px!important}
+.household-profile-context-grid strong{overflow:hidden!important;color:#3b5562!important;font-size:12px!important;font-weight:850!important;text-overflow:ellipsis!important;white-space:nowrap!important}
 
 /* Main content: marriages only. */
 .household-marriages-section{
@@ -278,9 +278,9 @@
 }
 .household-marriages-section>header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:4px 2px!important}
 .household-marriages-section>header div{display:grid!important;gap:1px!important}
-.household-marriages-section>header span{color:#8a9994!important;font-size:11px!important}
-.household-marriages-section>header h2{margin:0!important;color:#244e5a!important;font-size:22px!important;font-weight:950!important}
-.household-marriages-section>header b{display:grid!important;min-width:31px!important;height:31px!important;place-items:center!important;border:1px solid #d6e6e1!important;border-radius:10px!important;color:#327065!important;background:#e9f4f0!important;font-size:13px!important}
+.household-marriages-section>header span{color:#8a9499!important;font-size:11px!important}
+.household-marriages-section>header h2{margin:0!important;color:#24485a!important;font-size:22px!important;font-weight:950!important}
+.household-marriages-section>header b{display:grid!important;min-width:31px!important;height:31px!important;place-items:center!important;border:1px solid #d6e1e6!important;border-radius:10px!important;color:#325b70!important;background:#e9f0f4!important;font-size:13px!important}
 
 .household-marriage-list{display:grid!important;gap:9px!important}
 .household-marriage-card{
@@ -288,10 +288,10 @@
   gap:8px!important;
   min-height:0!important;
   padding:10px!important;
-  border:1px solid #dce7e3!important;
+  border:1px solid #dce3e7!important;
   border-radius:17px!important;
-  background:#fff!important;
-  box-shadow:0 7px 20px rgb(37 75 66 / 4%)!important;
+  background:#ffffff!important;
+  box-shadow:0 7px 20px rgb(37 62 75 / 4%)!important;
 }
 
 .household-spouse-heading{display:flex!important;align-items:center!important;flex-direction:row!important;gap:7px!important}
@@ -309,13 +309,13 @@
   background:#fff9f1!important;
   text-align:right!important;
 }
-.household-spouse-heading>button>span:first-child{display:grid!important;width:38px!important;height:38px!important;place-items:center!important;border-radius:11px!important;color:#856a43!important;background:#f2e6cf!important;font-size:15px!important;font-weight:950!important}
+.household-spouse-heading>button>span:first-child{display:grid!important;width:38px!important;height:38px!important;place-items:center!important;border-radius:11px!important;color:#855d43!important;background:#f2e5cf!important;font-size:15px!important;font-weight:950!important}
 .household-spouse-heading>button.female>span:first-child{color:#855f70!important;background:#f5e8ed!important}
 .household-spouse-heading>button>span:last-child{display:grid!important;min-width:0!important;gap:1px!important}
-.household-spouse-heading small{color:#a0865e!important;font-size:10px!important;font-weight:850!important}
-.household-spouse-heading strong{overflow:hidden!important;color:#5c554a!important;font-size:13px!important;font-weight:900!important;text-overflow:ellipsis!important;white-space:nowrap!important}
-.household-spouse-heading>button>i{color:#aa8b5b!important;font-size:17px!important;font-style:normal!important}
-.household-spouse-heading em{flex:0 0 auto!important;align-self:center!important;padding:5px 8px!important;border-radius:999px!important;color:#4e7068!important;background:#edf5f2!important;font-size:10px!important;font-style:normal!important;font-weight:900!important;white-space:nowrap!important}
+.household-spouse-heading small{color:#a0785e!important;font-size:10px!important;font-weight:850!important}
+.household-spouse-heading strong{overflow:hidden!important;color:#5c514a!important;font-size:13px!important;font-weight:900!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.household-spouse-heading>button>i{color:#aa8c5b!important;font-size:17px!important;font-style:normal!important}
+.household-spouse-heading em{flex:0 0 auto!important;align-self:center!important;padding:5px 8px!important;border-radius:999px!important;color:#4e6570!important;background:#edf2f5!important;font-size:10px!important;font-style:normal!important;font-weight:900!important;white-space:nowrap!important}
 
 .household-child-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
 .household-child-grid>button{
@@ -326,27 +326,27 @@
   align-items:center!important;
   gap:6px!important;
   padding:6px 7px!important;
-  border:1px solid #e4ece9!important;
+  border:1px solid #e4e9ec!important;
   border-radius:11px!important;
   color:inherit!important;
   background:#fbfdfc!important;
   text-align:right!important;
 }
-.household-child-grid>button>span:first-child{display:grid!important;width:32px!important;height:32px!important;place-items:center!important;border-radius:9px!important;color:#32695e!important;background:#e7f2ee!important;font-size:12px!important;font-weight:950!important}
+.household-child-grid>button>span:first-child{display:grid!important;width:32px!important;height:32px!important;place-items:center!important;border-radius:9px!important;color:#325769!important;background:#e7eef2!important;font-size:12px!important;font-weight:950!important}
 .household-child-grid>button.female>span:first-child{color:#865f70!important;background:#f5e9ee!important}
 .household-child-grid>button>span:nth-child(2){display:grid!important;min-width:0!important;gap:1px!important}
-.household-child-grid strong{overflow:hidden!important;color:#3e625a!important;font-size:12px!important;font-weight:850!important;line-height:1.45!important;text-overflow:ellipsis!important;white-space:nowrap!important}
-.household-child-grid small{color:#899993!important;font-size:9px!important}
-.household-child-grid i{color:#8aa099!important;font-size:15px!important;font-style:normal!important}
-.household-no-children{padding:9px!important;border-radius:10px!important;color:#899993!important;background:#f7faf9!important;font-size:11px!important}
+.household-child-grid strong{overflow:hidden!important;color:#3e5662!important;font-size:12px!important;font-weight:850!important;line-height:1.45!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.household-child-grid small{color:#899499!important;font-size:9px!important}
+.household-child-grid i{color:#8a99a0!important;font-size:15px!important;font-style:normal!important}
+.household-no-children{padding:9px!important;border-radius:10px!important;color:#899499!important;background:#f7faf9!important;font-size:11px!important}
 
-.household-unassigned-section{display:grid!important;gap:8px!important;margin-top:10px!important;padding:10px!important;border:1px dashed #ddcda8!important;border-radius:15px!important;background:#fffaf0!important}
-.household-unassigned-section>div:first-child span{color:#9c7c45!important;font-size:10px!important;font-weight:900!important}
-.household-unassigned-section h2{margin:2px 0!important;color:#745f3d!important;font-size:15px!important}
-.household-unassigned-section p{margin:0!important;color:#89795e!important;font-size:11px!important;line-height:1.7!important}
-.household-profile-note{margin-top:9px!important;padding:8px 10px!important;border:0!important;border-radius:11px!important;color:#647b74!important;background:#eaf4f0!important;font-size:10px!important;line-height:1.65!important;text-align:center!important}
+.household-unassigned-section{display:grid!important;gap:8px!important;margin-top:10px!important;padding:10px!important;border:1px dashed #ddc9a8!important;border-radius:15px!important;background:#fffaf0!important}
+.household-unassigned-section>div:first-child span{color:#9c6845!important;font-size:10px!important;font-weight:900!important}
+.household-unassigned-section h2{margin:2px 0!important;color:#74533d!important;font-size:15px!important}
+.household-unassigned-section p{margin:0!important;color:#896f5e!important;font-size:11px!important;line-height:1.7!important}
+.household-profile-note{margin-top:9px!important;padding:8px 10px!important;border:0!important;border-radius:11px!important;color:#64737b!important;background:#eaf1f4!important;font-size:10px!important;line-height:1.65!important;text-align:center!important}
 
-.household-home-card{border-color:#dbe7e4!important;background:linear-gradient(145deg,#fff,#fbfdfc)!important;box-shadow:0 8px 26px rgb(34 74 64 / 5%)!important}
+.household-home-card{border-color:#dbe3e7!important;background:linear-gradient(145deg,#ffffff,#fbfdfc)!important;box-shadow:0 8px 26px rgb(34 61 74 / 5%)!important}
 
 @media(max-width:620px){
   .household-profile-page{padding:0 10px 94px!important}

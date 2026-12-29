@@ -10,11 +10,11 @@
   width: min(460px, calc(100vw - 24px));
   margin-inline-start: auto;
   padding: 12px;
-  border: 1px solid #e4c56d;
+  border: 1px solid #e4b66d;
   border-radius: 16px;
   background: #fffdf5;
-  box-shadow: 0 16px 40px rgb(28 43 56 / 18%);
-  color: #3d3521;
+  box-shadow: 0 16px 40px rgb(28 47 56 / 18%);
+  color: #3d2c21;
 }
 
 .admin-storage-alert--danger {
@@ -33,8 +33,8 @@
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: #f2d886;
-  color: #5c4814;
+  background: #f2c986;
+  color: #5c3114;
   font-size: .82rem;
   font-weight: 950;
 }
@@ -56,14 +56,14 @@
 }
 
 .admin-storage-alert-copy strong {
-  color: var(--brand-navy-950, #173653);
+  color: var(--brand-navy-950, #173f53);
   font-size: .76rem;
   line-height: 1.5;
 }
 
 .admin-storage-alert-copy > span,
 .admin-storage-alert-copy small {
-  color: #665f4f;
+  color: #66584f;
   font-size: .64rem;
   line-height: 1.65;
 }
@@ -74,7 +74,7 @@
   height: 6px;
   margin-block: 2px;
   border-radius: 999px;
-  background: rgb(89 82 62 / 12%);
+  background: rgb(89 73 62 / 12%);
 }
 
 .admin-storage-alert-meter > i {
@@ -93,14 +93,14 @@
   padding: 0;
   border: 0;
   border-radius: 10px;
-  color: #625d51;
+  color: #625851;
   background: rgb(255 255 255 / 72%);
   font-size: 1.1rem;
   cursor: pointer;
 }
 
 .admin-storage-alert > button:focus-visible {
-  outline: 3px solid rgb(61 147 135 / 28%);
+  outline: 3px solid rgb(61 118 147 / 28%);
   outline-offset: 2px;
 }
 

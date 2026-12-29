@@ -1,12 +1,12 @@
 /* Event cards mirror the branded WhatsApp artwork while staying compact inside the app. */
 .event-card,
 .news-card {
-  --event-ink: #234a78;
-  --event-muted: #6d7d83;
-  --event-accent: #4f9eaa;
-  --event-accent-2: #ef875b;
-  --event-soft: #edf7f5;
-  --event-line: rgb(79 158 170 / 22%);
+  --event-ink: #235c78;
+  --event-muted: #6d7c83;
+  --event-accent: #4f8caa;
+  --event-accent-2: #ef8c5b;
+  --event-soft: #edf4f7;
+  --event-line: rgb(79 140 170 / 22%);
   --event-symbol: '◇';
   --event-bg: linear-gradient(145deg, #ffffff, #f8fcfb);
   position: relative;
@@ -14,7 +14,7 @@
   overflow: hidden;
   border-color: var(--event-line) !important;
   background: var(--event-bg) !important;
-  box-shadow: 0 14px 38px rgb(35 74 120 / 8%) !important;
+  box-shadow: 0 14px 38px rgb(35 92 120 / 8%) !important;
 }
 
 .event-card::before,
@@ -76,7 +76,7 @@
   border-radius: 999px;
   color: var(--event-accent) !important;
   background: color-mix(in srgb, var(--event-soft) 90%, white) !important;
-  box-shadow: 0 5px 14px rgb(35 74 120 / 5%);
+  box-shadow: 0 5px 14px rgb(35 92 120 / 5%);
   font-weight: 900;
 }
 
@@ -91,7 +91,7 @@
   border-color: var(--event-accent) !important;
   background:
     linear-gradient(180deg, var(--event-accent-2) 0 5px, transparent 5px),
-    linear-gradient(135deg, #fff, var(--event-soft)) !important;
+    linear-gradient(135deg, #ffffff, var(--event-soft)) !important;
 }
 
 .news-card .news-card-accent {
@@ -112,39 +112,39 @@
 
 .news-card .news-people button,
 .event-card .event-mention-chip {
-  border-color: color-mix(in srgb, var(--event-accent) 25%, #dce8e5) !important;
-  color: color-mix(in srgb, var(--event-accent) 82%, #234a78) !important;
+  border-color: color-mix(in srgb, var(--event-accent) 25%, #dce4e8) !important;
+  color: color-mix(in srgb, var(--event-accent) 82%, #235c78) !important;
   background: color-mix(in srgb, var(--event-soft) 76%, white) !important;
 }
 
 /* Wedding: warm peach, ivory and restrained gold. */
 .event-type-wedding,
 .news-type-wedding {
-  --event-ink: #244b77;
+  --event-ink: #245b77;
   --event-muted: #766f6a;
-  --event-accent: #d97350;
-  --event-accent-2: #d9a451;
+  --event-accent: #d97e50;
+  --event-accent-2: #d9a551;
   --event-soft: #fff0e4;
   --event-line: rgb(218 153 111 / 27%);
   --event-symbol: '♡';
   --event-bg:
-    radial-gradient(circle at 7% 7%, rgb(239 135 91 / 13%), transparent 11rem),
-    radial-gradient(circle at 95% 100%, rgb(217 164 81 / 9%), transparent 12rem),
+    radial-gradient(circle at 7% 7%, rgb(239 140 91 / 13%), transparent 11rem),
+    radial-gradient(circle at 95% 100%, rgb(217 165 81 / 9%), transparent 12rem),
     linear-gradient(145deg, #fffefc, #fff8f2);
 }
 
 /* Death/condolence: calm navy and muted teal, with no celebratory color. */
 .event-type-death,
 .news-type-death {
-  --event-ink: #263f5f;
-  --event-muted: #65727a;
+  --event-ink: #264c5f;
+  --event-muted: #65737a;
   --event-accent: #54798b;
-  --event-accent-2: #8eb8b1;
-  --event-soft: #edf3f4;
-  --event-line: rgb(75 111 132 / 23%);
+  --event-accent-2: #8eaab8;
+  --event-soft: #edf2f4;
+  --event-line: rgb(75 113 132 / 23%);
   --event-symbol: '✦';
   --event-bg:
-    linear-gradient(90deg, rgb(38 63 95 / 5%), transparent 23%),
+    linear-gradient(90deg, rgb(38 76 95 / 5%), transparent 23%),
     radial-gradient(circle at 94% 7%, rgb(84 121 139 / 12%), transparent 10rem),
     linear-gradient(145deg, #fffefd, #f5f8f9);
 }
@@ -152,79 +152,79 @@
 /* Newborn: soft mint and turquoise. */
 .event-type-birth,
 .news-type-birth {
-  --event-ink: #24556f;
-  --event-muted: #677c7a;
-  --event-accent: #318b83;
+  --event-ink: #24566f;
+  --event-muted: #67757c;
+  --event-accent: #316d8b;
   --event-accent-2: #ef9b63;
-  --event-soft: #e7f7f2;
-  --event-line: rgb(70 157 144 / 24%);
+  --event-soft: #e7f2f7;
+  --event-line: rgb(70 128 157 / 24%);
   --event-symbol: '☆';
   --event-bg:
-    radial-gradient(circle at 7% 8%, rgb(87 191 175 / 17%), transparent 10rem),
+    radial-gradient(circle at 7% 8%, rgb(87 156 191 / 17%), transparent 10rem),
     radial-gradient(circle at 96% 93%, rgb(239 155 99 / 8%), transparent 10rem),
-    linear-gradient(145deg, #ffffff, #f4fbf9);
+    linear-gradient(145deg, #ffffff, #f4f9fb);
 }
 
 /* Naming / samaya: turquoise with a gentle moon-like gold accent. */
 .event-type-naming,
 .news-type-naming {
-  --event-ink: #244e72;
-  --event-muted: #6a797c;
-  --event-accent: #398f96;
-  --event-accent-2: #d6a04d;
-  --event-soft: #eaf7f5;
-  --event-line: rgb(57 143 150 / 23%);
+  --event-ink: #245872;
+  --event-muted: #6a767c;
+  --event-accent: #397796;
+  --event-accent-2: #d6a14d;
+  --event-soft: #eaf3f7;
+  --event-line: rgb(57 119 150 / 23%);
   --event-symbol: '☾';
   --event-bg:
-    radial-gradient(circle at 10% 6%, rgb(214 160 77 / 10%), transparent 9rem),
-    radial-gradient(circle at 96% 94%, rgb(57 143 150 / 12%), transparent 11rem),
-    linear-gradient(145deg, #fffefa, #f4fbfa);
+    radial-gradient(circle at 10% 6%, rgb(214 161 77 / 10%), transparent 9rem),
+    radial-gradient(circle at 96% 94%, rgb(57 119 150 / 12%), transparent 11rem),
+    linear-gradient(145deg, #fffefa, #f4f9fb);
 }
 
 /* Graduation: Sila navy with dignified gold. */
 .event-type-graduation,
 .news-type-graduation {
-  --event-ink: #21466f;
-  --event-muted: #697782;
-  --event-accent: #315f86;
+  --event-ink: #21556f;
+  --event-muted: #697a82;
+  --event-accent: #316a86;
   --event-accent-2: #d39b42;
   --event-soft: #f1f5f7;
-  --event-line: rgb(49 95 134 / 22%);
+  --event-line: rgb(49 106 134 / 22%);
   --event-symbol: '◇';
   --event-bg:
     radial-gradient(circle at 8% 10%, rgb(211 155 66 / 13%), transparent 10rem),
-    radial-gradient(circle at 96% 90%, rgb(49 95 134 / 10%), transparent 12rem),
+    radial-gradient(circle at 96% 90%, rgb(49 106 134 / 10%), transparent 12rem),
     linear-gradient(145deg, #fffefd, #f7f9fb);
 }
 
 /* General family news: the core Sila navy + teal identity. */
 .event-type-general,
 .news-type-general {
-  --event-ink: #234a78;
-  --event-muted: #687d84;
-  --event-accent: #3f8e9d;
+  --event-ink: #235c78;
+  --event-muted: #687b84;
+  --event-accent: #3f7e9d;
   --event-accent-2: #ef9a52;
-  --event-soft: #eaf6f4;
-  --event-line: rgb(63 142 157 / 23%);
+  --event-soft: #eaf2f6;
+  --event-line: rgb(63 126 157 / 23%);
   --event-symbol: '◈';
   --event-bg:
-    radial-gradient(circle at 7% 6%, rgb(35 74 120 / 12%), transparent 10rem),
-    radial-gradient(circle at 98% 100%, rgb(101 183 178 / 15%), transparent 13rem),
-    linear-gradient(145deg, #fffefc, #f3faf9);
+    radial-gradient(circle at 7% 6%, rgb(35 92 120 / 12%), transparent 10rem),
+    radial-gradient(circle at 98% 100%, rgb(101 156 183 / 15%), transparent 13rem),
+    linear-gradient(145deg, #fffefc, #f3f8fa);
 }
 
 /* Other: neutral sand with a teal Sila accent. */
 .event-type-other,
 .news-type-other {
-  --event-ink: #28546f;
+  --event-ink: #28576f;
   --event-muted: #716f69;
-  --event-accent: #4e8d8c;
-  --event-accent-2: #d99a61;
+  --event-accent: #4e788d;
+  --event-accent-2: #d9ab61;
   --event-soft: #f2f6f2;
-  --event-line: rgb(78 141 140 / 21%);
+  --event-line: rgb(78 120 141 / 21%);
   --event-symbol: '•';
   --event-bg:
-    radial-gradient(circle at 8% 8%, rgb(217 154 97 / 10%), transparent 9rem),
+    radial-gradient(circle at 8% 8%, rgb(217 171 97 / 10%), transparent 9rem),
     linear-gradient(145deg, #fffefd, #f8f8f3);
 }
 

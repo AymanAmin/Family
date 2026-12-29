@@ -25,7 +25,7 @@ import android.widget.Toast;
 public class MainActivity extends Activity {
     private static final String HOME_URL = "https://aymanamin.github.io/Family/";
     private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
-    private static final int SPLASH_BACKGROUND = Color.rgb(255, 249, 238);
+    private static final int SPLASH_BACKGROUND = Color.rgb(20, 80, 110);
 
     private WebView webView;
     private FrameLayout splashOverlay;

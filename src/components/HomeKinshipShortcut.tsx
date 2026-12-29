@@ -126,7 +126,7 @@ export default function HomeKinshipShortcut() {
           </span>
           <span className="home-kinship-shortcut-copy">
             <strong>صلة القرابة</strong>
-            <small>اعرف صلة شخص بآخر مباشرة</small>
+            <small>كيف يقرب شخص لآخر؟</small>
           </span>
           <span className="home-kinship-shortcut-action" aria-hidden="true">
             <svg viewBox="0 0 32 32" fill="none">

@@ -19,7 +19,7 @@ main .section-block.soft .section-title h2 {
 }
 main .section-block.soft .section-title h2::after {
   content: 'العائلة' !important;
-  color: #293554 !important;
+  color: #294654 !important;
   font-size: clamp(1.18rem, 3.4vw, 1.55rem) !important;
   font-weight: 900 !important;
   line-height: 1.35 !important;
@@ -68,11 +68,11 @@ main .section-block.soft .event-grid > .event-card {
   overflow: hidden !important;
   margin: 0 !important;
   padding: 0 0 42px !important;
-  border: 1px solid #e9e2da !important;
+  border: 1px solid #e9e3da !important;
   border-radius: 20px !important;
-  color: #252c36 !important;
-  background: #fff !important;
-  box-shadow: 0 8px 22px rgb(49 48 61 / 6%) !important;
+  color: #253036 !important;
+  background: #ffffff !important;
+  box-shadow: 0 8px 22px rgb(48 57 61 / 6%) !important;
   scroll-snap-align: start !important;
   transform: none !important;
 }
@@ -101,7 +101,7 @@ main .section-block.soft .event-card .event-top > span {
   padding: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
-  color: #1f2530 !important;
+  color: #1f2a30 !important;
   background: transparent !important;
   box-shadow: none !important;
   font-size: .72rem !important;
@@ -131,17 +131,17 @@ main .section-block.soft .event-card::before {
   padding: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
-  color: #fff !important;
+  color: #ffffff !important;
   background:
     radial-gradient(circle at 22% 18%, rgb(255 255 255 / 34%) 0 22px, transparent 23px),
     radial-gradient(circle at 84% 80%, rgb(255 255 255 / 17%) 0 38px, transparent 39px),
-    linear-gradient(145deg, #c8b99f, #9f8663) !important;
+    linear-gradient(145deg, #c8b89f, #9f8863) !important;
   box-shadow: inset 0 -1px 0 rgb(0 0 0 / 5%) !important;
   font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif !important;
   font-size: 74px !important;
   line-height: 1 !important;
   content: '📰' !important;
-  text-shadow: 0 10px 24px rgb(30 39 57 / 18%) !important;
+  text-shadow: 0 10px 24px rgb(30 48 57 / 18%) !important;
 }
 
 main .section-block.soft .event-card::after {
@@ -156,39 +156,39 @@ main .section-block.soft .event-type-wedding::before {
   background: radial-gradient(circle at 78% 22%, rgb(255 255 255 / 28%) 0 30px, transparent 31px), linear-gradient(145deg, #d999a4, #b76672) !important;
 }
 
-main .section-block.soft .event-type-birth .event-top { background: linear-gradient(135deg, #dff2ef, #c6e8e4) !important; }
+main .section-block.soft .event-type-birth .event-top { background: linear-gradient(135deg, #dfecf2, #c6dde8) !important; }
 main .section-block.soft .event-type-birth::before {
   content: '👶' !important;
-  background: radial-gradient(circle at 18% 78%, rgb(255 255 255 / 26%) 0 30px, transparent 31px), linear-gradient(145deg, #8bcfc5, #5ba9ae) !important;
+  background: radial-gradient(circle at 18% 78%, rgb(255 255 255 / 26%) 0 30px, transparent 31px), linear-gradient(145deg, #8bb8cf, #5b92ae) !important;
 }
 
-main .section-block.soft .event-type-naming .event-top { background: linear-gradient(135deg, #e7f1e6, #cfdfcc) !important; }
+main .section-block.soft .event-type-naming .event-top { background: linear-gradient(135deg, #e6edf1, #ccd9df) !important; }
 main .section-block.soft .event-type-naming::before {
   content: '🍼' !important;
-  background: radial-gradient(circle at 82% 18%, rgb(255 255 255 / 26%) 0 28px, transparent 29px), linear-gradient(145deg, #9fc9a7, #699883) !important;
+  background: radial-gradient(circle at 82% 18%, rgb(255 255 255 / 26%) 0 28px, transparent 29px), linear-gradient(145deg, #9fbbc9, #698898) !important;
 }
 
-main .section-block.soft .event-type-graduation .event-top { background: linear-gradient(135deg, #dbb56f, #c89949) !important; }
+main .section-block.soft .event-type-graduation .event-top { background: linear-gradient(135deg, #dbb26f, #c89749) !important; }
 main .section-block.soft .event-type-graduation::before {
   content: '🎓' !important;
-  background: radial-gradient(circle at 18% 18%, rgb(223 182 100 / 25%) 0 32px, transparent 33px), linear-gradient(145deg, #435473, #202f4d) !important;
+  background: radial-gradient(circle at 18% 18%, rgb(223 176 100 / 25%) 0 32px, transparent 33px), linear-gradient(145deg, #436373, #203e4d) !important;
 }
 
-main .section-block.soft .event-type-death .event-top { background: linear-gradient(135deg, #e5e7ea, #ced3d9) !important; }
+main .section-block.soft .event-type-death .event-top { background: linear-gradient(135deg, #e5e7ea, #ced5d9) !important; }
 main .section-block.soft .event-type-death::before {
   content: '🕊️' !important;
-  background: radial-gradient(circle at 80% 20%, rgb(255 255 255 / 12%) 0 32px, transparent 33px), linear-gradient(145deg, #75808b, #414b57) !important;
+  background: radial-gradient(circle at 80% 20%, rgb(255 255 255 / 12%) 0 32px, transparent 33px), linear-gradient(145deg, #75848b, #415057) !important;
 }
 
 main .section-block.soft .event-type-general .event-top,
-main .section-block.soft .event-type-other .event-top { background: linear-gradient(135deg, #efd7aa, #dfbd7e) !important; }
+main .section-block.soft .event-type-other .event-top { background: linear-gradient(135deg, #efd5aa, #dfba7e) !important; }
 main .section-block.soft .event-type-general::before {
   content: '📰' !important;
-  background: radial-gradient(circle at 20% 24%, rgb(255 255 255 / 23%) 0 28px, transparent 29px), linear-gradient(145deg, #d2a45b, #9b6d30) !important;
+  background: radial-gradient(circle at 20% 24%, rgb(255 255 255 / 23%) 0 28px, transparent 29px), linear-gradient(145deg, #d2a45b, #9b5b30) !important;
 }
 main .section-block.soft .event-type-other::before {
   content: '🎉' !important;
-  background: radial-gradient(circle at 82% 22%, rgb(255 255 255 / 22%) 0 28px, transparent 29px), linear-gradient(145deg, #c9a262, #8e6e3a) !important;
+  background: radial-gradient(circle at 82% 22%, rgb(255 255 255 / 22%) 0 28px, transparent 29px), linear-gradient(145deg, #c9a262, #8e5c3a) !important;
 }
 
 /* Put the linked person before the title, like the reference cards. */
@@ -213,7 +213,7 @@ main .section-block.soft .event-card .event-mention-chip {
   padding: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
-  color: #26334f !important;
+  color: #26414f !important;
   background: transparent !important;
   box-shadow: none !important;
   font-size: .66rem !important;
@@ -231,7 +231,7 @@ main .section-block.soft .event-card h3 {
   display: -webkit-box !important;
   overflow: hidden !important;
   margin: 7px 12px 0 !important;
-  color: #222936 !important;
+  color: #222f36 !important;
   font-size: .82rem !important;
   font-weight: 900 !important;
   line-height: 1.55 !important;
@@ -277,7 +277,7 @@ main .section-block.soft .event-card > .event-share-wrap {
   margin: 0 !important;
   padding: 0 !important;
   border-top: 1px solid #ece7e1 !important;
-  background: #fff !important;
+  background: #ffffff !important;
 }
 
 main .section-block.soft .event-card:not(:has(> .record-action-group)) > .event-share-wrap {
@@ -296,7 +296,7 @@ main .section-block.soft .event-card > .event-share-wrap .event-share-button {
   padding: 0 5px !important;
   border: 0 !important;
   border-radius: 0 !important;
-  color: #293554 !important;
+  color: #294654 !important;
   background: transparent !important;
   box-shadow: none !important;
 }
@@ -325,7 +325,7 @@ main .section-block.soft .event-card > .record-action-group {
   padding: 0 !important;
   border-top: 1px solid #ece7e1 !important;
   border-right: 1px solid #ece7e1 !important;
-  background: #fff !important;
+  background: #ffffff !important;
 }
 main .section-block.soft .event-card > .record-action-group .record-edit-trigger {
   width: 100% !important;
@@ -335,7 +335,7 @@ main .section-block.soft .event-card > .record-action-group .record-edit-trigger
   padding: 0 4px !important;
   border: 0 !important;
   border-radius: 0 !important;
-  color: #293554 !important;
+  color: #294654 !important;
   background: transparent !important;
   box-shadow: none !important;
   font-size: .6rem !important;

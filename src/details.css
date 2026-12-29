@@ -32,7 +32,7 @@
 
 .interactive-card:hover,
 .interactive-row:hover {
-  border-color: #b6d2c7;
+  border-color: #b6c9d2;
   background: #fbfdfc;
   transform: translateY(-1px);
 }
@@ -76,7 +76,7 @@
   padding: clamp(22px, 5vw, 36px);
   border: 1px solid var(--border);
   border-radius: 28px;
-  background: linear-gradient(145deg, white, #f1f8f5);
+  background: linear-gradient(145deg, white, #f1f6f8);
   box-shadow: var(--shadow);
 }
 
@@ -114,11 +114,11 @@
   font-family: 'Noto Kufi Arabic';
   font-size: 2rem;
   font-weight: 800;
-  box-shadow: 0 15px 35px rgb(7 56 45 / 20%);
+  box-shadow: 0 15px 35px rgb(10 39 53 / 20%);
 }
 
 .family-avatar {
-  background: linear-gradient(145deg, #bd8730, #765014);
+  background: linear-gradient(145deg, #bd6830, #763b14);
 }
 
 .detail-facts {
@@ -206,9 +206,9 @@
   gap: 20px;
   margin: 20px 0;
   padding: 22px;
-  border: 1px solid #bbdccc;
+  border: 1px solid #bbd1dc;
   border-radius: 20px;
-  background: #effaf5;
+  background: #eff6fa;
 }
 
 .link-account-card p,
@@ -247,7 +247,7 @@
 
 .status.approved {
   color: var(--success);
-  background: #e8f8f0;
+  background: #e8f3f8;
 }
 
 .segmented-control {

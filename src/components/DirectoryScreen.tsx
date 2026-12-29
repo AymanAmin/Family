@@ -44,6 +44,8 @@ function HouseholdCard({ item, onOpen }: { item: DirectoryHousehold; onOpen: (it
 }
 
 
+const HOUSEHOLD_STEP = 12
+
 /** People-only and families-only addresses open on their own list, without loading the other one. */
 function dedicatedTab(): Tab | null {
   const screen = new URL(window.location.href).searchParams.get('screen')
@@ -61,6 +63,7 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
   const [householdPage, setHouseholdPage] = useState(0)
   const [peopleHasMore, setPeopleHasMore] = useState(false)
   const [householdHasMore, setHouseholdHasMore] = useState(false)
+  const [shownHouseholds, setShownHouseholds] = useState(HOUSEHOLD_STEP)
   const [peopleCount, setPeopleCount] = useState<number | null>(null)
   const [householdCount, setHouseholdCount] = useState<number | null>(null)
   const [loading, setLoading] = useState(false)
@@ -128,6 +131,32 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
   useEffect(() => { if (showPeople) void loadPeople(submittedTerm, photoOnly, true) }, [showPeople, submittedTerm, photoOnly, loadPeople])
   useEffect(() => { if (showHouseholds) void loadHouseholds(submittedTerm) }, [showHouseholds, submittedTerm, loadHouseholds])
 
+  // Have the next part ready before it is asked for.
+  useEffect(() => {
+    if (!showPeople || !peopleHasMore) return
+    void fetchPeoplePage(peoplePage + 1, submittedTerm, photoOnly).catch((): void => undefined)
+  }, [showPeople, peopleHasMore, peoplePage, submittedTerm, photoOnly])
+  useEffect(() => setShownHouseholds(HOUSEHOLD_STEP), [submittedTerm])
+  useEffect(() => {
+    if (!showHouseholds || !householdHasMore || shownHouseholds + HOUSEHOLD_STEP < households.length) return
+    void fetchHouseholdPage(householdPage + 1, submittedTerm).catch((): void => undefined)
+  }, [showHouseholds, householdHasMore, shownHouseholds, households.length, householdPage, submittedTerm])
+
+  function moreHouseholds() {
+    setShownHouseholds((count) => count + HOUSEHOLD_STEP)
+    if (householdHasMore && shownHouseholds + HOUSEHOLD_STEP >= households.length) void loadMore('families')
+  }
+
+  // On a page of its own, a list continues by itself as the reader nears its end.
+  const moreRef = useRef<HTMLButtonElement | null>(null)
+  useEffect(() => {
+    const button = moreRef.current
+    if (tab === 'all' || !button || !('IntersectionObserver' in window)) return
+    const observer = new IntersectionObserver((entries) => { if (entries[0]?.isIntersecting) button.click() }, { rootMargin: '700px 0px' })
+    observer.observe(button)
+    return () => observer.disconnect()
+  }, [tab, people.length, households.length, shownHouseholds, peopleHasMore, householdHasMore])
+
   useEffect(() => setTab(dedicatedTab() ?? initialTab), [initialTab])
   useEffect(() => () => { if (debounceRef.current) window.clearTimeout(debounceRef.current) }, [])
 
@@ -168,10 +197,13 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
     if (loadingMore) return
     setLoadingMore(kind)
     setError('')
+    const request = kind === 'people' ? requestRef.current : householdRequestRef.current
+    const outdated = () => request !== (kind === 'people' ? requestRef.current : householdRequestRef.current)
     try {
       if (kind === 'people') {
         const nextPage = peoplePage + 1
         const result = await fetchPeoplePage(nextPage, submittedTerm, photoOnly)
+        if (outdated()) return
         setPeople((current) => [...current, ...result.rows.filter((row) => !current.some((old) => old.id === row.id))])
         setPeopleCount(result.count)
         setPeopleHasMore(result.hasMore)
@@ -179,6 +211,7 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
       } else {
         const nextPage = householdPage + 1
         const result = await fetchHouseholdPage(nextPage, submittedTerm)
+        if (outdated()) return
         setHouseholds((current) => [...current, ...result.rows.filter((row) => !current.some((old) => old.household_id === row.household_id))])
         setHouseholdCount(result.count)
         setHouseholdHasMore(result.hasMore)
@@ -233,15 +266,15 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
             <section className="directory-result-section">
               <header><div><span>الأفراد</span><h2>{peopleHeading}</h2></div>{peopleCount != null && <strong>{peopleCount}</strong>}</header>
               {loading && !people.length ? <div className="directory-person-list arch-skeleton" aria-label="جارٍ التحميل">{Array.from({ length: 9 }, (_, index) => <span key={index} />)}</div> : people.length ? <div className="directory-person-list">{people.map((item) => <PersonCard key={item.id} item={item} onOpen={onOpenPerson} />)}</div> : <div className="directory-empty">{photoOnly ? 'لا توجد نتائج لأشخاص لديهم صورة.' : 'لا توجد نتائج أشخاص مطابقة.'}</div>}
-              {peopleHasMore && <button className="directory-more" type="button" disabled={loadingMore === 'people'} onClick={() => void loadMore('people')}>{loadingMore === 'people' ? 'جارٍ التحميل…' : 'عرض المزيد من الأشخاص'}</button>}
+              {peopleHasMore && <button ref={tab === 'people' ? moreRef : undefined} className="directory-more" type="button" disabled={loadingMore === 'people'} onClick={() => void loadMore('people')}>{loadingMore === 'people' ? 'جارٍ التحميل…' : 'عرض المزيد من الأشخاص'}</button>}
             </section>
           )}
 
           {showHouseholds && (
             <section className="directory-result-section family-results household-results">
               <header><div><span>الأسر</span><h2>{submittedTerm ? 'الأسر المطابقة' : 'أسر البلد'}</h2></div>{householdCount != null && <strong>{householdCount}</strong>}</header>
-              {householdsLoading && !households.length ? <div className="house-village arch-skeleton houses" aria-label="جارٍ التحميل">{Array.from({ length: 6 }, (_, index) => <span key={index} />)}</div> : households.length ? <div className="house-village">{households.map((item) => <HouseholdCard key={item.household_id} item={item} onOpen={openHousehold} />)}</div> : <div className="directory-empty">لا توجد أسر مطابقة.</div>}
-              {householdHasMore && <button className="directory-more" type="button" disabled={loadingMore === 'families'} onClick={() => void loadMore('families')}>{loadingMore === 'families' ? 'جارٍ تحميل المزيد…' : 'عرض المزيد من الأسر'}</button>}
+              {householdsLoading && !households.length ? <div className="house-village arch-skeleton houses" aria-label="جارٍ التحميل">{Array.from({ length: 6 }, (_, index) => <span key={index} />)}</div> : households.length ? <div className="house-village">{households.slice(0, shownHouseholds).map((item) => <HouseholdCard key={item.household_id} item={item} onOpen={openHousehold} />)}</div> : <div className="directory-empty">لا توجد أسر مطابقة.</div>}
+              {(householdHasMore || shownHouseholds < households.length) && <button ref={tab === 'families' ? moreRef : undefined} className="directory-more" type="button" disabled={loadingMore === 'families' && shownHouseholds >= households.length} onClick={moreHouseholds}>{loadingMore === 'families' && shownHouseholds >= households.length ? 'جارٍ تحميل المزيد…' : 'عرض المزيد من الأسر'}</button>}
             </section>
           )}
       </div>

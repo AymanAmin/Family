@@ -177,10 +177,10 @@ export async function householdCard(data: HouseholdShare) {
   const sheet = await Sheet.create()
   sheet.banner()
   const width = 620
-  const height = Math.round(width * 116 / 160)
+  const height = Math.round(width * 112 / 160)
   const left = (WIDTH - width) / 2
   sheet.svg(markupOf(<HousePicture seedKey={data.id} />), left, sheet.y - 30, width, height)
-  const ground = sheet.y - 30 + height * 112 / 160 * 160 / 116
+  const ground = sheet.y - 30 + height
   sheet.arch(data.husband, WIDTH / 2 - 88, ground - 212, 176, 212, null)
   sheet.draw((ctx) => { ctx.fillStyle = '#B9773F'; ctx.fillRect(PAD, ground - 2, INNER, 14) })
   sheet.y = ground + 36
@@ -225,7 +225,7 @@ export async function familyCard(id: string) {
   await withPhotos(people)
   const sheet = await Sheet.create()
   sheet.banner()
-  sheet.svg(markupOf(<HousePicture seedKey={id} />), (WIDTH - 480) / 2, sheet.y - 40, 480, 348)
+  sheet.svg(markupOf(<HousePicture seedKey={id} />), (WIDTH - 480) / 2, sheet.y - 40, 480, 336)
   sheet.draw((ctx) => { ctx.fillStyle = '#B9773F'; ctx.fillRect(PAD, 334 + 324, INNER, 12) })
   sheet.gap(340)
   sheet.text(family.data.name, { size: 52, weight: 800, color: INK.nile, line: 1.4 }).gap(12)

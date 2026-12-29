@@ -37,8 +37,10 @@ export type PeoplePage = { rows: DirectoryPerson[]; count: number | null; hasMor
 export type HouseholdPage = { rows: DirectoryHousehold[]; count: number | null; hasMore: boolean }
 
 const PEOPLE_PAGE = 12
-const HOUSEHOLD_PAGE = 8
+// The database does the same work for 8 families as for 50 (its limit), so ask for 50 at once.
+const HOUSEHOLD_PAGE = 50
 const CACHE_TTL = 45_000
+const LATER_PAGES_TTL = 5 * 60_000
 const peopleCache = new Map<string, PeoplePage & { savedAt: number }>()
 const householdCache = new Map<string, HouseholdPage & { savedAt: number }>()
 
@@ -88,8 +90,19 @@ export async function fetchPeoplePage(page: number, queryTerm: string, photoOnly
   if (!supabase) return { rows: [], count: null, hasMore: false }
   const key = cacheKey(queryTerm, page, photoOnly ? 'photo' : 'all')
   const cached = peopleCache.get(key)
-  if (!forceFresh && cached && Date.now() - cached.savedAt < CACHE_TTL) return cached
+  if (!forceFresh && cached && Date.now() - cached.savedAt < (page ? LATER_PAGES_TTL : CACHE_TTL)) return cached
 
+  const pending = pendingPeople.get(key)
+  if (pending) return pending
+  const request = requestPeoplePage(key, page, queryTerm, photoOnly).finally(() => pendingPeople.delete(key))
+  pendingPeople.set(key, request)
+  return request
+}
+
+const pendingPeople = new Map<string, Promise<PeoplePage>>()
+
+async function requestPeoplePage(key: string, page: number, queryTerm: string, photoOnly: boolean): Promise<PeoplePage> {
+  if (!supabase) return { rows: [], count: null, hasMore: false }
   const from = page * PEOPLE_PAGE
   const normalizedTerm = queryTerm.trim()
 
@@ -140,7 +153,7 @@ export async function fetchHouseholdPage(page: number, queryTerm: string, forceF
   if (!supabase) return { rows: [], count: null, hasMore: false }
   const key = cacheKey(queryTerm, page)
   const cached = householdCache.get(key)
-  if (!forceFresh && cached && Date.now() - cached.savedAt < CACHE_TTL) return cached
+  if (!forceFresh && cached && Date.now() - cached.savedAt < (page ? LATER_PAGES_TTL : CACHE_TTL)) return cached
 
   const pending = pendingHouseholds.get(key)
   if (pending) return pending
@@ -157,16 +170,16 @@ async function requestHouseholdPage(key: string, page: number, queryTerm: string
   const from = page * HOUSEHOLD_PAGE
   const { data, error } = await supabase.rpc('list_households_v1', {
     p_query: queryTerm.trim() || null,
-    p_limit: HOUSEHOLD_PAGE + 1,
+    p_limit: HOUSEHOLD_PAGE,
     p_offset: from,
   })
   if (error) throw error
   const received = (data ?? []).map((item: unknown) => normalizeHousehold(item as Record<string, unknown>))
   const count = received[0]?.total_count ?? (page === 0 ? 0 : null)
   const value: HouseholdPage = {
-    rows: received.slice(0, HOUSEHOLD_PAGE),
+    rows: received,
     count,
-    hasMore: received.length > HOUSEHOLD_PAGE || (count != null && from + HOUSEHOLD_PAGE < count),
+    hasMore: count != null && from + HOUSEHOLD_PAGE < count,
   }
   keepHouseholds(key, value)
   return value
@@ -182,7 +195,7 @@ function keepPeople(key: string, value: PeoplePage) {
 
 function keepHouseholds(key: string, value: HouseholdPage) {
   householdCache.set(key, { ...value, savedAt: Date.now() })
-  if (key === FIRST_HOUSEHOLDS) save('households', value)
+  if (key === FIRST_HOUSEHOLDS) save('households-50', value)
 }
 
 /** First page already known on this device, whatever its age. */
@@ -193,6 +206,6 @@ export function knownPeople(term: string, photoOnly: boolean): PeoplePage | null
 
 export function knownHouseholds(term: string): HouseholdPage | null {
   const key = cacheKey(term, 0)
-  return householdCache.get(key) ?? (key === FIRST_HOUSEHOLDS ? readSaved<HouseholdPage>('households') : null)
+  return householdCache.get(key) ?? (key === FIRST_HOUSEHOLDS ? readSaved<HouseholdPage>('households-50') : null)
 }
 

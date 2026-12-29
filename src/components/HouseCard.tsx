@@ -42,7 +42,7 @@ export function HousePicture({ seedKey }: { seedKey: string }) {
       ? 'M42 112V30h10V22h8V30h12V18h16V30h12V22h8V30h10V112Z'
       : 'M42 112V32Q42 26 50 26H60Q62 14 80 14T100 26H110Q118 26 118 32V112Z'
   return (
-    <svg viewBox="0 0 160 116" aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 160 112" aria-hidden="true" focusable="false">
       <path d="M10 112V52H150V112Z" fill={wall} />
       <path d="M10 52H42V57H10ZM118 52H150V57H118Z" fill={trim} />
       <path d={gate} fill={wall} />

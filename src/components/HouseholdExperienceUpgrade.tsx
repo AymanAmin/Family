@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
+import { keep, known, knownPersonName, loadHousehold, rememberPeople } from '../lib/profileData'
+import { openHomeHub } from '../lib/homeHub'
 import { fetchHouseholdPage, knownHouseholds, type DirectoryHousehold } from '../lib/directoryData'
 import { openShare } from '../share/ShareSheet'
 import { HeritageIcon, Portrait } from './Heritage'
 import HouseCard from './HouseCard'
 import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
-import { childrenCount, descendantsCount, generationsCount, wivesCount } from '../lib/arabicText'
+import { childrenCount, descendantsCount, generationsCount, wivesCount, shortName } from '../lib/arabicText'
 import { clearHouseholdShareParam, householdIdFromLocation, householdShareUrl } from '../lib/householdUrl'
 import '../household-experience.css'
 
@@ -123,15 +125,7 @@ function HouseholdHomePreview({ onOpen }: { onOpen: (id: string) => void }) {
   return <section className="section-block household-home-block">
     <div className="section-title">
       <div><span className="eyebrow">دليل الأسر</span><h2>أسر البلد</h2></div>
-      <button className="text-link" type="button" onClick={() => {
-        const tab = [...document.querySelectorAll<HTMLButtonElement>('.directory-tabs button')].find((button) => button.textContent?.includes('الأسر'))
-        if (tab) tab.click()
-        else {
-          const searchButton = [...document.querySelectorAll<HTMLButtonElement>('button')].find((button) => button.textContent?.trim() === 'البحث')
-          searchButton?.click()
-          window.setTimeout(() => [...document.querySelectorAll<HTMLButtonElement>('.directory-tabs button')].find((button) => button.textContent?.includes('الأسر'))?.click(), 150)
-        }
-      }}>عرض الكل</button>
+      <button className="text-link" type="button" onClick={() => openHomeHub('families')}>عرض الكل</button>
     </div>
     {loading ? <div className="household-home-loading">جارٍ تحميل الأسر…</div> : rows.length ? <div className="house-street">
       {rows.map((item) => <HouseCard key={item.household_id} householdId={item.household_id} husbandId={item.husband_person_id} title={item.display_name} husbandName={item.husband_name} subtitle={childrenCount(item.child_count)} onOpen={() => onOpen(item.household_id)} />)}
@@ -182,34 +176,52 @@ function HouseholdProfile({ householdId, onClose }: { householdId: string; onClo
       return
     }
     let cancelled = false
-    async function load(): Promise<void> {
-      setLoading(true)
-      setError('')
-      const [personResult, householdResult, contextResult, descendantsResult] = await Promise.all([
-        supabase!.from('people').select('id,full_name,gender,birth_year,is_deceased,description').eq('id', householdId).maybeSingle(),
-        supabase!.rpc('get_lineage_households_v2', { p_person_id: householdId }),
-        supabase!.rpc('get_person_lineage_context', { p_person_id: householdId }),
-        supabase!.rpc('get_lineage_descendants', { p_ancestor_person_id: householdId, p_max_depth: 8 }),
+    type Answer = { person: Person; households: HouseholdRpcRow[]; context: LineageContext | null; descendants: number; generations: number }
+    const key = `house:${householdId}`
+    const show = (answer: Answer) => {
+      setHusband(answer.person)
+      setGroups(groupRows(answer.households))
+      setContext(answer.context)
+      setDescendantCount(answer.descendants)
+      setGenerationDepth(answer.generations)
+      setLoading(false)
+      rememberPeople([
+        { id: answer.person.id, name: answer.person.full_name, gender: answer.person.gender },
+        ...answer.households.flatMap((row) => [
+          { id: row.spouse_person_id, name: row.spouse_name, gender: row.spouse_gender },
+          { id: row.child_person_id, name: row.child_name, gender: row.child_gender },
+        ]),
       ])
+    }
+    async function load(): Promise<void> {
+      const seen = known<Answer>(key)
+      setError('')
+      if (seen) show(seen)
+      else setLoading(true)
+      const { person, households, context: lineage, descendants } = await loadHousehold(householdId)
       if (cancelled) return
-      if (personResult.error || !personResult.data || householdResult.error) {
+      if (person.error || !person.data || households.error) {
+        if (seen) return
         setError('تعذر تحميل ملف الأسرة الآن.')
         setLoading(false)
         return
       }
-      setHusband(personResult.data as Person)
-      setGroups(groupRows((householdResult.data ?? []) as HouseholdRpcRow[]))
-      setContext((((contextResult.data ?? []) as LineageContext[])[0] ?? null))
-      const descendants = (descendantsResult.data ?? []) as Array<{ generation?: number }>
-      const generations = descendants.map((row) => numberValue(row.generation))
-      setDescendantCount(descendants.filter((row) => numberValue(row.generation) > 0).length)
-      setGenerationDepth(generations.length ? Math.max(...generations) : 0)
-      setLoading(false)
+      const generations = ((descendants.data ?? []) as Array<{ generation?: number }>).map((row) => numberValue(row.generation))
+      const answer: Answer = {
+        person: person.data as Person,
+        households: (households.data ?? []) as HouseholdRpcRow[],
+        context: ((lineage.data ?? []) as LineageContext[])[0] ?? null,
+        descendants: generations.filter((value) => value > 0).length,
+        generations: generations.length ? Math.max(...generations) : 0,
+      }
+      show(answer)
+      keep(key, answer)
     }
     void load()
     return () => { cancelled = true }
   }, [householdId])
 
+  const expected = knownPersonName(householdId)
   const spouseGroups = useMemo(() => groups.filter((group) => !group.unassigned && group.spouseId), [groups])
   const unassignedGroup = useMemo(() => groups.find((group) => group.unassigned) ?? null, [groups])
   const directChildrenCount = useMemo(() => new Set(groups.flatMap((group) => group.children.map((child) => child.id))).size, [groups])
@@ -224,15 +236,21 @@ function HouseholdProfile({ householdId, onClose }: { householdId: string; onClo
         <div><small>صلة القرابة</small><strong>ملف الأسرة</strong></div>
       </header>
 
-      {loading ? <div className="household-profile-state">جارٍ بناء ملف الأسرة…</div> : error || !husband ? <div className="household-profile-state error">{error || 'الأسرة غير موجودة.'}</div> : <>
+      {loading ? <>
+        {expected && <section className="household-profile-hero">
+          <Portrait className="household-profile-avatar" gender={expected.gender ?? 'male'} name={expected.name} />
+          <div className="household-profile-title"><h1>أسرة {expected.name}</h1></div>
+        </section>}
+        <div className="household-waiting" role="status" aria-label="جارٍ تحميل ملف الأسرة"><span /><span /><span /></div>
+      </> : error || !husband ? <div className="household-profile-state error">{error || 'الأسرة غير موجودة.'}</div> : <>
         <section className="household-profile-hero">
           <Portrait className="household-profile-avatar" gender={husband.gender ?? 'male'} name={husband.full_name} />
           <div className="household-profile-title">
             <span>ملف الأسرة</span>
             <h1>{householdName}</h1>
-            <p>{context ? `${lineageName}${branchName ? ` · ${branchName}` : ''}` : 'يتحدث النسب تلقائيًا عند اكتمال بيانات الآباء.'}</p>
+            <p>{context ? `${lineageName}${branchName ? ` · ${branchName}` : ''}` : 'يظهر النسب هنا عند إضافة الآباء.'}</p>
           </div>
-          <button className="household-open-husband" type="button" onClick={() => openPerson(husband.id)}><span>الزوج</span><strong>{husband.full_name}</strong><i>‹</i></button>
+          <button className="household-open-husband" type="button" onClick={() => openPerson(husband.id)}><strong>فتح ملف {shortName(husband.full_name)}</strong><i aria-hidden="true">‹</i></button>
         </section>
 
         <p className="household-summary">

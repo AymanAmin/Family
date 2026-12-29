@@ -27,7 +27,7 @@ function PhotoFilterIcon() {
 function PersonCard({ item, onOpen }: { item: DirectoryPerson; onOpen: (item: DirectoryPerson) => void }) {
   const meta = item.is_deceased ? (item.gender === 'female' ? 'رحمها الله' : 'رحمه الله') : item.birth_year ? `مواليد ${item.birth_year}` : ''
   return (
-    <button className="directory-person-card" type="button" onClick={() => onOpen(item)}>
+    <button className="directory-person-card" type="button" data-person-id={item.id} onClick={() => onOpen(item)}>
       <Portrait className="directory-avatar" gender={item.gender} name={item.full_name} />
       <span className="directory-card-copy">
         <span className="verified-name-line"><strong>{item.full_name}</strong>{item.is_verified && <VerifiedBadge compact />}</span>

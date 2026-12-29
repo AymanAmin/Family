@@ -10,6 +10,7 @@ import NubianScene from './components/NubianScene'
 import PersonEvents from './components/PersonEvents'
 import AppearanceSetting from './components/AppearanceSetting'
 import { readSaved, save } from './lib/savedData'
+import { keep, known, knownPersonName, loadPerson } from './lib/profileData'
 import { fetchPeoplePage } from './lib/directoryData'
 import NewsStory, { type Story } from './components/NewsStory'
 import GazetteMasthead from './components/GazetteMasthead'
@@ -78,6 +79,8 @@ type Person = {
   families?: RelatedFamily
   created_by: string
   created_at: string
+  /** Only the name is known yet; the full record is on its way. */
+  partial?: boolean
 }
 
 type RelatedPerson =
@@ -1055,25 +1058,27 @@ function App() {
     }
     if (!supabase) return
 
-    // A profile seen earlier opens at once; its record is refreshed behind it.
-    const seen = personHistoryCacheRef.current.get(id)?.person
-    const request = supabase
-      .from('people')
-      .select('id,full_name,gender,birth_year,is_deceased,death_date,description,status,family_id,created_by,created_at,families(name)')
-      .eq('id', id)
-      .maybeSingle()
-    if (seen) {
-      void openPerson(seen, options)
-      const { data } = await request
-      if (data) setSelectedPerson((current) => current?.id === id ? data as Person : current)
+    // Open at once with whatever is known: the record seen before, or just the name that was tapped.
+    const named = knownPersonName(id)
+    const seen = personHistoryCacheRef.current.get(id)?.person ?? known<Person>(`person:${id}`) ?? (named ? {
+      id, full_name: named.name, gender: named.gender, birth_year: null, is_deceased: false, death_date: null, description: null,
+      status: 'approved', family_id: null, created_by: '', created_at: '', partial: true,
+    } satisfies Person : null)
+    if (seen) void openPerson(seen, options)
+    else document.body.classList.add('is-opening')
+    const { data, error } = await loadPerson(id)
+    document.body.classList.remove('is-opening')
+    if (error) {
+      if (!seen || seen.partial) showMessage(friendlyError(error.message), 'error')
       return
     }
-
-    document.body.classList.add('is-opening')
-    const { data, error } = await request
-    document.body.classList.remove('is-opening')
-    if (error) return showMessage(friendlyError(error.message), 'error')
-    if (data) await openPerson(data as Person, options)
+    if (!data) return
+    const person = data as Person
+    if (person.status === 'approved') keep(`person:${id}`, person)
+    if (!seen) { await openPerson(person, options); return }
+    setSelectedPerson((current) => current?.id === id ? person : current)
+    const history = personHistoryCacheRef.current.get(id)
+    if (history) history.person = person
   }
 
   async function resyncSelectedPersonRelationships() {
@@ -1369,7 +1374,7 @@ function App() {
             <div className={`detail-hero${selectedPerson.is_deceased ? ' is-deceased' : ''}`}>
               <Portrait className="detail-avatar" gender={selectedPerson.gender} name={selectedPerson.full_name} />
               <div><span className="eyebrow">ملف شخص</span><div className="person-title-line"><h1>{selectedPerson.full_name}</h1><PersonVerifiedBadge personId={selectedPerson.id} /></div>{selectedPerson.is_deceased && <span className="detail-mercy">{selectedPerson.gender === 'female' ? 'رحمها الله' : 'رحمه الله'}</span>}{selectedPerson.description && <p>{selectedPerson.description}</p>}</div>
-              <RecordEditButton entityType="people" recordId={selectedPerson.id} createdBy={selectedPerson.created_by} sessionUserId={session?.user.id} isAdmin={isAdmin} initialData={{ full_name: selectedPerson.full_name, gender: selectedPerson.gender, birth_year: selectedPerson.birth_year, is_deceased: selectedPerson.is_deceased, death_date: selectedPerson.death_date, description: selectedPerson.description }} onSaved={loadCommunityData} />
+              {!selectedPerson.partial && <RecordEditButton entityType="people" recordId={selectedPerson.id} createdBy={selectedPerson.created_by} sessionUserId={session?.user.id} isAdmin={isAdmin} initialData={{ full_name: selectedPerson.full_name, gender: selectedPerson.gender, birth_year: selectedPerson.birth_year, is_deceased: selectedPerson.is_deceased, death_date: selectedPerson.death_date, description: selectedPerson.description }} onSaved={loadCommunityData} />}
             </div>
             {session && !profile?.linked_person_id && (
               <div className="link-account-card">
@@ -1384,7 +1389,7 @@ function App() {
             </div>
 
             {personTab === 'family' && <div className="person-tab-panel" role="tabpanel">
-              <div className="detail-facts">
+              <div className={`detail-facts${selectedPerson.partial ? ' is-waiting' : ''}`}>
                 <article><span>العائلة الأساسية</span><strong>{familyName(selectedPerson.families) || 'غير محددة'}</strong></article>
                 <article><span>سنة الميلاد</span><strong>{selectedPerson.birth_year || 'غير محددة'}</strong></article>
                 <article className={selectedPerson.is_deceased ? 'deceased-fact' : 'alive-fact'}><span>الحالة</span><strong>{selectedPerson.is_deceased ? (selectedPerson.gender === 'female' ? 'متوفاة' : 'متوفى') : 'على قيد الحياة'}</strong>{selectedPerson.is_deceased && selectedPerson.death_date && <small>{formatDate(selectedPerson.death_date)}</small>}</article>
@@ -1428,7 +1433,7 @@ function App() {
               <PersonEvents personId={selectedPerson.id} onOpenNews={() => navigateFresh('news')} />
             </div>}
 
-            {isAdmin && <details className="person-admin-tools">
+            {isAdmin && !selectedPerson.partial && <details className="person-admin-tools">
               <summary><strong>أدوات المدير</strong><small>المُضيف، التعديل المتقدم، الحذف</small></summary>
               <div className="admin-attribution-slot" />
               <div className="relationship-sync-card">

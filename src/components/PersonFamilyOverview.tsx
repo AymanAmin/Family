@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { keep, known, loadKinship, rememberPeople } from '../lib/profileData'
 import { Portrait } from './Heritage'
 import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
@@ -44,9 +45,6 @@ function fallbackRelationType(type: string, currentIsSource: boolean) {
   return type
 }
 
-/** Relatives already seen this session, shown at once while the latest version loads. */
-const seenRows = new Map<string, KinshipRow[]>()
-
 export default function PersonFamilyOverview({ personId, personName, personGender, sessionUserId, isAdmin = false, onOpenPerson, onChanged }: Props) {
   const [rows, setRows] = useState<KinshipRow[]>([])
   const [loading, setLoading] = useState(true)
@@ -57,12 +55,15 @@ export default function PersonFamilyOverview({ personId, personName, personGende
   const [existingId, setExistingId] = useState('')
   const [busy, setBusy] = useState(false)
 
+  const wantedRef = useRef(personId)
+  wantedRef.current = personId
   const load = useCallback(async () => {
     if (!supabase) return
-    const known = seenRows.get(personId)
-    setRows(known ?? [])
-    setLoading(!known)
-    const kinship = await supabase.rpc('get_person_kinship', { p_person_id: personId })
+    const seen = known<KinshipRow[]>(`kin:${personId}`)
+    setRows(seen ?? [])
+    setLoading(!seen)
+    const kinship = await loadKinship(personId)
+    if (wantedRef.current !== personId) return
 
     if (!kinship.error) {
       const direct = ((kinship.data ?? []) as KinshipRow[]).filter((row) => ['parent', 'spouse', 'child', 'sibling'].includes(row.relation_type))
@@ -72,7 +73,8 @@ export default function PersonFamilyOverview({ personId, personName, personGende
         const current = deduped.get(key)
         if (!current || (current.is_inferred && !row.is_inferred)) deduped.set(key, row)
       })
-      seenRows.set(personId, [...deduped.values()])
+      keep(`kin:${personId}`, [...deduped.values()])
+      rememberPeople([...deduped.values()].map((row) => ({ id: row.related_person_id, name: row.full_name, gender: row.gender })))
       setRows([...deduped.values()])
       setLoading(false)
       return

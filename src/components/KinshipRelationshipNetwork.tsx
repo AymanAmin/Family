@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { keep, known, loadKinship, rememberPeople } from '../lib/profileData'
 import { Portrait } from './Heritage'
 import { supabase } from '../lib/supabase'
 import { shortName } from '../lib/arabicText'
@@ -116,8 +117,6 @@ function KinBranch({ side, parent, elders, onSelect }: { side: 'father' | 'mothe
 
 const extendedTypes = ['paternal_uncle','paternal_aunt','maternal_uncle','maternal_aunt','paternal_parent_sibling','maternal_parent_sibling','parent_sibling','paternal_uncle_child','paternal_aunt_child','maternal_uncle_child','maternal_aunt_child','cousin','nephew','niece','great_grandparent','great_grandchild','guardian','other']
 
-const seenTrees = new Map<string, KinshipRow[]>()
-
 const parentRank = (row: KinshipRow) => row.gender === 'male' ? 0 : 1
 
 /**
@@ -140,19 +139,20 @@ export default function KinshipRelationshipNetwork({ personId, personName, perso
     let cancelled = false
     async function load() {
       if (!supabase) { setLoading(false); return }
-      const known = seenTrees.get(focus.id)
-      if (known) setShown({ focus, rows: known })
-      setLoading(!known)
+      const seen = known<KinshipRow[]>(`tree:${focus.id}`)
+      if (seen) setShown({ focus, rows: seen })
+      setLoading(!seen)
 
       const [smart, extended] = await Promise.all([
-        supabase.rpc('get_person_kinship', { p_person_id: focus.id }),
+        loadKinship(focus.id),
         supabase.rpc('get_person_extended_kinship', { p_person_id: focus.id }),
       ])
       const extendedRows = extended.error ? [] : (extended.data ?? []) as KinshipRow[]
 
       if (!cancelled && !smart.error) {
         const rows = dedupeRows([...(smart.data ?? []) as KinshipRow[], ...extendedRows])
-        seenTrees.set(focus.id, rows)
+        keep(`tree:${focus.id}`, rows)
+        rememberPeople(rows.map((row) => ({ id: row.related_person_id, name: row.full_name, gender: row.gender })))
         setShown({ focus, rows })
         setSmartAvailable(true)
         setExtendedAvailable(!extended.error)

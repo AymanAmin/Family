@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { keep, known } from '../lib/profileData'
 import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
 import '../structured-scope-experience.css'
@@ -48,10 +49,12 @@ function PersonScopePanel({ personId }: { personId: string }) {
       return
     }
     let cancelled = false
-    setLoading(true)
+    const seen = known<PersonScopeRow[]>(`scope:${personId}`)
+    setRows(seen ?? [])
+    setLoading(!seen)
     void supabase.rpc('list_person_scope_context_v1', { p_person_id: personId }).then(({ data }) => {
       if (cancelled) return
-      setRows((data ?? []) as PersonScopeRow[])
+      if (data) { setRows(data as PersonScopeRow[]); keep(`scope:${personId}`, data) }
       setLoading(false)
     })
     return () => { cancelled = true }

@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { rememberPeople } from './profileData'
 import { readSaved, save } from './savedData'
 
 type RelatedFamily = { name?: string } | { name?: string }[] | null
@@ -190,11 +191,13 @@ const FIRST_HOUSEHOLDS = cacheKey('', 0)
 
 function keepPeople(key: string, value: PeoplePage) {
   peopleCache.set(key, { ...value, savedAt: Date.now() })
+  rememberPeople(value.rows.map((row) => ({ id: row.id, name: row.full_name, gender: row.gender })))
   if (key === FIRST_PEOPLE) save('people', value)
 }
 
 function keepHouseholds(key: string, value: HouseholdPage) {
   householdCache.set(key, { ...value, savedAt: Date.now() })
+  rememberPeople(value.rows.map((row) => ({ id: row.husband_person_id, name: row.husband_name, gender: 'male' })))
   if (key === FIRST_HOUSEHOLDS) save('households-50', value)
 }
 

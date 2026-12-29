@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { keep, known } from '../lib/profileData'
 import { Portrait } from './Heritage'
 import { supabase } from '../lib/supabase'
 import { childrenCount } from '../lib/arabicText'
@@ -178,7 +179,13 @@ function groupHouseholdRows(rows: HouseholdRpcRow[]): HouseholdGroup[] {
   }))
 }
 
+type LineageAnswer = {
+  context: LineageContext | null; overview: LineageOverview | null; branches: ChildRow[]; spouses: SpouseSummary[]
+  branchId: string; households: Record<string, HouseholdGroup[]>; expanded: string[]
+}
+
 export default function LineageHierarchyView({ personId, personName, onOpenPerson, onShowNetwork }: Props) {
+  const touchedRef = useRef(false)
   const [context, setContext] = useState<LineageContext | null>(null)
   const [overview, setOverview] = useState<LineageOverview | null>(null)
   const [branches, setBranches] = useState<ChildRow[]>([])
@@ -213,14 +220,20 @@ export default function LineageHierarchyView({ personId, personName, onOpenPerso
     async function load() {
       setLoading(true)
       setMessage('')
-      setContext(null)
-      setOverview(null)
-      setBranches([])
-      setRootSpouses([])
-      setSelectedBranchId('')
-      setHouseholdsByPerson({})
-      setExpandedIds(new Set())
       setLoadingIds(new Set())
+      touchedRef.current = false
+      const show = (answer: LineageAnswer) => {
+        setContext(answer.context)
+        setOverview(answer.overview)
+        setBranches(answer.branches)
+        setRootSpouses(answer.spouses)
+        setSelectedBranchId(answer.branchId)
+        setHouseholdsByPerson(answer.households)
+        setExpandedIds(new Set(answer.expanded))
+      }
+      const seen = known<LineageAnswer>(`lineage:${personId}`)
+      show(seen ?? { context: null, overview: null, branches: [], spouses: [], branchId: '', households: {}, expanded: [] })
+      if (seen) setLoading(false)
 
       const { data: contextData, error: contextError } = await supabase!.rpc('get_person_lineage_context', {
         p_person_id: personId,
@@ -229,7 +242,9 @@ export default function LineageHierarchyView({ personId, personName, onOpenPerso
 
       const contexts = (contextData ?? []) as LineageContext[]
       const activeContext = contexts[0] ?? null
+      if (contextError && seen) return
       if (contextError || !activeContext) {
+        setContext(null)
         setLoading(false)
         setMessage('لم يُعتمد أصل لهذا المسار بعد. يمكنك متابعة إدخال الوالدين، وسيظهر الهيكل تلقائيًا عند اتصاله بأصل معتمد.')
         return
@@ -264,12 +279,10 @@ export default function LineageHierarchyView({ personId, personName, onOpenPerso
           const pathIds = focusPath.map((item) => item.person_id)
           const initialBranchIndex = pathIds.indexOf(initialBranchId)
           if (initialBranchIndex >= 0) {
-            for (let index = initialBranchIndex; index < pathIds.length - 1; index += 1) {
-              const parentId = pathIds[index]
-              householdCache[parentId] = await fetchHouseholds(parentId)
-              if (cancelled) return
-              expanded.add(parentId)
-            }
+            const parents = pathIds.slice(initialBranchIndex, -1)
+            const households = await Promise.all(parents.map((parentId) => fetchHouseholds(parentId)))
+            if (cancelled) return
+            parents.forEach((parentId, index) => { householdCache[parentId] = households[index]; expanded.add(parentId) })
           } else {
             const branch = directBranches.find((item) => item.person_id === initialBranchId)
             if (branch?.has_children) {
@@ -280,16 +293,16 @@ export default function LineageHierarchyView({ personId, personName, onOpenPerso
           }
         }
 
-        setContext(activeContext)
-        setOverview(currentOverview)
-        setBranches(directBranches)
-        setRootSpouses(rootSpouseList)
-        setSelectedBranchId(initialBranchId)
-        setHouseholdsByPerson(householdCache)
-        setExpandedIds(expanded)
+        const answer: LineageAnswer = {
+          context: activeContext, overview: currentOverview, branches: directBranches, spouses: rootSpouseList,
+          branchId: initialBranchId, households: householdCache, expanded: [...expanded],
+        }
+        keep(`lineage:${personId}`, answer)
+        // A reader who already opened other branches keeps them.
+        if (!touchedRef.current) show(answer)
         setLoading(false)
       } catch {
-        if (cancelled) return
+        if (cancelled || seen) return
         setLoading(false)
         setMessage('تعذر تحميل هيكل النسب الآن. يمكنك استخدام شبكة العلاقات مؤقتًا.')
       }
@@ -325,6 +338,7 @@ export default function LineageHierarchyView({ personId, personName, onOpenPerso
   }
 
   async function togglePerson(person: ChildRow) {
+    touchedRef.current = true
     if (!person.has_children) return
     const currentlyExpanded = expandedIds.has(person.person_id)
     if (currentlyExpanded) {
@@ -341,6 +355,7 @@ export default function LineageHierarchyView({ personId, personName, onOpenPerso
   }
 
   async function selectBranch(branch: ChildRow) {
+    touchedRef.current = true
     setSelectedBranchId(branch.person_id)
     setMessage('')
     if (!branch.has_children) return

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Portrait } from './Heritage'
 import { supabase } from '../lib/supabase'
+import { childrenCount } from '../lib/arabicText'
 import '../lineage-hierarchy.css'
 import '../lineage-expand-tree.css'
 
@@ -88,7 +90,7 @@ function householdChildCountLabel(count: number) {
   if (count <= 0) return 'لا أبناء مشتركين مسجلون'
   if (count === 1) return 'ابن/ابنة واحدة'
   if (count === 2) return 'ابنان/ابنتان'
-  return `${count} أبناء`
+  return childrenCount(count)
 }
 
 function spouseRoleLabel(gender: Gender) {
@@ -356,7 +358,7 @@ export default function LineageHierarchyView({ personId, personName, onOpenPerso
         onClick={() => onOpenPerson(spouse.person_id)}
         title={spouse.display_name || spouse.full_name}
       >
-        <span>{spouse.full_name.trim().charAt(0) || '؟'}</span>
+        <Portrait className="lineage-portrait" gender={spouse.gender} name={spouse.full_name} />
         <span className="lineage-spouse-copy"><small>{spouseRoleLabel(spouse.gender)}</small><strong>{spouse.full_name}</strong></span>
         {spouses.length > 1 && <b>{spouse.child_count}</b>}
       </button>)}
@@ -380,7 +382,7 @@ export default function LineageHierarchyView({ personId, personName, onOpenPerso
           onClick={() => void togglePerson(person)}
           aria-expanded={person.has_children ? isExpanded : undefined}
         >
-          <span className="lineage-expand-avatar">{person.full_name.trim().charAt(0) || '؟'}</span>
+          <Portrait className="lineage-expand-avatar" gender={person.gender} name={person.full_name} />
           <span className="lineage-expand-copy">
             <strong>{person.full_name}</strong>
             <small>{isCurrent ? 'الشخص الحالي · ' : ''}{childCountLabel(person.direct_child_count)}</small>
@@ -398,7 +400,7 @@ export default function LineageHierarchyView({ personId, personName, onOpenPerso
         >
           <header>
             {group.spouse ? <button type="button" onClick={() => onOpenPerson(group.spouse!.person_id)}>
-              <span className={group.spouse.gender === 'female' ? 'female' : ''}>{group.spouse.full_name.trim().charAt(0) || '؟'}</span>
+              <Portrait className="lineage-portrait" gender={group.spouse.gender} name={group.spouse.full_name} />
               <span><small>{spouseRoleLabel(group.spouse.gender)}</small><strong>{group.spouse.full_name}</strong></span>
             </button> : <div className="lineage-unassigned-parent">
               <span>؟</span>
@@ -432,7 +434,7 @@ export default function LineageHierarchyView({ personId, personName, onOpenPerso
       <div className="lineage-root-family">
         <button type="button" className={`lineage-root-node ${context.root_person_id === personId ? 'current' : ''}`} onClick={() => onOpenPerson(context.root_person_id)}>
           <small>الجد الأعلى</small>
-          <span>{context.root_name.trim().charAt(0) || '؟'}</span>
+          <Portrait className="lineage-portrait" gender="male" name={context.root_name} />
           <strong>{context.root_name}</strong>
           <em>{context.lineage_name}</em>
         </button>
@@ -465,7 +467,7 @@ export default function LineageHierarchyView({ personId, personName, onOpenPerso
           className={`${branch.person_id === selectedBranchId ? 'active' : ''} ${branch.person_id === context.branch_person_id ? 'focus-branch' : ''}`}
           onClick={() => void selectBranch(branch)}
         >
-          <span>{branch.full_name.trim().charAt(0) || '؟'}</span>
+          <Portrait className="lineage-portrait" gender={branch.gender} name={branch.full_name} />
           <strong>{branch.branch_name || `فرع ${branch.full_name}`}</strong>
           <small>{branch.spouses.length > 1 ? `${branch.spouses.length} زيجات · ` : ''}{childCountLabel(branch.direct_child_count)}</small>
         </button>)}

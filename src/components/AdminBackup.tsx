@@ -146,7 +146,7 @@ function spreadsheetValue(value: unknown) {
 
 function formatLocalDate(value: string | null) {
   if (!value) return 'لم يتم تسجيل نسخة من هذا الجهاز بعد'
-  return new Intl.DateTimeFormat('ar-SA', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
+  return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
 }
 
 function validateBackupSnapshot(value: unknown): { snapshot?: BackupSnapshot; error?: string } {
@@ -255,7 +255,7 @@ export default function AdminBackup() {
       localStorage.setItem(LAST_BACKUP_KEY, snapshot.generated_at)
       setLastBackupAt(snapshot.generated_at)
       setLastSummary({ tables: snapshot.table_order.length, rows: snapshot.total_rows })
-      setMessage(`تم إنشاء النسخة: ${snapshot.table_order.length} جدولًا و${snapshot.total_rows.toLocaleString('ar-SA')} صفًا.`)
+      setMessage(`تم إنشاء النسخة: ${snapshot.table_order.length} جدولًا و${snapshot.total_rows.toLocaleString('en-US')} صفًا.`)
     } catch (exportError) {
       console.error('backup export failed', exportError)
       setMessage('تم جمع البيانات لكن تعذر إنشاء الملف المختار. جرّب JSON أو SQL.')
@@ -320,7 +320,7 @@ export default function AdminBackup() {
       }
 
       const restoredRows = Number(data.total_rows || restoreSelection.snapshot.total_rows)
-      setRestoreMessage(`تمت الاستعادة بنجاح: ${Number(data.table_count || BACKUP_TABLES.length).toLocaleString('ar-SA')} جدولًا و${restoredRows.toLocaleString('ar-SA')} صفًا. يوصى بإعادة تحميل الصفحة.`)
+      setRestoreMessage(`تمت الاستعادة بنجاح: ${Number(data.table_count || BACKUP_TABLES.length).toLocaleString('en-US')} جدولًا و${restoredRows.toLocaleString('en-US')} صفًا. يوصى بإعادة تحميل الصفحة.`)
       setRestoreSelection(null)
       setRestoreConfirm('')
     } catch (error) {
@@ -342,7 +342,7 @@ export default function AdminBackup() {
         <div className={`backup-freshness ${backupAgeDays !== null && backupAgeDays >= 7 ? 'stale' : ''}`}>
           <span>آخر نسخة من هذا الجهاز</span>
           <strong>{formatLocalDate(lastBackupAt)}</strong>
-          {backupAgeDays !== null && <small>{backupAgeDays === 0 ? 'اليوم' : `منذ ${backupAgeDays.toLocaleString('ar-SA')} يوم`}</small>}
+          {backupAgeDays !== null && <small>{backupAgeDays === 0 ? 'اليوم' : `منذ ${backupAgeDays.toLocaleString('en-US')} يوم`}</small>}
         </div>
       </header>
 
@@ -370,7 +370,7 @@ export default function AdminBackup() {
         </button>
         <div className="backup-result" aria-live="polite">
           {message || 'يوصى بحفظ نسخة خارجية دورية. صيغة JSON هي الصيغة المعتمدة للاستعادة من داخل المنصة.'}
-          {lastSummary && <small>آخر ملف: {lastSummary.tables} جدولًا · {lastSummary.rows.toLocaleString('ar-SA')} صفًا</small>}
+          {lastSummary && <small>آخر ملف: {lastSummary.tables} جدولًا · {lastSummary.rows.toLocaleString('en-US')} صفًا</small>}
         </div>
       </div>
 
@@ -392,8 +392,8 @@ export default function AdminBackup() {
             <div className="backup-restore-summary">
               <div><span>الملف</span><strong>{restoreSelection.fileName}</strong></div>
               <div><span>تاريخ النسخة</span><strong>{formatLocalDate(restoreSelection.snapshot.generated_at)}</strong></div>
-              <div><span>الجداول</span><strong>{restoreSelection.snapshot.table_order.length.toLocaleString('ar-SA')}</strong></div>
-              <div><span>الصفوف</span><strong>{restoreSelection.snapshot.total_rows.toLocaleString('ar-SA')}</strong></div>
+              <div><span>الجداول</span><strong>{restoreSelection.snapshot.table_order.length.toLocaleString('en-US')}</strong></div>
+              <div><span>الصفوف</span><strong>{restoreSelection.snapshot.total_rows.toLocaleString('en-US')}</strong></div>
             </div>
 
             <div className="backup-restore-warning">

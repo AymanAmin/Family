@@ -42,7 +42,7 @@ const statusLabels: Record<string, string> = {
 }
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat('ar-SA', { dateStyle: 'medium' }).format(new Date(value))
+  return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { dateStyle: 'medium' }).format(new Date(value))
 }
 
 export default function MySubmissionActivity({ active, role, onOpenPerson, onOpenFamily }: Props) {

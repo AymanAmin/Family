@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Portrait } from './Heritage'
 import { supabase } from '../lib/supabase'
+import { shortName } from '../lib/arabicText'
 
 type KinshipRow = {
   related_person_id: string
@@ -16,6 +18,7 @@ type DirectRelatedPerson = { id?: string; full_name?: string; gender?: string | 
 type Props = {
   personId: string
   personName: string
+  personGender?: string | null
   onOpenPerson: (personId: string) => void
   onAddRelation?: () => void
 }
@@ -73,31 +76,49 @@ function dedupeRows(items: KinshipRow[]): KinshipRow[] {
   return [...map.values()]
 }
 
-function KinNode({ row, onOpen }: { row: KinshipRow; onOpen: (id: string) => void }) {
-  return <button className="kin-node" type="button" onClick={() => onOpen(row.related_person_id)}>
-    <span className="kin-avatar">{row.full_name.trim().charAt(0) || '؟'}</span>
+type Focus = { id: string; name: string; gender?: string | null }
+
+function KinNode({ row, onSelect }: { row: KinshipRow; onSelect: (focus: Focus) => void }) {
+  return <button className={`kin-node${row.gender === 'female' ? ' female' : ''}`} type="button" data-person-id={row.related_person_id} onClick={() => onSelect({ id: row.related_person_id, name: row.full_name, gender: row.gender })}>
+    <Portrait className="kin-avatar" gender={row.gender} name={row.full_name} />
     <span className="kin-copy"><strong>{row.full_name}</strong><small>{relationLabel(row.relation_type, row.gender)}</small></span>
     {row.is_inferred && <span className="kin-auto" title="استنتجتها المنصة تلقائيًا">✦ تلقائي</span>}
     {row.relation_detail && <span className="kin-detail">{row.relation_detail}</span>}
   </button>
 }
 
-function KinGroup({ type, rows, onOpen, className = '' }: { type: string; rows: KinshipRow[]; onOpen: (id: string) => void; className?: string }) {
+const PREVIEW_COUNT = 9
+
+function KinGroup({ type, rows, onSelect, className = '', title }: { type: string; rows: KinshipRow[]; onSelect: (focus: Focus) => void; className?: string; title?: string }) {
+  const [expanded, setExpanded] = useState(false)
   if (!rows.length) return null
+  const visible = expanded || rows.length <= PREVIEW_COUNT + 1 ? rows : rows.slice(0, PREVIEW_COUNT)
   return <div className={`kin-group kin-${type} ${className}`}>
-    <div className="kin-group-title"><span>{groupTitles[type] || 'صلة قرابة'}</span><b>{rows.length}</b></div>
-    <div className="kin-nodes">{rows.map((row) => <KinNode key={`${row.relation_type}-${row.related_person_id}`} row={row} onOpen={onOpen} />)}</div>
+    <div className="kin-group-title"><span>{title || groupTitles[type] || 'صلة قرابة'}</span><b>{rows.length}</b></div>
+    <div className="kin-nodes" data-count={Math.min(visible.length, 6)}>{visible.map((row) => <KinNode key={`${row.relation_type}-${row.related_person_id}`} row={row} onSelect={onSelect} />)}</div>
+    {visible.length < rows.length && <button className="kin-more" type="button" onClick={() => setExpanded(true)}>عرض الكل ({rows.length})</button>}
   </div>
 }
 
-const extendedTypes = ['grandparent','paternal_uncle','paternal_aunt','maternal_uncle','maternal_aunt','paternal_parent_sibling','maternal_parent_sibling','parent_sibling','paternal_uncle_child','paternal_aunt_child','maternal_uncle_child','maternal_aunt_child','cousin','nephew','niece','grandchild','great_grandparent','great_grandchild','guardian','other']
+const extendedTypes = ['paternal_uncle','paternal_aunt','maternal_uncle','maternal_aunt','paternal_parent_sibling','maternal_parent_sibling','parent_sibling','paternal_uncle_child','paternal_aunt_child','maternal_uncle_child','maternal_aunt_child','cousin','nephew','niece','great_grandparent','great_grandchild','guardian','other']
 
-export default function KinshipRelationshipNetwork({ personId, personName, onOpenPerson, onAddRelation }: Props) {
-  const [rows, setRows] = useState<KinshipRow[]>([])
+const parentRank = (row: KinshipRow) => row.gender === 'male' ? 0 : 1
+
+/**
+ * Vertical family tree: elders above, children below, one screen wide.
+ * Tapping a relative moves the tree to that person; the profile opens from the centre card.
+ */
+export default function KinshipRelationshipNetwork({ personId, personName, personGender, onOpenPerson }: Props) {
+  const [focus, setFocus] = useState<Focus>({ id: personId, name: personName, gender: personGender })
+  const [shown, setShown] = useState<{ focus: Focus; rows: KinshipRow[] } | null>(null)
   const [loading, setLoading] = useState(true)
+  const [siblingsOpen, setSiblingsOpen] = useState(false)
   const [smartAvailable, setSmartAvailable] = useState(true)
   const [extendedAvailable, setExtendedAvailable] = useState(true)
-  const scrollRef = useRef<HTMLDivElement | null>(null)
+  const selfRef = useRef<HTMLDivElement | null>(null)
+  const movedRef = useRef(false)
+
+  useEffect(() => { movedRef.current = false; setFocus({ id: personId, name: personName, gender: personGender }) }, [personId, personName, personGender])
 
   useEffect(() => {
     let cancelled = false
@@ -106,13 +127,13 @@ export default function KinshipRelationshipNetwork({ personId, personName, onOpe
       setLoading(true)
 
       const [smart, extended] = await Promise.all([
-        supabase.rpc('get_person_kinship', { p_person_id: personId }),
-        supabase.rpc('get_person_extended_kinship', { p_person_id: personId }),
+        supabase.rpc('get_person_kinship', { p_person_id: focus.id }),
+        supabase.rpc('get_person_extended_kinship', { p_person_id: focus.id }),
       ])
       const extendedRows = extended.error ? [] : (extended.data ?? []) as KinshipRow[]
 
       if (!cancelled && !smart.error) {
-        setRows(dedupeRows([...(smart.data ?? []) as KinshipRow[], ...extendedRows]))
+        setShown({ focus, rows: dedupeRows([...(smart.data ?? []) as KinshipRow[], ...extendedRows]) })
         setSmartAvailable(true)
         setExtendedAvailable(!extended.error)
         setLoading(false)
@@ -121,10 +142,10 @@ export default function KinshipRelationshipNetwork({ personId, personName, onOpe
 
       const fallback = await supabase.from('person_relationships')
         .select('source_person_id,target_person_id,relation_type,notes,source:people!person_relationships_source_person_id_fkey(id,full_name,gender),target:people!person_relationships_target_person_id_fkey(id,full_name,gender)')
-        .eq('status', 'approved').or(`source_person_id.eq.${personId},target_person_id.eq.${personId}`)
+        .eq('status', 'approved').or(`source_person_id.eq.${focus.id},target_person_id.eq.${focus.id}`)
       if (cancelled) return
       const mapped: KinshipRow[] = (fallback.data ?? []).flatMap((relation): KinshipRow[] => {
-        const selectedIsSource = relation.source_person_id === personId
+        const selectedIsSource = relation.source_person_id === focus.id
         const other = relatedPerson((selectedIsSource ? relation.target : relation.source) as DirectRelatedPerson)
         if (!other?.id || !other.full_name) return []
         let canonicalType = relation.relation_type
@@ -132,44 +153,71 @@ export default function KinshipRelationshipNetwork({ personId, personName, onOpe
         if (relation.relation_type === 'child') canonicalType = selectedIsSource ? 'parent' : 'child'
         return [{ related_person_id: other.id, full_name: other.full_name, gender: other.gender ?? null, relation_type: canonicalType, relation_detail: relation.notes ?? null, is_inferred: false, shared_parent_count: null }]
       })
-      setRows(dedupeRows([...mapped, ...extendedRows]))
+      setShown({ focus, rows: dedupeRows([...mapped, ...extendedRows]) })
       setSmartAvailable(false)
       setExtendedAvailable(!extended.error)
       setLoading(false)
     }
     void load(); return () => { cancelled = true }
-  }, [personId])
+  }, [focus])
 
   useEffect(() => {
-    if (loading || !rows.length) return
-    const scroller = scrollRef.current
-    if (!scroller) return
-    const frame = window.requestAnimationFrame(() => { scroller.scrollLeft = Math.max(0, scroller.scrollWidth - scroller.clientWidth) / 2 })
-    return () => window.cancelAnimationFrame(frame)
-  }, [loading, rows, personId])
+    if (!shown || !movedRef.current) return
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    selfRef.current?.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' })
+  }, [shown])
 
   const grouped = useMemo(() => {
     const map = new Map<string, KinshipRow[]>()
-    for (const row of rows) { const bucket = map.get(row.relation_type) ?? []; bucket.push(row); map.set(row.relation_type, bucket) }
+    for (const row of shown?.rows ?? []) { const bucket = map.get(row.relation_type) ?? []; bucket.push(row); map.set(row.relation_type, bucket) }
+    map.get('parent')?.sort((a, b) => parentRank(a) - parentRank(b))
+    map.get('grandparent')?.sort((a, b) => parentRank(a) - parentRank(b))
     return map
-  }, [rows])
+  }, [shown])
 
-  const parents = grouped.get('parent') ?? [], siblings = grouped.get('sibling') ?? [], spouses = grouped.get('spouse') ?? [], children = grouped.get('child') ?? []
-  const hasExtended = extendedTypes.some((type) => (grouped.get(type)?.length ?? 0) > 0)
+  function select(next: Focus) {
+    movedRef.current = true
+    setSiblingsOpen(false)
+    setFocus(next)
+  }
+
+  const of = (type: string) => grouped.get(type) ?? []
+  const hasExtended = extendedTypes.some((type) => of(type).length > 0)
+  const current = shown?.focus ?? focus
+  const siblings = of('sibling')
 
   return <>
-    {loading ? <div className="empty-state compact">جارٍ بناء شبكة القرابة…</div> : rows.length ? <>
-      <div className="kinship-pan-hint" aria-hidden="true"><span>↔</span> اسحب المخطط يمينًا ويسارًا</div>
-      <div className="kinship-scroll" ref={scrollRef}><div className="kinship-map">
-        <KinGroup type="parent" rows={parents} onOpen={onOpenPerson} className="kin-top" />
-        <div className="kin-middle"><KinGroup type="sibling" rows={siblings} onOpen={onOpenPerson} /><div className="kin-self"><span className="kin-self-ring"><b>{personName.trim().charAt(0) || '؟'}</b></span><strong>{personName}</strong><small>الشخص الحالي</small></div><KinGroup type="spouse" rows={spouses} onOpen={onOpenPerson} /></div>
-        <KinGroup type="child" rows={children} onOpen={onOpenPerson} className="kin-bottom" />
-      </div></div>
-      {hasExtended && <section className="kin-extended-panel">
-        <div className="kin-extended-heading"><div><span>✦ قرابات مستنتجة</span><h3>القرابة الممتدة</h3></div><small>تظهر تلقائيًا من شبكة النسب المسجلة</small></div>
-        <div className="kin-extended-grid">{extendedTypes.map((type) => <KinGroup key={type} type={type} rows={grouped.get(type) ?? []} onOpen={onOpenPerson} />)}</div>
-      </section>}
-    </> : <div className="empty-state compact"><strong>لم تُسجّل علاقات لهذا الشخص بعد</strong><span>أضف الأب أو الأم مرة واحدة، وستستنتج المنصة بقية القرابات تلقائيًا.</span></div>}
+    {!shown ? <div className="empty-state compact">جارٍ رسم الشجرة…</div> : <>
+      <div className={`kinship-map door-tree${loading ? ' is-moving' : ''}`} key={current.id} aria-busy={loading}>
+        <KinGroup type="grandparent" rows={of('grandparent')} onSelect={select} />
+        <KinGroup type="parent" rows={of('parent')} onSelect={select} className="kin-top" />
+
+        <div className="kin-self" ref={selfRef} data-person-id={current.id}>
+          <Portrait className="kin-self-ring" gender={current.gender} name={current.name} />
+          <strong>{current.name}</strong>
+          <div className="kin-self-actions">
+            <button type="button" onClick={() => onOpenPerson(current.id)}>فتح الملف</button>
+            {current.id !== personId && <button type="button" onClick={() => select({ id: personId, name: personName, gender: personGender })}>رجوع إلى {shortName(personName)}</button>}
+          </div>
+        </div>
+
+        {siblings.length > 0 && <div className={`kin-siblings${siblingsOpen ? ' open' : ''}`}>
+          <button className="kin-siblings-toggle" type="button" aria-expanded={siblingsOpen} onClick={() => setSiblingsOpen((value) => !value)}>
+            {siblingsOpen ? 'إخفاء الإخوة والأخوات' : `الإخوة والأخوات (${siblings.length})`}
+          </button>
+          <KinGroup type="sibling" rows={siblings} onSelect={select} />
+        </div>}
+
+        <KinGroup type="spouse" rows={of('spouse')} onSelect={select} title={of('spouse')[0]?.gender === 'male' ? 'الزوج' : of('spouse').length > 1 ? 'الزوجات' : 'الزوجة'} />
+        <KinGroup type="child" rows={of('child')} onSelect={select} className="kin-bottom" />
+        <KinGroup type="grandchild" rows={of('grandchild')} onSelect={select} />
+        {!shown.rows.length && <p className="door-tree-empty">لم تُسجّل علاقات لهذا الشخص بعد. أضف الأب أو الأم مرة واحدة، وستظهر بقية القرابات وحدها.</p>}
+      </div>
+      {hasExtended && <details className="kin-extended-panel" key={`more-${current.id}`}>
+        <summary><h3>بقية الأقارب</h3><small>الأعمام والأخوال وأبناؤهم</small></summary>
+        <div className="kin-extended-grid">{extendedTypes.map((type) => <KinGroup key={type} type={type} rows={of(type)} onSelect={select} />)}</div>
+      </details>}
+    </>}
     {!smartAvailable && <div className="kinship-update-note">شغّل أحدث <code>supabase/SETUP.sql</code> لتفعيل الاستنتاج الأساسي للقرابة.</div>}
     {!extendedAvailable && <div className="kinship-update-note extended-note">لتفعيل العم والعمة والخال والخالة وأبناءهم شغّل <code>supabase/migrations/202608070009_extended_parent_sibling_kinship.sql</code> مرة واحدة.</div>}
   </>

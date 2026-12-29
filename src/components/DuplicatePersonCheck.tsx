@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Portrait } from './Heritage'
 import { supabase } from '../lib/supabase'
 import { normalizeArabicSearch } from '../lib/arabicSearch'
 
@@ -110,7 +111,7 @@ export default function DuplicatePersonCheck({ name, onOpenPerson }: Props) {
         <div className="duplicate-results">
           {rows.map((person) => (
             <button type="button" key={person.id} className="duplicate-result-card" onClick={() => onOpenPerson(person.id)}>
-              <span className="duplicate-avatar">{person.full_name.trim().charAt(0) || '؟'}</span>
+              <Portrait className="duplicate-avatar" gender={person.gender} name={person.full_name} />
               <span className="duplicate-copy">
                 <strong>{person.full_name}</strong>
                 <small>{person.family_name || 'العائلة غير محددة'}{person.birth_year ? ` · ${person.birth_year}` : ''}</small>

@@ -28,7 +28,7 @@ function removeHost(): void {
 }
 
 function formatDate(value: string): string {
-  return new Intl.DateTimeFormat('ar-SA', { dateStyle: 'medium' }).format(new Date(value))
+  return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { dateStyle: 'medium' }).format(new Date(value))
 }
 
 function addTextElement<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text: string): HTMLElementTagNameMap[K] {
@@ -128,7 +128,9 @@ async function syncAttribution(): Promise<void> {
   host = document.createElement('aside')
   host.className = 'admin-person-attribution'
   host.setAttribute('aria-label', 'معلومة إدارية عن إضافة الشخص')
-  hero.insertAdjacentElement('afterend', host)
+  const slot = document.querySelector<HTMLElement>('.admin-attribution-slot')
+  if (!slot) { host = null; return }
+  slot.append(host)
   activePersonId = personId
   renderLoading(host)
 

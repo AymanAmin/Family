@@ -45,7 +45,7 @@ const roleDescriptions: Record<string, string> = {
 
 function formatDate(value: string | null) {
   if (!value) return 'لم يسجل الدخول بعد'
-  return new Intl.DateTimeFormat('ar-SA', { dateStyle: 'medium' }).format(new Date(value))
+  return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { dateStyle: 'medium' }).format(new Date(value))
 }
 
 function familyScopeCountLabel(count: number) {

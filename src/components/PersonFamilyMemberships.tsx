@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { HeritageIcon } from './Heritage'
 import { supabase } from '../lib/supabase'
 import FamilyPicker from './FamilyPicker'
 import '../membership-management.css'
@@ -223,7 +224,7 @@ export default function PersonFamilyMemberships({ personId, recordCreatedBy, ses
               const editing = editingId === item.id
               return (
                 <article className={`membership-card ${item.is_primary ? 'primary-membership' : ''} ${editing ? 'is-editing' : ''}`} key={item.id}>
-                  <span className="membership-family-avatar">{name[0]}</span>
+                  <span className="membership-family-avatar"><HeritageIcon name="families" /></span>
                   <div className="membership-card-copy">
                     <span className="membership-title-line"><strong>{name}</strong>{item.is_primary && <span className="primary-family-badge">الأساسية</span>}</span>
                     <small>{membershipLabels[item.membership_type] || item.membership_type}</small>

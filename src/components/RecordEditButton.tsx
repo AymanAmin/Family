@@ -43,6 +43,11 @@ export default function RecordEditButton({
   const canEdit = directCanEdit || scopedCanEdit
   const canArchive = isAdmin && (entityType === 'families' || entityType === 'people')
   const canShare = entityType === 'families' || entityType === 'people'
+  // Deleting a person lives with the other admin tools, away from everyday actions.
+  const [dangerSlot, setDangerSlot] = useState<HTMLElement | null>(null)
+  useEffect(() => {
+    setDangerSlot(entityType === 'people' ? document.querySelector<HTMLElement>('.person-danger-slot') : null)
+  }, [entityType, recordId, isAdmin])
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -337,13 +342,18 @@ export default function RecordEditButton({
     document.body,
   ) : null
 
+  const archiveButton = canArchive
+    ? <button className="record-archive-trigger" type="button" onClick={openArchiveDialog}>{entityType === 'families' ? 'حذف العائلة' : 'حذف الفرد'}</button>
+    : null
+
   return (
     <>
       <div className="record-action-group">
         {canShare && <RecordShareButton entityType={entityType as 'families' | 'people'} recordId={recordId} />}
         {canEdit && <button className="record-edit-trigger" type="button" onClick={resetAndOpen}>تعديل</button>}
-        {canArchive && <button className="record-archive-trigger" type="button" onClick={openArchiveDialog}>{entityType === 'families' ? 'حذف العائلة' : 'حذف الفرد'}</button>}
+        {archiveButton && !dangerSlot && archiveButton}
       </div>
+      {archiveButton && dangerSlot && createPortal(archiveButton, dangerSlot)}
       {editModal}
       {archiveModal}
     </>

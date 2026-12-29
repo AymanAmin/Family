@@ -31,6 +31,7 @@ const photoById = new Map<string, PhotoCacheEntry>()
 const loadedPhotoUrls = new Set<string>()
 const photoLoadPromises = new Map<string, Promise<boolean>>()
 let scanFrame = 0
+let scanForced = false
 let requestSerial = 0
 
 function normalizedName(value: string | null | undefined) {
@@ -68,9 +69,7 @@ function textFrom(root: Element | null, selector: string) {
   return normalizedName(root?.querySelector(selector)?.textContent)
 }
 
-function householdNameToPersonName(value: string) {
-  return normalizedName(value.replace(/^أسرة\s+/u, ''))
-}
+const datasetPersonId = (avatar: HTMLElement) => avatar.closest<HTMLElement>('[data-person-id]')?.dataset.personId ?? ''
 
 function collectBindings(): AvatarBinding[] {
   const bindings: AvatarBinding[] = []
@@ -101,14 +100,15 @@ function collectBindings(): AvatarBinding[] {
   add('.people-picker-selected .people-picker-avatar', (avatar) => textFrom(avatar.closest('.people-picker-selected'), 'strong'))
   add('.people-picker-menu > button .people-picker-avatar', (avatar) => textFrom(avatar.closest('button'), 'strong'))
   add('.family-member-card .family-member-avatar', (avatar) => textFrom(avatar.closest('.family-member-card'), 'strong'))
-  add('.family-overview-person > span:first-child', (avatar) => textFrom(avatar.closest('.family-overview-person'), 'strong'))
+  add('.family-overview-person > span:first-child', (avatar) => textFrom(avatar.closest('.family-overview-person'), 'strong'), datasetPersonId)
   add('.duplicate-result-card .duplicate-avatar', (avatar) => textFrom(avatar.closest('.duplicate-result-card'), '.duplicate-copy strong'))
   add('.direct-relation-person > span:first-child', (avatar) => textFrom(avatar.closest('.direct-relation-person'), '.direct-relation-copy strong'))
 
   // Tree, kinship path and relationship-network avatars.
   add('.tree-focus-summary .tree-focus-avatar', (avatar) => textFrom(avatar.closest('.tree-focus-summary'), 'strong'))
-  add('.kin-node .kin-avatar', (avatar) => textFrom(avatar.closest('.kin-node'), '.kin-copy strong'))
-  add('.kin-self .kin-self-ring > b', (avatar) => textFrom(avatar.closest('.kin-self'), 'strong'))
+  add('.kin-node .kin-avatar', (avatar) => textFrom(avatar.closest('.kin-node'), '.kin-copy strong'), datasetPersonId)
+  add('.kin-self .kin-self-ring', (avatar) => textFrom(avatar.closest('.kin-self'), 'strong'), datasetPersonId)
+  add('.kin-road-step .kin-road-avatar', (avatar) => textFrom(avatar.closest('.kin-road-step'), 'strong'), datasetPersonId)
   add('.path-person-node > span:first-child', (avatar) => textFrom(avatar.closest('.path-person-node'), 'strong'))
   add('.kinship-branch-node > span:first-child', (avatar) => textFrom(avatar.closest('.kinship-branch-node'), 'strong'))
 
@@ -127,9 +127,9 @@ function collectBindings(): AvatarBinding[] {
 
   // Household profile and household cards.
   add('.household-profile-hero .household-profile-avatar', (avatar) => textFrom(avatar.closest('.household-profile-hero'), '.household-open-husband strong'))
-  add('.household-spouse-heading > button > span:first-child', (avatar) => textFrom(avatar.closest('button'), 'strong'))
-  add('.household-child-grid > button > span:first-child', (avatar) => textFrom(avatar.closest('button'), 'strong'))
-  add('.household-home-card .card-symbol', (avatar) => householdNameToPersonName(textFrom(avatar.closest('.household-home-card'), 'h3')))
+  add('.household-spouse-heading > button > span:first-child', (avatar) => textFrom(avatar.closest('button'), 'strong'), datasetPersonId)
+  add('.household-child-grid > button > span:first-child', (avatar) => textFrom(avatar.closest('button'), 'strong'), datasetPersonId)
+  add('.house-card .house-door', (avatar) => normalizedName(avatar.closest<HTMLElement>('.house-card')?.dataset.personName), datasetPersonId)
 
   return bindings
 }
@@ -293,10 +293,14 @@ async function scanAndApply(force = false) {
 }
 
 function scheduleScan(force = false) {
-  if (scanFrame) window.cancelAnimationFrame(scanFrame)
+  // Join a pending scan instead of restarting it, so constant DOM changes cannot starve it.
+  scanForced = scanForced || force
+  if (scanFrame) return
   scanFrame = window.requestAnimationFrame(() => {
+    const forced = scanForced
     scanFrame = 0
-    void scanAndApply(force)
+    scanForced = false
+    void scanAndApply(forced)
   })
 }
 
@@ -357,6 +361,7 @@ export default function PersonPhotoEverywhere(): null {
       window.removeEventListener('sila:route-changed', onRouteChange)
       window.removeEventListener('sila:history-navigation', onRouteChange)
       if (scanFrame) window.cancelAnimationFrame(scanFrame)
+      scanFrame = 0
     }
   }, [])
 

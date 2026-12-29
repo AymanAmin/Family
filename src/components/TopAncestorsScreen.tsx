@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Portrait } from './Heritage'
 import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
 import { normalizeArabicSearch } from '../lib/arabicSearch'
@@ -38,11 +39,11 @@ function safePeople(value: RelativeRef[] | null | undefined) {
   return Array.isArray(value) ? value : []
 }
 
-function avatar(person: Pick<RelativeRef, 'full_name' | 'photo_url'>, className: string) {
+function avatar(person: Pick<RelativeRef, 'full_name' | 'photo_url'> & { gender?: Gender }, className: string) {
   if (person.photo_url) {
     return <span className={className}><img src={person.photo_url} alt="" loading="lazy" referrerPolicy="no-referrer" /></span>
   }
-  return <span className={className}>{person.full_name.trim().charAt(0) || '؟'}</span>
+  return <Portrait className={className} gender={person.gender} name={person.full_name} />
 }
 
 export default function TopAncestorsScreen() {
@@ -292,7 +293,7 @@ export default function TopAncestorsScreen() {
             return <article className="top-ancestor-card" key={ancestor.lineage_id}>
               <div className="top-ancestor-card-head">
                 <button type="button" className="top-ancestor-identity" onClick={() => openPerson(ancestor.root_person_id)}>
-                  {avatar({ full_name: ancestor.root_name, photo_url: ancestor.photo_url }, 'top-ancestor-avatar')}
+                  {avatar({ full_name: ancestor.root_name, photo_url: ancestor.photo_url, gender: ancestor.root_gender }, 'top-ancestor-avatar')}
                   <span className="top-ancestor-copy"><small>{title}</small><strong>{ancestor.root_name}</strong><em>{ancestor.lineage_name}</em></span>
                 </button>
               </div>

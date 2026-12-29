@@ -17,6 +17,8 @@
   },
   "dependencies": {
     "@fontsource-variable/cairo": "6.0.0",
+    "@fontsource/amiri": "6.0.0",
+    "@fontsource/aref-ruqaa": "6.0.0",
     "@supabase/supabase-js": "2.110.9",
     "fflate": "0.8.2",
     "react": "19.2.8",

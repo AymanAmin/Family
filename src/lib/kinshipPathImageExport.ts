@@ -284,7 +284,7 @@ function buildSvg(summary: KinshipPathImageSummary) {
 
   const relationKind = summary.isBloodRelation ? 'نسب' : summary.viaMarriage ? 'مصاهرة' : 'صلة مسجلة'
   const degreeLabel = summary.degree == null ? '' : `${summary.degree} درجات`
-  const date = new Intl.DateTimeFormat('ar-SA', { dateStyle: 'long' }).format(new Date())
+  const date = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { dateStyle: 'long' }).format(new Date())
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
     <defs>

@@ -146,12 +146,12 @@ export default function AdminStorageUsageAlert() {
         <strong>{copy.title}</strong>
         <span>
           تم استخدام {percent.toFixed(1)}% ({formatBytes(usage.used_bytes)} من {formatBytes(usage.quota_bytes)}).
-          {' '}المتبقي يقارب {usage.estimated_remaining_photos_at_50kb.toLocaleString('ar-SA')} صورة بحد 50KB.
+          {' '}المتبقي يقارب {usage.estimated_remaining_photos_at_50kb.toLocaleString('en-US')} صورة بحد 50KB.
         </span>
         <div className="admin-storage-alert-meter" aria-label={`استخدام مساحة الصور ${percent.toFixed(1)}%`}>
           <i style={{ inlineSize: `${percent}%` }} />
         </div>
-        <small>{usage.file_count.toLocaleString('ar-SA')} صورة محفوظة · المتبقي {formatBytes(usage.remaining_bytes)}</small>
+        <small>{usage.file_count.toLocaleString('en-US')} صورة محفوظة · المتبقي {formatBytes(usage.remaining_bytes)}</small>
       </div>
       <button type="button" onClick={dismiss} aria-label="إخفاء تنبيه مساحة الصور">×</button>
     </aside>

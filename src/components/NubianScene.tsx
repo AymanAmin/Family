@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+
 type HouseProps = { x: number; w: number; h: number; wall: string; door: string; trim: string; plates?: boolean }
 
 const GROUND = 128
@@ -11,7 +13,7 @@ function Triangles({ x, y, count, size, fill }: { x: number; y: number; count: n
 }
 
 /** A mud-brick house with the stepped, decorated gateway (bawaba) that marks Nubian villages. */
-function House({ x, w, h, wall, door, trim, plates = false }: HouseProps) {
+export function House({ x, w, h, wall, door, trim, plates = false }: HouseProps) {
   const top = GROUND - h
   const gate = w * 0.46
   const left = x + (w - gate) / 2
@@ -38,7 +40,7 @@ function House({ x, w, h, wall, door, trim, plates = false }: HouseProps) {
   )
 }
 
-function Palm({ x, height, delay }: { x: number; height: number; delay: number }) {
+export function Palm({ x, height, delay }: { x: number; height: number; delay: number }) {
   const top = GROUND - height
   return (
     <g className="scene-palm" style={{ transformOrigin: `${x}px ${GROUND}px`, animationDelay: `${delay}s` }}>
@@ -58,11 +60,32 @@ const wave = (y: number, amplitude: number) => {
 }
 
 /** Decorative village on the Nile for the home header. Motion is CSS only and stops for reduced-motion users. */
+type Phase = 'dawn' | 'day' | 'sunset' | 'night'
+
+function currentPhase(): Phase {
+  const hour = new Date().getHours()
+  if (hour >= 5 && hour < 8) return 'dawn'
+  if (hour >= 8 && hour < 16) return 'day'
+  if (hour >= 16 && hour < 19) return 'sunset'
+  return 'night'
+}
+
+const stars = [[40, 30], [118, 12], [210, 40], [300, 16], [392, 36], [470, 10], [560, 30], [610, 8], [742, 20], [800, 44], [880, 14], [960, 34], [1050, 10], [1140, 38]]
+
 export default function NubianScene() {
+  const [phase, setPhase] = useState<Phase>(currentPhase)
+  useEffect(() => {
+    const timer = window.setInterval(() => setPhase(currentPhase()), 5 * 60 * 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+
   return (
-    <svg className="nubian-scene" viewBox="0 0 1200 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-      <circle className="scene-sun" cx="668" cy="62" r="34" fill="#E9B04A" />
-      <path d="M0 128V104q120 -26 260 -8t270 -10q150 -24 290 4t380 -6V128Z" fill="#1B6284" />
+    <svg className={`nubian-scene phase-${phase}`} viewBox="0 0 1200 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      {phase === 'night'
+        ? <g className="scene-sun"><path d="M676 24a26 26 0 1 0 20 42 21 21 0 0 1 -20 -42Z" fill="#FFFAF0" /></g>
+        : <circle className="scene-sun" cx="668" cy={phase === 'day' ? 50 : 72} r={phase === 'day' ? 28 : 36} fill={phase === 'sunset' ? '#F2A541' : '#F0BC5A'} />}
+      {phase === 'night' && <g className="scene-stars" fill="#FFFAF0">{stars.map(([x, y], index) => <circle key={x} cx={x} cy={y} r={index % 3 ? 1.5 : 2.3} />)}</g>}
+      <path className="scene-hills" d="M0 128V104q120 -26 260 -8t270 -10q150 -24 290 4t380 -6V128Z" fill="#1B6284" />
       <g className="scene-birds" fill="none" stroke="#FFFAF0" strokeWidth="2.2" strokeLinecap="round"><path d="M520 26q5 -6 9 0q4 -6 9 0M548 38q4 -5 7 0q3 -5 7 0M498 42q3 -4 6 0q3 -4 6 0" /></g>
       <Palm x={92} height={74} delay={-1} />
       <House x={120} w={120} h={46} wall="#FFFAF0" door="#14506E" trim="#C4602B" plates />
@@ -82,7 +105,7 @@ export default function NubianScene() {
         <path d="M600 112V74q20 14 26 34Z" fill="#FFFAF0" /><path d="M597 112V70" stroke="#6E3B1E" strokeWidth="2.5" />
         <path d="M578 118h46q-5 14 -13 14h-21q-8 0 -12 -14Z" fill="#6E3B1E" />
       </g>
-      <path className="scene-wave scene-wave-front" d={wave(141, 8)} fill="#F6F4EF" />
+      <path className="scene-wave scene-wave-front" d={wave(141, 8)} />
     </svg>
   )
 }

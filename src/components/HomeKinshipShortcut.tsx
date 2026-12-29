@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { HeritageIcon } from './Heritage'
 import { createPortal } from 'react-dom'
 import PersonPhotoAdminControl from './PersonPhotoAdminControl'
 import AdminStorageUsageAlert from './AdminStorageUsageAlert'
@@ -116,25 +117,10 @@ export default function HomeKinshipShortcut() {
     {host && createPortal(
       <section className="home-kinship-shortcut" aria-label="اختصار معرفة صلة القرابة">
         <button type="button" className="home-kinship-shortcut-button" onClick={openKinshipPath}>
-          <span className="home-kinship-shortcut-icon" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none">
-              <circle cx="14" cy="14" r="6" />
-              <circle cx="34" cy="14" r="6" />
-              <circle cx="24" cy="34" r="6" />
-              <path d="M18.5 17.5 22 28M29.5 17.5 26 28M20 14h8" />
-            </svg>
-          </span>
+          <span className="home-kinship-shortcut-icon"><HeritageIcon name="kinship" /></span>
           <span className="home-kinship-shortcut-copy">
             <strong>صلة القرابة</strong>
             <small>كيف يقرب شخص لآخر؟</small>
-          </span>
-          <span className="home-kinship-shortcut-action" aria-hidden="true">
-            <svg viewBox="0 0 32 32" fill="none">
-              <circle cx="16" cy="7" r="3.5" />
-              <circle cx="8" cy="24" r="3.5" />
-              <circle cx="24" cy="24" r="3.5" />
-              <path d="M16 10.5v5.5M8 20.5v-4.5h16v4.5" />
-            </svg>
           </span>
         </button>
       </section>,

@@ -1,4 +1,5 @@
 import './separate-directory-screens.css'
+import { setAttr, setClass, setText } from './lib/domWrite'
 
 type DirectoryMode = 'people' | 'families'
 
@@ -36,9 +37,9 @@ function modeFromUrl(): DirectoryMode | null {
 }
 
 function syncBodyMode(mode: DirectoryMode | null) {
-  document.body.classList.toggle('separate-directory-screen-active', Boolean(mode))
-  document.body.classList.toggle('separate-directory-people-active', mode === 'people')
-  document.body.classList.toggle('separate-directory-families-active', mode === 'families')
+  setClass(document.body, 'separate-directory-screen-active', Boolean(mode))
+  setClass(document.body, 'separate-directory-people-active', mode === 'people')
+  setClass(document.body, 'separate-directory-families-active', mode === 'families')
 }
 
 function writeMode(mode: DirectoryMode | null) {
@@ -61,14 +62,14 @@ function findDirectoryTab(page: HTMLElement, mode: DirectoryMode) {
 }
 
 function forceSeparateLayout(page: HTMLElement, mode: DirectoryMode) {
-  page.dataset.separateDirectoryMode = mode
-  page.classList.toggle('directory-people-screen', mode === 'people')
-  page.classList.toggle('directory-families-screen', mode === 'families')
+  setAttr(page, 'data-separate-directory-mode', mode)
+  setClass(page, 'directory-people-screen', mode === 'people')
+  setClass(page, 'directory-families-screen', mode === 'families')
 
   // Keep the shared React directory implementation internally, but never expose
   // its combined tabs when the user entered the dedicated People/Family screen.
   const tabs = page.querySelector<HTMLElement>('.directory-tabs')
-  if (tabs) tabs.style.setProperty('display', 'none', 'important')
+  if (tabs && tabs.style.display !== 'none') tabs.style.setProperty('display', 'none', 'important')
 }
 
 function updateDirectoryCopy(page: HTMLElement, mode: DirectoryMode) {
@@ -80,20 +81,20 @@ function updateDirectoryCopy(page: HTMLElement, mode: DirectoryMode) {
   const input = page.querySelector<HTMLInputElement>('.directory-search-box input')
 
   if (mode === 'people') {
-    if (kicker) kicker.textContent = 'دليل الأفراد'
-    if (title) title.textContent = 'الأفراد'
-    if (description) description.textContent = 'استعرض الأشخاص المعتمدين وابحث بالاسم للوصول إلى الملف الشخصي مباشرة.'
+    setText(kicker, 'دليل الأفراد')
+    setText(title, 'الأفراد')
+    setText(description, 'استعرض الأشخاص المعتمدين وابحث بالاسم للوصول إلى الملف الشخصي مباشرة.')
     if (input) {
-      input.placeholder = 'ابحث باسم شخص…'
-      input.setAttribute('aria-label', 'البحث في دليل الأفراد')
+      setAttr(input, 'placeholder', 'ابحث باسم شخص…')
+      setAttr(input, 'aria-label', 'البحث في دليل الأفراد')
     }
   } else {
-    if (kicker) kicker.textContent = 'دليل الأسر'
-    if (title) title.textContent = 'الأسر'
-    if (description) description.textContent = 'استعرض الأسر المعتمدة وابحث باسم الأسرة للوصول إلى سجلها مباشرة.'
+    setText(kicker, 'دليل الأسر')
+    setText(title, 'الأسر')
+    setText(description, 'استعرض الأسر المعتمدة وابحث باسم الأسرة للوصول إلى سجلها مباشرة.')
     if (input) {
-      input.placeholder = 'ابحث باسم أسرة…'
-      input.setAttribute('aria-label', 'البحث في دليل الأسر')
+      setAttr(input, 'placeholder', 'ابحث باسم أسرة…')
+      setAttr(input, 'aria-label', 'البحث في دليل الأسر')
     }
   }
 }
@@ -111,12 +112,12 @@ function resetDirectoryCopy(page: HTMLElement) {
   const description = page.querySelector<HTMLElement>('.directory-v2-heading p')
   const input = page.querySelector<HTMLInputElement>('.directory-search-box input')
 
-  if (kicker) kicker.textContent = 'دليل صلة'
-  if (title) title.textContent = 'اعثر على الشخص أو الأسرة بسرعة'
-  if (description) description.textContent = 'اكتب الاسم أو جزءًا منه، ثم اختر من النتائج.'
+  setText(kicker, 'دليل صلة')
+  setText(title, 'اعثر على الشخص أو الأسرة بسرعة')
+  setText(description, 'اكتب الاسم أو جزءًا منه، ثم اختر من النتائج.')
   if (input) {
-    input.placeholder = 'ابحث باسم شخص أو أسرة…'
-    input.setAttribute('aria-label', 'البحث في دليل الأشخاص والأسر')
+    setAttr(input, 'placeholder', 'ابحث باسم شخص أو أسرة…')
+    setAttr(input, 'aria-label', 'البحث في دليل الأشخاص والأسر')
   }
 }
 
@@ -125,8 +126,8 @@ function syncMobileActiveState(mode: DirectoryMode | null) {
     .find((button) => normalizedText(button).includes('الأفراد'))
   if (!peopleButton) return
 
-  if (mode === 'people') peopleButton.classList.add('active')
-  else if (mode === 'families') peopleButton.classList.remove('active')
+  if (mode === 'people') setClass(peopleButton, 'active', true)
+  else if (mode === 'families') setClass(peopleButton, 'active', false)
 }
 
 function enhanceNow() {

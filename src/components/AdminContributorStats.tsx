@@ -97,7 +97,7 @@ function normalizeVisitorStats(row?: Record<string, unknown> | null): VisitorSta
 
 function formatDate(value: string | null) {
   if (!value) return 'لا يوجد نشاط'
-  return new Intl.DateTimeFormat('ar-SA', { dateStyle: 'medium' }).format(new Date(value))
+  return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { dateStyle: 'medium' }).format(new Date(value))
 }
 
 export default function AdminContributorStats({ active }: Props) {

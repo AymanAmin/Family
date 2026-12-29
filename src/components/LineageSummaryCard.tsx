@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Portrait } from './Heritage'
 import { supabase } from '../lib/supabase'
 import '../lineage-profile.css'
 
@@ -235,7 +236,7 @@ export default function LineageSummaryCard({ personId, personName, onOpenPerson,
   function PersonButton({ id, name, gender }: { id: string; name: string; gender?: Gender }) {
     return (
       <button className="lineage-person-chip" type="button" onClick={() => onOpenPerson?.(id)} disabled={!onOpenPerson}>
-        <span className={gender === 'female' ? 'female' : ''}>{name.trim().charAt(0) || '؟'}</span>
+        <Portrait className="lineage-portrait" gender={gender} name={name} />
         <strong>{name}</strong>
       </button>
     )
@@ -295,7 +296,7 @@ export default function LineageSummaryCard({ personId, personName, onOpenPerson,
                               onClick={() => onOpenPerson?.(unit.spouse_person_id)}
                               disabled={!onOpenPerson}
                             >
-                              <span className={unit.spouse_gender === 'female' ? 'female' : ''}>{unit.spouse_name.trim().charAt(0) || '؟'}</span>
+                              <Portrait className="lineage-portrait" gender={unit.spouse_gender} name={unit.spouse_name} />
                               <b>{unit.spouse_name}</b>
                             </button>
                           ))}

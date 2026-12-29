@@ -1,21 +1,12 @@
 import './android-apk-install'
 import './feedback-auto-dismiss'
 import './home-shortcut-enhancements'
+import { heritageSvg } from './lib/heritage'
+import { setAttr, setClass } from './lib/domWrite'
 
 const SECTIONS_SCREEN = 'menu'
 
-const sectionsIcon = `
-<svg data-sections-icon viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <rect x="3.5" y="3.5" width="5" height="5" rx="1" />
-  <rect x="9.5" y="3.5" width="5" height="5" rx="1" />
-  <rect x="15.5" y="3.5" width="5" height="5" rx="1" />
-  <rect x="3.5" y="9.5" width="5" height="5" rx="1" />
-  <rect x="9.5" y="9.5" width="5" height="5" rx="1" />
-  <rect x="15.5" y="9.5" width="5" height="5" rx="1" />
-  <rect x="3.5" y="15.5" width="5" height="5" rx="1" />
-  <rect x="9.5" y="15.5" width="5" height="5" rx="1" />
-  <rect x="15.5" y="15.5" width="5" height="5" rx="1" />
-</svg>`
+const sectionsIcon = heritageSvg('sections').replace('<svg', '<svg data-sections-icon')
 
 let enhanceFrame = 0
 let refreshRetryTimer = 0
@@ -70,16 +61,16 @@ function syncVisiblePrimaryState(sectionsButton: HTMLButtonElement) {
 
   // FamilyTreeScreen can stay mounted for navigation caching. Base the active tab
   // on the page that is actually visible so the bottom bar always matches the screen.
-  navButtons().forEach((item) => item.classList.toggle('active', item === treeButton))
-  sectionsButton.classList.remove('active')
+  navButtons().forEach((item) => setClass(item, 'active', item === treeButton))
+  setClass(sectionsButton, 'active', false)
 }
 
 function syncExclusiveSectionsState(button: HTMLButtonElement) {
   const isSections = currentScreen() === SECTIONS_SCREEN
   if (isSections) {
-    navButtons().forEach((item) => item.classList.toggle('active', item === button))
+    navButtons().forEach((item) => setClass(item, 'active', item === button))
   } else {
-    button.classList.remove('active')
+    setClass(button, 'active', false)
     syncVisiblePrimaryState(button)
   }
 }
@@ -88,9 +79,9 @@ function enhanceMobileSectionsButton() {
   const button = candidateSectionsButton()
   if (!button) return false
 
-  button.classList.add('mobile-sections-nav')
-  button.setAttribute('aria-label', 'الأقسام')
-  button.setAttribute('title', 'الأقسام')
+  setClass(button, 'mobile-sections-nav', true)
+  setAttr(button, 'aria-label', 'الأقسام')
+  setAttr(button, 'title', 'الأقسام')
 
   const icon = button.querySelector<HTMLElement>('.mobile-nav-icon')
   if (icon && !icon.querySelector('svg[data-sections-icon]')) {

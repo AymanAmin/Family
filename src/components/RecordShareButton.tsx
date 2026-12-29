@@ -165,7 +165,7 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number,
 
 function formatDate(value: string | null) {
   if (!value) return 'غير محدد'
-  try { return new Intl.DateTimeFormat('ar-SA', { dateStyle: 'medium' }).format(new Date(value)) } catch { return value }
+  try { return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { dateStyle: 'medium' }).format(new Date(value)) } catch { return value }
 }
 
 function sanitizedFilePart(value: string) {
@@ -224,7 +224,7 @@ function drawBrand(ctx: CanvasRenderingContext2D, width: number) {
   const right = width - 92
   if (brandMark.complete && brandMark.naturalWidth) ctx.drawImage(brandMark, right - 110, 54, 110, 110)
   drawText(ctx, 'صلة القرابة', right - 142, 102, '700 40px "Cairo Variable", Arial, sans-serif', COLORS.navy)
-  drawText(ctx, 'سجل أهل القرية', right - 142, 143, "400 24px 'Cairo Variable', Arial", COLORS.muted)
+  drawText(ctx, 'سجل أهل البلد', right - 142, 143, "400 24px 'Cairo Variable', Arial", COLORS.muted)
   drawText(ctx, 'بطاقة مشاركة موثقة من البيانات المنشورة', 92, 116, "400 22px 'Cairo Variable', Arial", COLORS.muted, 'left')
 }
 
@@ -391,7 +391,7 @@ async function renderPersonCard(recordId: string) {
 
   drawText(ctx, 'ساهم معنا في استكمال الشجرة والملف بإضافة المعلومات الموثوقة.', width / 2, height - 122, "italic 600 22px 'Cairo Variable', Arial", COLORS.blue, 'center')
   drawText(ctx, 'صلة القرابة · تم إنشاء الصورة من البيانات المعتمدة في الدليل', width / 2, height - 78, "400 21px 'Cairo Variable', Arial", COLORS.muted, 'center')
-  drawText(ctx, new Intl.DateTimeFormat('ar-SA', { dateStyle: 'medium' }).format(new Date()), width / 2, height - 45, "400 18px 'Cairo Variable', Arial", COLORS.muted, 'center')
+  drawText(ctx, new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { dateStyle: 'medium' }).format(new Date()), width / 2, height - 45, "400 18px 'Cairo Variable', Arial", COLORS.muted, 'center')
   return { canvas, title: person.full_name, filename: `صلة-الشخص-${sanitizedFilePart(person.full_name)}.png` }
 }
 
@@ -466,7 +466,7 @@ async function renderFamilyCard(recordId: string) {
 
   drawText(ctx, 'ساهم معنا في استكمال الشجرة والملف بإضافة المعلومات الموثوقة.', width / 2, height - 122, "italic 600 22px 'Cairo Variable', Arial", COLORS.blue, 'center')
   drawText(ctx, 'صلة القرابة · تم إنشاء الصورة من البيانات المعتمدة في الدليل', width / 2, height - 78, "400 21px 'Cairo Variable', Arial", COLORS.muted, 'center')
-  drawText(ctx, new Intl.DateTimeFormat('ar-SA', { dateStyle: 'medium' }).format(new Date()), width / 2, height - 45, "400 18px 'Cairo Variable', Arial", COLORS.muted, 'center')
+  drawText(ctx, new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { dateStyle: 'medium' }).format(new Date()), width / 2, height - 45, "400 18px 'Cairo Variable', Arial", COLORS.muted, 'center')
   return { canvas, title: family.name, filename: `صلة-العائلة-${sanitizedFilePart(family.name)}.png` }
 }
 

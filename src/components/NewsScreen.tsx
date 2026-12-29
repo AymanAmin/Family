@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import RecordEditButton from './RecordEditButton'
-import EventShareButton from './EventShareButton'
-import './NewsScreen.css'
-import './NewsScreenReference.css'
+import NewsStory from './NewsStory'
+import GazetteMasthead from './GazetteMasthead'
+import { HeritageIcon } from './Heritage'
+import { eventFilters } from '../lib/eventTypes'
 
 type RelatedFamily = { name?: string } | { name?: string }[] | null
 type RelatedPerson = { id?: string; full_name?: string } | { id?: string; full_name?: string }[] | null
@@ -64,11 +64,6 @@ function personId(value: RelatedPerson): string {
   return value.id ?? ''
 }
 
-function formatDate(value: string | null): string {
-  if (!value) return 'بدون تاريخ'
-  return new Intl.DateTimeFormat('ar-SA', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(value))
-}
-
 function cleanSearchTerm(value: string): string {
   return value
     .replace(/[(),.%*"']/g, ' ')
@@ -87,6 +82,7 @@ export default function NewsScreen({ onBack, onAdd, onOpenPerson }: Props) {
   const [sessionUserId, setSessionUserId] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [activeSearch, setActiveSearch] = useState('')
+  const [filterId, setFilterId] = useState('all')
 
   const loadAdminAccess = useCallback(async (userId: string | null | undefined) => {
     setSessionUserId(userId ?? null)
@@ -119,6 +115,9 @@ export default function NewsScreen({ onBack, onAdd, onOpenPerson }: Props) {
       .from('events')
       .select('id,event_type,title,description,event_date,location_name,family_id,created_by,created_at,families(name)')
       .eq('status', 'approved')
+
+    const filterTypes = eventFilters.find((item) => item.id === filterId)?.types ?? []
+    if (filterTypes.length) eventsQuery = eventsQuery.in('event_type', filterTypes)
 
     const safeSearch = cleanSearchTerm(activeSearch)
     if (safeSearch) {
@@ -197,7 +196,7 @@ export default function NewsScreen({ onBack, onAdd, onOpenPerson }: Props) {
     setHasMore(fetched.length > PAGE_SIZE)
     setLoading(false)
     setLoadingMore(false)
-  }, [activeSearch])
+  }, [activeSearch, filterId])
 
   useEffect(() => {
     const timer = window.setTimeout(() => setActiveSearch(searchTerm.trim()), 320)
@@ -227,22 +226,19 @@ export default function NewsScreen({ onBack, onAdd, onOpenPerson }: Props) {
   }, [loadAdminAccess])
 
   return (
-    <section className="news-page page-section">
+    <section className="news-page page-section gazette">
       <header className="news-page-header">
         <button className="news-back" type="button" onClick={onBack} aria-label="العودة للرئيسية">
           <span aria-hidden="true">→</span><b>الرئيسية</b>
         </button>
-        <div className="news-title-block">
-          <span className="eyebrow">أخبار صلة</span>
-          <h1>الأخبار والمناسبات</h1>
-          <p>آخر أخبار العائلة وذكرياتها في مكان واحد.</p>
-        </div>
         <button className="news-add" type="button" onClick={onAdd}><span aria-hidden="true">＋</span><b>إضافة</b></button>
       </header>
 
+      <GazetteMasthead level="h1" />
+
       <div className="news-toolbar">
         <label className="news-search-field">
-          <span className="news-search-icon" aria-hidden="true">⌕</span>
+          <span className="news-search-icon"><HeritageIcon name="search" /></span>
           <input
             type="search"
             value={searchTerm}
@@ -253,9 +249,11 @@ export default function NewsScreen({ onBack, onAdd, onOpenPerson }: Props) {
           />
           {searchTerm && <button type="button" onClick={() => setSearchTerm('')} aria-label="مسح البحث">×</button>}
         </label>
-        <div className="news-toolbar-status" aria-live="polite">
-          {activeSearch ? <span>نتائج البحث عن <b>«{activeSearch}»</b></span> : <span>الأحدث أولًا</span>}
-        </div>
+        {activeSearch && <div className="news-toolbar-status" aria-live="polite">نتائج البحث عن <b>«{activeSearch}»</b></div>}
+      </div>
+
+      <div className="news-filters" role="group" aria-label="تصفية الأخبار">
+        {eventFilters.map((item) => <button key={item.id} type="button" className={filterId === item.id ? 'active' : ''} aria-pressed={filterId === item.id} onClick={() => setFilterId(item.id)}>{item.label}</button>)}
       </div>
 
       {loading ? (
@@ -266,44 +264,20 @@ export default function NewsScreen({ onBack, onAdd, onOpenPerson }: Props) {
         <div className="news-error"><strong>{error}</strong><button type="button" onClick={() => void loadPage(0, false)}>إعادة المحاولة</button></div>
       ) : items.length ? (
         <>
-          <div className="news-grid news-home-card-list">
-            {items.map((item) => {
-              const family = familyName(item.families)
-              return (
-                <article className={`event-card event-type-${item.event_type} news-list-event-card`} key={item.id}>
-                  <div className="event-top"><span>{eventLabels[item.event_type] || item.event_type}</span><time>{formatDate(item.event_date)}</time></div>
-                  <h3>{item.title}</h3>
-                  <p>{item.description || 'لا توجد تفاصيل إضافية.'}</p>
-                  {item.mentions?.length ? (
-                    <div className="event-mention-chips" aria-label="الأشخاص المرتبطون بالخبر">
-                      {item.mentions.map((mention) => {
-                        const id = personId(mention.people)
-                        const name = personName(mention.people)
-                        return name ? <button className="event-mention-chip" type="button" key={`${item.id}-${id}-${mention.participant_role}`} onClick={() => id && void onOpenPerson(id)}>@ {name}</button> : null
-                      })}
-                    </div>
-                  ) : null}
-                  <small>{item.location_name || family || 'المكان غير محدد'}</small>
-                  <EventShareButton compact event={{ id: item.id, event_type: item.event_type, title: item.title, description: item.description, event_date: item.event_date, location_name: item.location_name, family_name: family || null, people: (item.mentions ?? []).map((mention) => personName(mention.people)).filter(Boolean) }} />
-                  <RecordEditButton
-                    entityType="events"
-                    recordId={item.id}
-                    createdBy={item.created_by}
-                    sessionUserId={sessionUserId}
-                    isAdmin={isAdmin}
-                    initialData={{
-                      event_type: item.event_type,
-                      title: item.title,
-                      family_id: item.family_id,
-                      event_date: item.event_date,
-                      location_name: item.location_name,
-                      description: item.description,
-                    }}
-                    onSaved={() => loadPage(0, false)}
-                  />
-                </article>
-              )
-            })}
+          <div className="gazette-columns">
+            {items.map((item, index) => <NewsStory
+              key={item.id}
+              variant={index === 0 && !activeSearch ? 'lead' : 'story'}
+              story={{
+                id: item.id, event_type: item.event_type, title: item.title, description: item.description, event_date: item.event_date,
+                location_name: item.location_name, family_id: item.family_id, family_name: familyName(item.families) || null, created_by: item.created_by,
+                people: (item.mentions ?? []).map((mention) => ({ id: personId(mention.people), name: personName(mention.people) })).filter((person) => person.name),
+              }}
+              sessionUserId={sessionUserId}
+              isAdmin={isAdmin}
+              onOpenPerson={(id) => void onOpenPerson(id)}
+              onSaved={() => loadPage(0, false)}
+            />)}
           </div>
 
           {hasMore && (
@@ -321,6 +295,8 @@ export default function NewsScreen({ onBack, onAdd, onOpenPerson }: Props) {
           <p>جرّب جزءًا من الاسم أو عنوان المناسبة.</p>
           <button type="button" onClick={() => setSearchTerm('')}>مسح البحث</button>
         </div>
+      ) : filterId !== 'all' ? (
+        <div className="news-empty"><strong>لا توجد أخبار من هذا النوع بعد</strong><button type="button" onClick={() => setFilterId('all')}>عرض كل الأخبار</button></div>
       ) : (
         <div className="news-empty"><span aria-hidden="true">◇</span><strong>لا توجد أخبار منشورة بعد</strong><p>عند اعتماد أول مناسبة أو خبر سيظهر هنا تلقائيًا.</p></div>
       )}

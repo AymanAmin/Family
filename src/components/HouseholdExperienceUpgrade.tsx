@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Portrait } from './Heritage'
+import HouseCard from './HouseCard'
 import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
+import { childrenCount, descendantsCount, generationsCount, wivesCount } from '../lib/arabicText'
 import HouseholdShareTools, { clearHouseholdShareParam, householdIdFromLocation } from './HouseholdShareTools'
 import '../household-experience.css'
 
@@ -151,7 +154,7 @@ function HouseholdHomePreview({ onOpen }: { onOpen: (id: string) => void }) {
 
   return <section className="section-block household-home-block">
     <div className="section-title">
-      <div><span className="eyebrow">دليل الأسر</span><h2>أسر القرية</h2></div>
+      <div><span className="eyebrow">دليل الأسر</span><h2>أسر البلد</h2></div>
       <button className="text-link" type="button" onClick={() => {
         const tab = [...document.querySelectorAll<HTMLButtonElement>('.directory-tabs button')].find((button) => button.textContent?.includes('الأسر'))
         if (tab) tab.click()
@@ -162,14 +165,32 @@ function HouseholdHomePreview({ onOpen }: { onOpen: (id: string) => void }) {
         }
       }}>عرض الكل</button>
     </div>
-    {loading ? <div className="household-home-loading">جارٍ تحميل الأسر…</div> : rows.length ? <div className="cards-grid household-home-grid">
-      {rows.map((item) => <button className="data-card interactive-card household-home-card" type="button" key={item.household_id} onClick={() => onOpen(item.household_id)}>
-        <span className="card-symbol">{item.husband_name.trim().charAt(0) || 'أ'}</span>
-        <div><h3>{item.display_name}</h3><p>{item.spouse_count === 1 ? item.spouse_names[0] || 'زوجة واحدة' : `${item.spouse_count} زوجات`} · {item.child_count} أبناء</p></div>
-        <span className="card-chevron">‹</span>
-      </button>)}
+    {loading ? <div className="household-home-loading">جارٍ تحميل الأسر…</div> : rows.length ? <div className="house-street">
+      {rows.map((item) => <HouseCard key={item.household_id} householdId={item.household_id} husbandId={item.husband_person_id} title={item.display_name} husbandName={item.husband_name} subtitle={childrenCount(item.child_count)} onOpen={() => onOpen(item.household_id)} />)}
     </div> : <div className="empty-state"><strong>لا توجد أسر مكتملة بعد</strong><span>تظهر الأسرة تلقائيًا بمجرد اعتماد الزواج.</span></div>}
   </section>
+}
+
+const ordinals = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة']
+
+function HouseholdHouse({ group, title, startsOpen, onOpenPerson }: { group: HouseholdGroup; title: string; startsOpen: boolean; onOpenPerson: (id: string) => void }) {
+  const [open, setOpen] = useState(startsOpen)
+  return <article className={`household-marriage-card household-house${open ? ' open' : ''}`}>
+    <button className="household-house-roof" type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <span><small>{title}</small><strong>{group.spouseName}</strong></span>
+      <em>{childrenCount(group.children.length)}</em>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+    </button>
+    {open && <div className="household-child-grid">
+      {group.spouseId && <button type="button" className="female household-house-spouse" data-person-id={group.spouseId} onClick={() => onOpenPerson(group.spouseId as string)}>
+        <Portrait className="house-person" gender={group.spouseGender} name={group.spouseName ?? ''} /><span><strong>{group.spouseName}</strong><small>{title} · فتح الملف</small></span><i>‹</i>
+      </button>}
+      {group.children.map((child) => <button type="button" key={child.id} data-person-id={child.id} className={child.gender === 'female' ? 'female' : ''} onClick={() => onOpenPerson(child.id)}>
+        <Portrait className="house-person" gender={child.gender} name={child.name} /><span><strong>{child.name}</strong><small>{childrenCount(child.childCount)}</small></span><i>‹</i>
+      </button>)}
+      {!group.children.length && <p className="household-no-children">لا يوجد أبناء مسجلون لهذه الزيجة.</p>}
+    </div>}
+  </article>
 }
 
 function HouseholdProfile({ householdId, onClose }: { householdId: string; onClose: () => void }) {
@@ -237,7 +258,7 @@ function HouseholdProfile({ householdId, onClose }: { householdId: string; onClo
 
       {loading ? <div className="household-profile-state">جارٍ بناء ملف الأسرة…</div> : error || !husband ? <div className="household-profile-state error">{error || 'الأسرة غير موجودة.'}</div> : <>
         <section className="household-profile-hero">
-          <div className="household-profile-avatar">{husband.full_name.trim().charAt(0) || 'أ'}</div>
+          <Portrait className="household-profile-avatar" gender={husband.gender ?? 'male'} name={husband.full_name} />
           <div className="household-profile-title">
             <span>ملف الأسرة</span>
             <h1>{householdName}</h1>
@@ -246,12 +267,9 @@ function HouseholdProfile({ householdId, onClose }: { householdId: string; onClo
           <button className="household-open-husband" type="button" onClick={() => openPerson(husband.id)}><span>الزوج</span><strong>{husband.full_name}</strong><i>‹</i></button>
         </section>
 
-        <section className="household-profile-stats" aria-label="إحصائيات الأسرة">
-          <article><strong>{spouseGroups.length}</strong><span>{spouseGroups.length === 1 ? 'زوجة' : 'زوجات'}</span></article>
-          <article><strong>{directChildrenCount}</strong><span>أبناء</span></article>
-          <article><strong>{descendantCount}</strong><span>الذرية</span></article>
-          <article><strong>{generationDepth}</strong><span>أجيال</span></article>
-        </section>
+        <p className="household-summary">
+          {[wivesCount(spouseGroups.length), childrenCount(directChildrenCount), descendantCount > directChildrenCount ? descendantsCount(descendantCount) : '', generationDepth > 1 ? generationsCount(generationDepth) : ''].filter(Boolean).join(' · ')}
+        </p>
 
         <HouseholdShareTools
           householdId={householdId}
@@ -266,38 +284,17 @@ function HouseholdProfile({ householdId, onClose }: { householdId: string; onClo
           groups={groups.map((group) => ({ spouseName: group.spouseName, children: group.children.map((child) => ({ name: child.name })), unassigned: group.unassigned }))}
         />
 
-        <section className="household-profile-context" aria-label="الأسرة والنسب">
-          <header><span>الأسرة والنسب</span><strong>موقع الأسرة داخل النسب</strong></header>
-          <div className="household-profile-context-grid">
-            <div><small>النسب</small><strong>{lineageName || 'غير محدد بعد'}</strong></div>
-            <div><small>الفرع</small><strong>{branchName || 'غير محدد بعد'}</strong></div>
-          </div>
-        </section>
 
         <section className="household-marriages-section">
-          <header><div><span>الزوجات والأبناء</span><h2>تكوين الأسرة</h2></div><b>{spouseGroups.length}</b></header>
+          <h2>الزوجات والأبناء</h2>
           <div className="household-marriage-list">
-            {spouseGroups.map((group, index) => <article className="household-marriage-card" key={group.key}>
-              <div className="household-spouse-heading">
-                <button type="button" className={group.spouseGender === 'female' ? 'female' : ''} onClick={() => group.spouseId && openPerson(group.spouseId)}>
-                  <span>{group.spouseName?.trim().charAt(0) || '؟'}</span>
-                  <span><small>الزوجة {spouseGroups.length > 1 ? index + 1 : ''}</small><strong>{group.spouseName}</strong></span>
-                  <i>‹</i>
-                </button>
-                <em>{group.children.length} أبناء</em>
-              </div>
-              {group.children.length ? <div className="household-child-grid">{group.children.map((child) => <button type="button" key={child.id} className={child.gender === 'female' ? 'female' : ''} onClick={() => openPerson(child.id)}>
-                <span>{child.name.trim().charAt(0) || '؟'}</span>
-                <span><strong>{child.name}</strong><small>{child.childCount ? `${child.childCount} أبناء` : 'لا أبناء مسجلون'}</small></span>
-                <i>‹</i>
-              </button>)}</div> : <div className="household-no-children">لا يوجد أبناء مشتركون مسجلون لهذه الزيجة.</div>}
-            </article>)}
+            {spouseGroups.map((group, index) => <HouseholdHouse key={group.key} group={group} title={spouseGroups.length > 1 ? `الزوجة ${ordinals[index] ?? index + 1}` : 'الزوجة'} startsOpen={index === 0} onOpenPerson={openPerson} />)}
           </div>
         </section>
 
         {unassignedGroup && unassignedGroup.children.length > 0 && <section className="household-unassigned-section">
           <div><span>بيانات غير مكتملة</span><h2>الوالد/الوالدة الآخر غير محدد</h2><p>هؤلاء الأبناء مرتبطون برأس الأسرة، لكن البيانات الحالية لا تكفي لإسنادهم إلى زواج محدد. لن يقوم النظام بالتخمين.</p></div>
-          <div className="household-child-grid">{unassignedGroup.children.map((child) => <button type="button" key={child.id} onClick={() => openPerson(child.id)}><span>{child.name.trim().charAt(0) || '؟'}</span><span><strong>{child.name}</strong><small>بحاجة لاستكمال الوالدين</small></span><i>‹</i></button>)}</div>
+          <div className="household-child-grid">{unassignedGroup.children.map((child) => <button type="button" key={child.id} onClick={() => openPerson(child.id)}><Portrait className="house-person" gender={child.gender} name={child.name} /><span><strong>{child.name}</strong><small>بحاجة لاستكمال الوالدين</small></span><i>‹</i></button>)}</div>
         </section>}
 
         <section className="household-profile-note">يُحدّث ملف الأسرة تلقائيًا من الزواج وعلاقات الأب والأم والنسب المعتمدة.</section>

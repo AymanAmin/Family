@@ -1,3 +1,4 @@
+import { setAttr, setClass } from './lib/domWrite'
 import { supabase } from './lib/supabase'
 import './directory-person-photo-fix'
 
@@ -57,44 +58,6 @@ function installDesktopExperienceStyle() {
         font-size: .82rem;
         font-weight: 800;
         line-height: 1.2;
-      }
-    }
-
-    @media (min-width: 761px) {
-      main .section-block.soft {
-        overflow: visible !important;
-      }
-
-      main .section-block.soft .cards-grid.event-grid,
-      main .section-block.soft .event-grid {
-        display: grid !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        align-items: stretch !important;
-        gap: 18px !important;
-        margin: 0 !important;
-        padding: 4px 0 10px !important;
-        overflow: visible !important;
-        scroll-snap-type: none !important;
-      }
-
-      main .section-block.soft .cards-grid.event-grid > .event-card,
-      main .section-block.soft .event-grid > .event-card {
-        width: 100% !important;
-        max-width: none !important;
-        min-width: 0 !important;
-        min-height: 390px !important;
-        flex: none !important;
-        scroll-snap-align: none !important;
-      }
-    }
-
-    @media (min-width: 1100px) {
-      main .section-block.soft .cards-grid.event-grid,
-      main .section-block.soft .event-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        gap: 20px !important;
       }
     }
   `
@@ -171,10 +134,10 @@ function syncDesktopSectionsButton() {
     }
   }
 
-  button.setAttribute('aria-label', 'الأقسام')
-  button.setAttribute('title', 'الأقسام')
+  setAttr(button, 'aria-label', 'الأقسام')
+  setAttr(button, 'title', 'الأقسام')
   const menuActive = new URL(window.location.href).searchParams.get('screen') === 'menu'
-  button.classList.toggle('active', menuActive)
+  setClass(button, 'active', menuActive)
 }
 
 function syncHomeShortcuts() {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type TouchEvent as ReactTouchEvent } from 'react'
+import { Portrait } from './Heritage'
 import { supabase } from '../lib/supabase'
 import { normalizeArabicSearch } from '../lib/arabicSearch'
 import VerifiedBadge from './VerifiedBadge'
@@ -200,7 +201,7 @@ export default function PeoplePicker({ label, value, onChange, excludeId, requir
       <div className={`people-picker ${open ? 'open' : ''}`}>
         {selected ? (
           <div className="people-picker-selected">
-            <span className="people-picker-avatar">{selected.full_name.charAt(0)}</span>
+            <Portrait className="people-picker-avatar" gender={selected.gender} name={selected.full_name} />
             <span><span className="verified-name-line"><strong>{selected.full_name}</strong>{selected.is_verified && <VerifiedBadge compact />}</span><small>{selected.gender === 'female' ? 'أنثى' : selected.gender === 'male' ? 'ذكر' : 'غير محدد'}{selected.birth_year ? ` · ${selected.birth_year}` : ''}</small></span>
             <button type="button" onClick={clear} aria-label="إزالة الاختيار">×</button>
           </div>
@@ -241,7 +242,7 @@ export default function PeoplePicker({ label, value, onChange, excludeId, requir
                 key={person.id}
                 onClick={(event) => chooseFromClick(event, person)}
               >
-                <span className="people-picker-avatar">{person.full_name.charAt(0)}</span>
+                <Portrait className="people-picker-avatar" gender={person.gender} name={person.full_name} />
                 <span><span className="verified-name-line"><strong>{person.full_name}</strong>{person.is_verified && <VerifiedBadge compact />}</span><small>{person.birth_year || 'سنة الميلاد غير محددة'}</small></span>
               </button>
             )) : <div className="people-picker-state">لا توجد نتيجة مطابقة لهذا الاسم.</div>}

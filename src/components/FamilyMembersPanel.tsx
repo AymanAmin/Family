@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { Portrait } from './Heritage'
 import { supabase } from '../lib/supabase'
 
-type Person = { id: string; full_name: string; birth_year: number | null; is_deceased: boolean }
+type Person = { id: string; full_name: string; gender?: string | null; birth_year: number | null; is_deceased: boolean }
 type RelatedPerson = Person | Person[] | null
 
 type Props = {
@@ -46,7 +47,7 @@ export default function FamilyMembersPanel({ familyId, onOpenPerson }: Props) {
       setLoading(true)
       const { data, error, count: exactCount } = await supabase
         .from('person_family_memberships')
-        .select('id,person_id,membership_type,is_primary,person:people!person_family_memberships_person_id_fkey(id,full_name,birth_year,is_deceased)', { count: 'exact' })
+        .select('id,person_id,membership_type,is_primary,person:people!person_family_memberships_person_id_fkey(id,full_name,gender,birth_year,is_deceased)', { count: 'exact' })
         .eq('family_id', familyId)
         .eq('status', 'approved')
         .order('is_primary', { ascending: false })
@@ -76,7 +77,7 @@ export default function FamilyMembersPanel({ familyId, onOpenPerson }: Props) {
     const to = from + PAGE_SIZE - 1
     const { data, error, count: exactCount } = await supabase
       .from('person_family_memberships')
-      .select('id,person_id,membership_type,is_primary,person:people!person_family_memberships_person_id_fkey(id,full_name,birth_year,is_deceased)', { count: 'exact' })
+      .select('id,person_id,membership_type,is_primary,person:people!person_family_memberships_person_id_fkey(id,full_name,gender,birth_year,is_deceased)', { count: 'exact' })
       .eq('family_id', familyId)
       .eq('status', 'approved')
       .order('is_primary', { ascending: false })
@@ -107,7 +108,7 @@ export default function FamilyMembersPanel({ familyId, onOpenPerson }: Props) {
         const person = onePerson(membership.person ?? null)
         if (!person) return null
         return <button className="family-member-card" type="button" key={membership.id} onClick={() => onOpenPerson(person.id)}>
-          <span className="family-member-avatar">{person.full_name[0]}</span>
+          <Portrait className="family-member-avatar" gender={person.gender} name={person.full_name} />
           <span className="family-member-copy"><strong>{person.full_name}</strong><small>{labels[membership.membership_type] || membership.membership_type}{membership.is_primary ? ' · أساسية' : ''}{person.birth_year ? ` · ${person.birth_year}` : ''}{person.is_deceased ? ' · متوفى' : ''}</small></span>
           <span className="family-member-arrow" aria-hidden="true">‹</span>
         </button>

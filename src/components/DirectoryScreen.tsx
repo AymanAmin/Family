@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { HeritageIcon, Portrait } from './Heritage'
+import HouseCard from './HouseCard'
 import { supabase } from '../lib/supabase'
+import { childrenCount, wivesCount } from '../lib/arabicText'
 import VerifiedBadge from './VerifiedBadge'
 
 type RelatedFamily = { name?: string } | { name?: string }[] | null
@@ -87,20 +90,6 @@ function normalizeHousehold(item: Record<string, unknown>): DirectoryHousehold {
   }
 }
 
-function displayLineage(value: string | null) {
-  if (!value) return ''
-  return value.replace(/^عائلة\s+/, 'نسب ')
-}
-
-function DirectoryPersonIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
-      <circle cx="12" cy="8.2" r="4.2" />
-      <path d="M3.8 20.5c.5-4.6 3.6-7 8.2-7s7.7 2.4 8.2 7z" />
-    </svg>
-  )
-}
-
 function PhotoFilterIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
@@ -111,13 +100,13 @@ function PhotoFilterIcon() {
 }
 
 function PersonCard({ item, onOpen }: { item: DirectoryPerson; onOpen: (item: DirectoryPerson) => void }) {
-  const meta = [item.birth_year ? `مواليد ${item.birth_year}` : '', item.is_deceased ? (item.gender === 'female' ? 'متوفاة' : 'متوفى') : '', item.description || ''].filter(Boolean).slice(0, 2).join(' · ')
+  const meta = item.is_deceased ? (item.gender === 'female' ? 'رحمها الله' : 'رحمه الله') : item.birth_year ? `مواليد ${item.birth_year}` : ''
   return (
     <button className="directory-person-card" type="button" onClick={() => onOpen(item)}>
-      <span className={`directory-avatar ${item.gender === 'female' ? 'female' : ''}`}><DirectoryPersonIcon /></span>
+      <Portrait className="directory-avatar" gender={item.gender} name={item.full_name} />
       <span className="directory-card-copy">
         <span className="verified-name-line"><strong>{item.full_name}</strong>{item.is_verified && <VerifiedBadge compact />}</span>
-        <small>{meta || 'ملف شخص'}</small>
+        {meta && <small>{meta}</small>}
       </span>
       <span className="directory-arrow" aria-hidden="true">‹</span>
     </button>
@@ -125,18 +114,8 @@ function PersonCard({ item, onOpen }: { item: DirectoryPerson; onOpen: (item: Di
 }
 
 function HouseholdCard({ item, onOpen }: { item: DirectoryHousehold; onOpen: (item: DirectoryHousehold) => void }) {
-  const spouseLabel = item.spouse_count === 1 ? item.spouse_names[0] || 'زوجة واحدة' : `${item.spouse_count} زوجات`
-  const lineage = item.branch_name || displayLineage(item.lineage_name)
-  return (
-    <button className="directory-family-card household-directory-card" type="button" onClick={() => onOpen(item)}>
-      <span className="directory-family-mark">{item.husband_name.trim().charAt(0) || 'أ'}</span>
-      <span className="directory-card-copy">
-        <strong>{item.display_name}</strong>
-        <small>{spouseLabel} · {item.child_count} أبناء{lineage ? ` · ${lineage}` : ''}</small>
-      </span>
-      <span className="directory-arrow" aria-hidden="true">‹</span>
-    </button>
-  )
+  const counts = [item.spouse_count > 1 ? wivesCount(item.spouse_count) : '', childrenCount(item.child_count)].filter(Boolean).join(' · ')
+  return <HouseCard householdId={item.household_id} husbandId={item.husband_person_id} title={item.display_name} husbandName={item.husband_name} subtitle={counts} onOpen={() => onOpen(item)} />
 }
 
 function hasNextPage(receivedLength: number, count: number | null, from: number) {
@@ -360,7 +339,7 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
           <p>اكتب الاسم أو جزءًا منه، ثم اختر من النتائج.</p>
         </div>
         <form className="directory-search-box" onSubmit={submit} role="search">
-          <span className="directory-search-icon" aria-hidden="true">⌕</span>
+          <span className="directory-search-icon"><HeritageIcon name="search" /></span>
           <input value={term} onChange={(event) => updateTerm(event.target.value)} placeholder="ابحث باسم شخص أو أسرة…" autoComplete="off" enterKeyHint="search" aria-label="البحث في دليل الأشخاص والأسر" />
           {term && <button className="directory-clear" type="button" onClick={clearSearch} aria-label="مسح البحث">×</button>}
           <button className="directory-search-submit" type="submit" disabled={waitingForSecondCharacter}>بحث</button>
@@ -397,8 +376,8 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
 
           {showHouseholds && (
             <section className="directory-result-section family-results household-results">
-              <header><div><span>الأسر</span><h2>{submittedTerm ? 'الأسر المطابقة' : 'أسر القرية'}</h2></div>{householdCount != null && <strong>{householdCount}</strong>}</header>
-              {households.length ? <div className="directory-family-grid">{households.map((item) => <HouseholdCard key={item.household_id} item={item} onOpen={openHousehold} />)}</div> : <div className="directory-empty">لا توجد أسر مطابقة.</div>}
+              <header><div><span>الأسر</span><h2>{submittedTerm ? 'الأسر المطابقة' : 'أسر البلد'}</h2></div>{householdCount != null && <strong>{householdCount}</strong>}</header>
+              {households.length ? <div className="house-village">{households.map((item) => <HouseholdCard key={item.household_id} item={item} onOpen={openHousehold} />)}</div> : <div className="directory-empty">لا توجد أسر مطابقة.</div>}
               {householdHasMore && <button className="directory-more" type="button" disabled={loadingMore === 'families'} onClick={() => void loadMore('families')}>{loadingMore === 'families' ? 'جارٍ تحميل المزيد…' : 'عرض المزيد من الأسر'}</button>}
             </section>
           )}

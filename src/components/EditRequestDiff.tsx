@@ -96,7 +96,7 @@ export default function EditRequestDiff({ requestId, open }: Props) {
 
   return (
     <section className="edit-request-diff">
-      <header><div><span>مقدم الطلب</span><strong>{details.requester_name}</strong></div><small>{new Intl.DateTimeFormat('ar-SA', { dateStyle: 'medium' }).format(new Date(details.created_at))}</small></header>
+      <header><div><span>مقدم الطلب</span><strong>{details.requester_name}</strong></div><small>{new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { dateStyle: 'medium' }).format(new Date(details.created_at))}</small></header>
       <div className="edit-diff-columns"><span>الحقل</span><span>الحالي</span><span>المقترح</span></div>
       <div className="edit-diff-rows">
         {changedKeys.map((key) => {

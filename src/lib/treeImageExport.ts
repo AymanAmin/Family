@@ -116,7 +116,7 @@ function renderCardsSection(title: string, nodes: ShareNode[], y: number, accent
 }
 
 function shell(subtitle: string, subject: string, content: string, height: number) {
-  const date = new Intl.DateTimeFormat('ar-SA', { dateStyle: 'long' }).format(new Date())
+  const date = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { dateStyle: 'long' }).format(new Date())
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}">
     <rect width="100%" height="100%" fill="${PAPER}"/>
     <circle cx="${WIDTH / 2}" cy="68" r="31" fill="${TEAL_LIGHT}" stroke="#ccdce4" stroke-width="2"/>

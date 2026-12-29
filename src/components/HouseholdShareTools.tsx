@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { childrenCount } from '../lib/arabicText'
 import '../household-profile-share.css'
 
 type ShareChild = { name: string }
@@ -135,7 +136,7 @@ function drawSpouseGroup(ctx: CanvasRenderingContext2D, group: ShareGroup, index
   ctx.textAlign = 'center'
   ctx.fillStyle = group.unassigned ? '#865636' : '#3b5c6d'
   setFont(ctx, 800, 16)
-  ctx.fillText(`${children.length} أبناء`, x + 83.5, y + 49)
+  ctx.fillText(childrenCount(children.length), x + 83.5, y + 49)
   ctx.textAlign = 'right'
 
   if (children.length) {

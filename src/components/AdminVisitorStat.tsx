@@ -95,10 +95,10 @@ export default function AdminVisitorStat() {
 
   return createPortal(
     <div className="service-tile stat-service-tile admin-visitor-stat" role="status" aria-label={`عدد الزوار ${stats.unique_visitors}`}>
-      <span className="service-icon">{stats.unique_visitors.toLocaleString('ar-SA')}</span>
+      <span className="service-icon">{stats.unique_visitors.toLocaleString('en-US')}</span>
       <span>
         <strong>الزوار</strong>
-        <small>{stats.total_views.toLocaleString('ar-SA')} مشاهدة · {stats.visitors_24h.toLocaleString('ar-SA')} خلال ٢٤ ساعة</small>
+        <small>{stats.total_views.toLocaleString('en-US')} مشاهدة · {stats.visitors_24h.toLocaleString('en-US')} خلال ٢٤ ساعة</small>
       </span>
     </div>,
     target,

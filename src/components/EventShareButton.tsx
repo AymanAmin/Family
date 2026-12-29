@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { HeritageIcon } from './Heritage'
 
 type EventShareData = {
   id: string
@@ -681,7 +682,7 @@ export default function EventShareButton({ event, compact = false }: Props) {
 
   return <div className={`event-share-wrap ${compact ? 'compact' : ''}`}>
     <button className="event-share-button" type="button" disabled={busy} onClick={() => void share()} aria-label="مشاركة المناسبة كصورة للواتساب">
-      <span aria-hidden="true">↗</span><b>{busy ? 'جارٍ تجهيز الصورة…' : compact ? 'مشاركة' : 'مشاركة كصورة'}</b><small>واتساب</small>
+      <HeritageIcon name="share" /><b>{busy ? 'جارٍ تجهيز الصورة…' : compact ? 'مشاركة' : 'مشاركة كصورة'}</b><small>واتساب</small>
     </button>
     {message && !compact && <span className="event-share-message" role="status">{message}</span>}
   </div>

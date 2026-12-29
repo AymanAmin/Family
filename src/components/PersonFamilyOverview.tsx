@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { Portrait } from './Heritage'
 import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
 import DuplicatePersonCheck from './DuplicatePersonCheck'
 import PeoplePicker from './PeoplePicker'
-import LineageSummaryCard from './LineageSummaryCard'
 
 type Gender = 'male' | 'female' | null
 type RelationSlot = 'father' | 'mother' | 'husband' | 'wife' | 'son' | 'daughter' | 'brother' | 'sister'
@@ -193,8 +193,8 @@ export default function PersonFamilyOverview({ personId, personName, personGende
   }
 
   function PersonChip({ row }: { row: KinshipRow }) {
-    return <button className="family-overview-person" type="button" onClick={() => onOpenPerson(row.related_person_id)}>
-      <span className={row.gender === 'female' ? 'female' : ''}>{row.full_name.trim().charAt(0) || '؟'}</span>
+    return <button className="family-overview-person" type="button" data-person-id={row.related_person_id} onClick={() => onOpenPerson(row.related_person_id)}>
+      <Portrait className="family-overview-avatar" gender={row.gender} name={row.full_name} />
       <strong>{row.full_name}</strong>
       {row.is_inferred && <small title="مستنتجة من النسب">✦</small>}
     </button>
@@ -237,8 +237,6 @@ export default function PersonFamilyOverview({ personId, personName, personGende
       <div><span className="eyebrow">الأسرة والنسب</span><h2>الأسرة المباشرة</h2><p>الوالدان والزواج والأبناء والإخوة.</p></div>
       <span className="family-overview-count">{rows.length}</span>
     </header>
-
-    <LineageSummaryCard personId={personId} personName={personName} onOpenPerson={onOpenPerson} />
 
     {message && <div className="family-overview-message" role="status">{message}</div>}
 

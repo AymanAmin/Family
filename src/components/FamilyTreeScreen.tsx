@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { Portrait } from './Heritage'
 import { supabase } from '../lib/supabase'
+import { relationSentence, shortName, stepsCount } from '../lib/arabicText'
 import PeoplePicker from './PeoplePicker'
 import KinshipNetwork from './KinshipNetwork'
 import LineageSummaryCard from './LineageSummaryCard'
@@ -41,6 +43,21 @@ type KinshipResult = {
   from_known_ancestor_depth: number
   to_known_ancestor_depth: number
   path: PathRow[] | null
+}
+
+function KinshipHeadline({ result }: { result: KinshipResult }) {
+  const from = shortName(result.from_name)
+  const to = shortName(result.to_name)
+  const sentence = result.data_status === 'insufficient' ? null : relationSentence(result.relationship_label, from)
+  return (
+    <div className="kinship-headline">
+      <p>{sentence ? <><b>{to}</b> <strong>{sentence}</strong></> : <><b>{to}</b> بالنسبة إلى <b>{from}</b> <strong>{result.relationship_label}</strong></>}</p>
+      <div className="kinship-engine-badges">
+        <span className="primary">{result.is_blood_relation ? 'قرابة نسب' : result.via_marriage ? 'قرابة زواج' : 'صلة مسجلة'}</span>
+        {result.common_ancestor_name && <span>{commonAncestorLabel(result)}: {result.common_ancestor_name}</span>}
+      </div>
+    </div>
+  )
 }
 
 type Props = {
@@ -117,6 +134,7 @@ export default function FamilyTreeScreen({ initialPersonId, onOpenPerson, onAddP
 
   useEffect(() => () => {
     pathRequestRef.current += 1
+    sharedAutoStartedRef.current = false
   }, [])
 
   useEffect(() => {
@@ -228,9 +246,6 @@ export default function FamilyTreeScreen({ initialPersonId, onOpenPerson, onAddP
     void discoverPath()
   }, [mode, fromId, toId])
 
-  const pathFromName = kinshipResult?.from_name || path[0]?.full_name || ''
-  const pathToName = kinshipResult?.to_name || path[path.length - 1]?.full_name || ''
-  const pathTitle = pathFromName && pathToName ? `${pathFromName} ← ${pathToName}` : ''
 
   return (
     <section className="family-tree-page">
@@ -258,7 +273,7 @@ export default function FamilyTreeScreen({ initialPersonId, onOpenPerson, onAddP
             {focusLoading && <div className="tree-inline-loading">جارٍ تجهيز الشجرة…</div>}
             {focus && !focusLoading && (
               <div className="tree-focus-summary">
-                <span className={`tree-focus-avatar ${focus.gender === 'female' ? 'female' : ''}`}>{focus.full_name.trim().charAt(0) || '؟'}</span>
+                <Portrait className="tree-focus-avatar" gender={focus.gender} name={focus.full_name} />
                 <div><strong>{focus.full_name}</strong><small>{familyName(focus.families) || 'العائلة غير محددة'}{focus.birth_year ? ` · ${focus.birth_year}` : ''}</small></div>
                 <div className="tree-focus-actions">
                   <button type="button" className="tree-add-person" onClick={() => onAddPerson(focus.id)}>＋ فرد</button>
@@ -268,22 +283,22 @@ export default function FamilyTreeScreen({ initialPersonId, onOpenPerson, onAddP
             )}
           </section>
 
-          {focus && !focusLoading && <LineageSummaryCard compact personId={focus.id} personName={focus.full_name} onOpenPerson={onOpenPerson} />}
-
           {focus ? (
-            <KinshipNetwork personId={focus.id} personName={focus.full_name} onOpenPerson={onOpenPerson} onAddRelation={() => onAddRelation(focus.id)} />
+            <KinshipNetwork personGender={focus.gender} personId={focus.id} personName={focus.full_name} onOpenPerson={onOpenPerson} onAddRelation={() => onAddRelation(focus.id)} />
           ) : (
             <section className="tree-empty-stage">
               <div className="tree-empty-visual" aria-hidden="true"><span className="root">؟</span><span className="node n1" /><span className="node n2" /><span className="node n3" /><span className="node n4" /></div>
               <strong>اختر شخصًا لتبدأ الشجرة</strong>
-              <p>لن نحمل أي علاقات قبل اختيار الشخص، للحفاظ على سرعة التطبيق حتى مع قاعدة بيانات كبيرة.</p>
+              <p>اكتب الاسم في الأعلى، ثم اختره من القائمة.</p>
             </section>
           )}
+
+          {focus && !focusLoading && <LineageSummaryCard compact personId={focus.id} personName={focus.full_name} onOpenPerson={onOpenPerson} />}
         </div>
       ) : (
         <div className="kinship-path-workspace">
           <section className="path-picker-card">
-            <div className="tree-card-heading"><div><span>محرك القرابة</span><h2>ما صلة فلان بفلان؟</h2></div></div>
+            <div className="tree-card-heading"><div><h2>ما صلة فلان بفلان؟</h2></div></div>
             <div className="path-pickers">
               <PeoplePicker searchMode="broad" label="من" value={fromId} onChange={(id) => { clearPathResult(); setFromId(id) }} excludeId={toId || undefined} required />
               <span className="path-switch" aria-hidden="true">↔</span>
@@ -294,18 +309,7 @@ export default function FamilyTreeScreen({ initialPersonId, onOpenPerson, onAddP
 
           {kinshipResult && (
             <section className={`kinship-engine-card ${kinshipResult.data_status}`} aria-label="نتيجة صلة القرابة">
-              <div className="kinship-engine-head">
-                <div><small>صلة {kinshipResult.to_name} بالنسبة إلى {kinshipResult.from_name}</small><strong>{kinshipResult.relationship_label}</strong></div>
-                <span className="kinship-engine-direction">{kinshipResult.data_status === 'insufficient' ? 'غير محسوم' : `${kinshipResult.degree ?? 0} درجات`}</span>
-              </div>
-
-              <div className="kinship-engine-badges">
-                <span className="primary">{kinshipResult.is_blood_relation ? 'نسب' : kinshipResult.via_marriage ? 'مصاهرة' : 'صلة مسجلة'}</span>
-                <span>{confidenceLabel(kinshipResult.confidence)}</span>
-                {kinshipResult.common_ancestor_name && <span>{commonAncestorLabel(kinshipResult)}: {kinshipResult.common_ancestor_name}</span>}
-              </div>
-
-              <p className="kinship-engine-detail">{kinshipResult.relationship_detail}</p>
+              <KinshipHeadline result={kinshipResult} />
 
               {kinshipResult.data_status === 'insufficient' && (
                 <>
@@ -322,9 +326,9 @@ export default function FamilyTreeScreen({ initialPersonId, onOpenPerson, onAddP
           {path.length > 0 && (
             <section className="path-result-card">
               <header>
-                <div><span>{kinshipResult ? 'المسار الذي أثبت النتيجة' : 'أقصر مسار موثق'}</span><h3>{pathTitle}</h3></div>
+                <div><h3>الطريق بينهما</h3></div>
                 <div className="path-result-actions">
-                  <b>{Math.max(0, path.length - 1)} درجات</b>
+                  <b>{stepsCount(Math.max(0, path.length - 1))}</b>
                   {kinshipResult && <KinshipPathImageShare
                     fromPersonId={kinshipResult.from_person_id}
                     toPersonId={kinshipResult.to_person_id}
@@ -341,7 +345,6 @@ export default function FamilyTreeScreen({ initialPersonId, onOpenPerson, onAddP
               </header>
 
               <KinshipPathGraph path={path} fromPersonId={fromId} toPersonId={toId} onOpenPerson={onOpenPerson} />
-              <p className="path-footnote">المخطط يرتب الأشخاص بحسب الأجيال ويُظهر الزواج والإخوة والتفرعات بصريًا. النتيجة مبنية على العلاقات المعتمدة حاليًا وتتحدث تلقائيًا كلما أضيف أب أو أم أو زواج جديد.</p>
             </section>
           )}
 

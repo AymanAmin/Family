@@ -1,5 +1,7 @@
 import './add-action-menu.css'
+import { setAttr, setClass } from './lib/domWrite'
 import './mobile-sections-nav'
+import { heritageSvg } from './lib/heritage'
 
 type AddMode = 'family' | 'person' | 'event' | 'relationship'
 
@@ -17,25 +19,25 @@ const modeMeta: Record<AddMode, { label: string; title: string; description: str
     label: 'شخص جديد',
     title: 'إضافة شخص',
     description: 'أنشئ ملف شخص جديد وأكمل بياناته وصلته بالعائلة.',
-    icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="4"/><path d="M8 26c.8-5.2 3.5-8 8-8s7.2 2.8 8 8"/></svg>',
+    icon: heritageSvg('person'),
   },
   family: {
     label: 'عائلة جديدة',
     title: 'إضافة عائلة',
     description: 'أنشئ سجل عائلة جديد ليظهر في دليل الأسر بعد الاعتماد.',
-    icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="10" cy="11" r="3.4"/><circle cx="22" cy="11" r="3.4"/><path d="M4.5 25c.7-4.6 2.6-7 5.5-7s4.8 2.4 5.5 7M16.5 25c.7-4.3 2.5-6.6 5.5-6.6s4.8 2.3 5.5 6.6"/></svg>',
+    icon: heritageSvg('families'),
   },
   event: {
     label: 'مناسبة جديدة',
     title: 'إضافة مناسبة',
     description: 'أضف خبرًا أو مناسبة عائلية واربطها بالأشخاص والعائلة المعنية.',
-    icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="8" width="20" height="18" rx="4"/><path d="M10 5v6M22 5v6M6 14h20M11 19h4M18 19h3"/></svg>',
+    icon: heritageSvg('news'),
   },
   relationship: {
     label: 'صلة قرابة',
     title: 'إضافة صلة قرابة',
     description: 'اربط شخصين بصلة قرابة مباشرة ليتم توثيق العلاقة داخل الشجرة.',
-    icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="24" cy="9" r="3"/><circle cx="16" cy="24" r="3"/><path d="M10.5 11.5 14.5 21M21.5 11.5 17.5 21M11 9h10"/></svg>',
+    icon: heritageSvg('kinship'),
   },
 }
 
@@ -172,8 +174,8 @@ function activeMode(control: HTMLElement): AddMode {
 }
 
 function forceStandaloneShell(section: HTMLElement, control: HTMLElement, mode: AddMode) {
-  section.classList.add('add-standalone-screen')
-  section.dataset.addStandaloneMode = mode
+  setClass(section, 'add-standalone-screen', true)
+  setAttr(section, 'data-add-standalone-mode', mode)
   control.style.setProperty('display', 'none', 'important')
 
   const pageHeading = section.querySelector<HTMLElement>(':scope > .page-heading')

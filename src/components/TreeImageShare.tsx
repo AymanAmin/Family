@@ -198,7 +198,7 @@ export default function TreeImageShare() {
             <div>
               <span>جاهزة للمشاركة</span>
               <h2 id="tree-share-preview-title">{preview.mode === 'lineage' ? 'صورة هيكل النسب' : 'صورة شبكة العلاقات'}</h2>
-              <p>شجرة عائلة {preview.personName} · PNG بجودة {preview.width.toLocaleString('ar-SA')} × {preview.height.toLocaleString('ar-SA')}</p>
+              <p>شجرة عائلة {preview.personName} · PNG بجودة {preview.width.toLocaleString('en-US')} × {preview.height.toLocaleString('en-US')}</p>
             </div>
             <button type="button" className="tree-image-share-close" onClick={closePreview} aria-label="إغلاق">×</button>
           </header>

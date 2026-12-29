@@ -6,12 +6,17 @@ import PersonFamilyMemberships from './components/PersonFamilyMemberships'
 import PeoplePicker from './components/PeoplePicker'
 import EventPeopleFields, { eventParticipantPayload, eventParticipantsRequired } from './components/EventPeopleFields'
 import { PersonVerifiedBadge } from './components/VerifiedBadge'
-import EventShareButton from './components/EventShareButton'
 import NubianScene from './components/NubianScene'
+import PersonEvents from './components/PersonEvents'
+import AppearanceSetting from './components/AppearanceSetting'
+import NewsStory, { type Story } from './components/NewsStory'
+import GazetteMasthead from './components/GazetteMasthead'
+import { HeritageIcon, Portrait } from './components/Heritage'
 import ModerationRequestDetails from './components/ModerationRequestDetails'
 
 const DirectoryScreen = lazy(() => import('./components/DirectoryScreen'))
 const NewsScreen = lazy(() => import('./components/NewsScreen'))
+const LineageSummaryCard = lazy(() => import('./components/LineageSummaryCard'))
 const KinshipNetwork = lazy(() => import('./components/KinshipNetwork'))
 const FamilyMembersPanel = lazy(() => import('./components/FamilyMembersPanel'))
 const PersonFamilyOverview = lazy(() => import('./components/PersonFamilyOverview'))
@@ -27,7 +32,6 @@ const RelationshipChangeQueue = lazy(() => import('./components/RelationshipChan
 const FamilyPicker = lazy(() => import('./components/FamilyPicker'))
 import './details.css'
 import './nasab-inspired.css'
-import './event-card-themes.css'
 
 type AuthMode = 'signin' | 'signup' | 'forgot' | 'recovery'
 type View = 'home' | 'news' | 'search' | 'tree' | 'add' | 'admin' | 'person' | 'family' | 'account'
@@ -206,9 +210,17 @@ function personId(value: RelatedPerson): string {
   return value.id ?? ''
 }
 
+function toStory(item: CommunityEvent): Story {
+  return {
+    id: item.id, event_type: item.event_type, title: item.title, description: item.description, event_date: item.event_date,
+    location_name: item.location_name, family_id: item.family_id, family_name: familyName(item.families) || null, created_by: item.created_by,
+    people: (item.mentions ?? []).map((mention) => ({ id: personId(mention.people), name: personName(mention.people) })).filter((person) => person.name),
+  }
+}
+
 function formatDate(value: string | null | undefined): string {
   if (!value) return 'غير محدد'
-  return new Intl.DateTimeFormat('ar-SA', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(value))
+  return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(value))
 }
 
 function friendlyError(message: string): string {
@@ -255,6 +267,7 @@ function App() {
   const [authMode, setAuthMode] = useState<AuthMode>('signin')
   const [addMode, setAddMode] = useState<AddMode>('family')
   const [adminTab, setAdminTab] = useState<AdminTab>('requests')
+  const [personTab, setPersonTab] = useState<'family' | 'lineage' | 'news'>('family')
   const [message, setMessage] = useState('')
   const [messageTone, setMessageTone] = useState<MessageTone>('info')
   const [busy, setBusy] = useState(false)
@@ -980,6 +993,7 @@ function App() {
     item: Person,
     options: { restore?: boolean; scrollY?: number; cachedRelationships?: PersonRelationship[] } = {},
   ) {
+    if (item.id !== selectedPerson?.id) setPersonTab('family')
     rememberCurrentScroll()
     setSelectedPerson(item)
     setView('person')
@@ -1155,7 +1169,7 @@ function App() {
         )}
         <button className="brand" type="button" onClick={() => navigateFresh('home')}>
           <span className="brand-mark">ص</span>
-          <span><strong>صلة القرابة</strong><small>سجل أهل القرية</small></span>
+          <span><strong>صلة القرابة</strong><small>سجل أهل البلد</small></span>
         </button>
         <nav className="desktop-nav">
           <button onClick={() => navigateFresh('home')} className={view === 'home' ? 'active' : ''}>الرئيسية</button>
@@ -1177,11 +1191,11 @@ function App() {
       </header>
 
       <nav className="mobile-bottom-nav" aria-label="التنقل الرئيسي">
-        <button type="button" onClick={() => navigateFresh('home')} className={view === 'home' ? 'active' : ''}><span className="mobile-nav-icon">⌂</span><span>الرئيسية</span></button>
-        <button type="button" onClick={() => navigateFresh('search', { directoryTerm: '', directoryTab: 'all' })} className={view === 'search' ? 'active' : ''}><span className="mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>الأفراد</span></button>
-        <button type="button" onClick={() => requireAccount() && navigateFresh('add')} className={view === 'add' ? 'active add-nav-action' : 'add-nav-action'}><span className="mobile-nav-icon">＋</span><span>إضافة</span></button>
-        <button type="button" onClick={() => navigateFresh('tree')} className={view === 'tree' ? 'active' : ''}><span className="mobile-nav-icon">⌘</span><span>الشجرة</span></button>
-        {canModerate ? <button type="button" onClick={() => navigateFresh('admin')} className={view === 'admin' ? 'active' : ''}><span className="mobile-nav-icon">▦</span><span>الإدارة</span></button> : <button type="button" onClick={() => { if (session) navigateFresh('account'); else { navigateFresh('home'); window.setTimeout(() => document.getElementById('auth-panel')?.scrollIntoView({ behavior: 'smooth' }), 60) } }} className={view === 'account' ? 'active' : ''}><span className="mobile-nav-icon">◉</span><span>{session ? 'حسابي' : 'دخول'}</span></button>}
+        <button type="button" onClick={() => navigateFresh('home')} className={view === 'home' ? 'active' : ''}><span className="mobile-nav-icon"><HeritageIcon name="home" /></span><span>الرئيسية</span></button>
+        <button type="button" onClick={() => navigateFresh('search', { directoryTerm: '', directoryTab: 'all' })} className={view === 'search' ? 'active' : ''}><span className="mobile-nav-icon"><HeritageIcon name="people" /></span><span>الأفراد</span></button>
+        <button type="button" onClick={() => requireAccount() && navigateFresh('add')} className={view === 'add' ? 'active add-nav-action' : 'add-nav-action'}><span className="mobile-nav-icon"><HeritageIcon name="add" /></span><span>إضافة</span></button>
+        <button type="button" onClick={() => navigateFresh('tree')} className={view === 'tree' ? 'active' : ''}><span className="mobile-nav-icon"><HeritageIcon name="tree" /></span><span>الشجرة</span></button>
+        {canModerate ? <button type="button" onClick={() => navigateFresh('admin')} className={view === 'admin' ? 'active' : ''}><span className="mobile-nav-icon"><HeritageIcon name="sections" /></span><span>الإدارة</span></button> : <button type="button" onClick={() => { if (session) navigateFresh('account'); else { navigateFresh('home'); window.setTimeout(() => document.getElementById('auth-panel')?.scrollIntoView({ behavior: 'smooth' }), 60) } }} className={view === 'account' ? 'active' : ''}><span className="mobile-nav-icon"><HeritageIcon name="sections" /></span><span>{session ? 'حسابي' : 'دخول'}</span></button>}
       </nav>
 
       {message && <div className={`global-message ${messageTone}`} role="status"><span>{message}</span><button onClick={() => setMessage('')}>×</button></div>}
@@ -1203,7 +1217,7 @@ function App() {
 
             <section className="hero-panel home-search-hero" aria-label="البحث في دليل الأهالي">
               <div className="hero-copy">
-                <p className="home-greeting"><strong>{session ? `أهلًا ${userName}` : 'أهلًا بك'}</strong><span>ابحث عن أهلك، وتابع أخبار القرية</span></p>
+                <p className="home-greeting"><strong>{session ? `أهلًا ${userName}` : 'أهلًا بك'}</strong><span>ابحث عن أهلك، وتابع أخبار البلد</span></p>
                 <form className="search-bar home-search-bar" onSubmit={runSearch}>
                   <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="ابحث باسم شخص أو أسرة" aria-label="ابحث باسم شخص أو أسرة" />
                   <button className="primary" type="submit">بحث</button>
@@ -1214,7 +1228,7 @@ function App() {
 
             <section className="nasab-dashboard">
               <div className="app-services unified-home-stats" aria-label="اختصارات وإحصائيات المنصة">
-                <button className="service-tile stat-service-tile" type="button" onClick={() => navigateFresh('search', { directoryTerm: '', directoryTab: 'families' })}><span className="service-icon">{platformStats?.approved_families ?? '—'}</span><span><strong>الأسر</strong><small>أسر القرية</small></span></button>
+                <button className="service-tile stat-service-tile" type="button" onClick={() => navigateFresh('search', { directoryTerm: '', directoryTab: 'families' })}><span className="service-icon">{platformStats?.approved_families ?? '—'}</span><span><strong>الأسر</strong><small>أسر البلد</small></span></button>
                 <button className="service-tile stat-service-tile" type="button" onClick={() => navigateFresh('search', { directoryTerm: '', directoryTab: 'people' })}><span className="service-icon">{platformStats?.approved_people ?? '—'}</span><span><strong>الأفراد</strong><small>ملفات الأشخاص الموثقة</small></span></button>
                 <button className="service-tile stat-service-tile" type="button" onClick={() => navigateFresh('news')}><span className="service-icon">{platformStats?.approved_events ?? '—'}</span><span><strong>المناسبات</strong><small>الأخبار والمناسبات المنشورة</small></span></button>
                 <button className="service-tile" type="button" onClick={() => navigateFresh('tree')}><span className="service-icon">ش</span><span><strong>شجرة العائلة</strong><small>استكشف القرابة ومسارات النسب</small></span></button>
@@ -1223,35 +1237,23 @@ function App() {
               </div>
 
               <button className="family-welcome-card compact-family-welcome home-tree-card" type="button" onClick={() => navigateFresh('tree')}>
-                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="5" r="2.6" /><circle cx="5" cy="18.5" r="2.6" /><circle cx="19" cy="18.5" r="2.6" /><path d="M12 7.6v4.2M5 15.9v-1.6a2.5 2.5 0 0 1 2.5-2.5h9a2.5 2.5 0 0 1 2.5 2.5v1.6" /></svg>
+                <HeritageIcon name="tree" />
                 <span><strong>شجرة النسب</strong><small>أجدادك وفروع عائلتك</small></span>
               </button>
             </section>
 
-            <section className="section-block soft">
-              <div className="section-title"><div><span className="eyebrow">آخر الأخبار</span><h2>أخبار القرية</h2></div><button className="text-link" type="button" onClick={() => navigateFresh('news')}>كل الأخبار</button></div>
-              {approvedEvents.length ? (
-                <div className="cards-grid event-grid">
-                  {approvedEvents.slice(0, 6).map((item) => (
-                    <article className={`event-card event-type-${item.event_type}`} key={item.id}>
-                      <div className="event-top"><span>{eventLabels[item.event_type] || item.event_type}</span><time>{formatDate(item.event_date)}</time></div>
-                      <h3>{item.title}</h3>
-                      <p>{item.description || 'لا توجد تفاصيل إضافية.'}</p>
-                      {item.mentions?.length ? <div className="event-mention-chips">{item.mentions.map((mention) => {
-                        const id = personId(mention.people)
-                        const name = personName(mention.people)
-                        return name ? <button className="event-mention-chip" type="button" key={`${item.id}-${id}-${mention.participant_role}`} onClick={() => id && void openPersonById(id)}>@ {name}</button> : null
-                      })}</div> : null}
-                      <small>{item.location_name || familyName(item.families) || 'المكان غير محدد'}</small>
-                      <EventShareButton compact event={{ id: item.id, event_type: item.event_type, title: item.title, description: item.description, event_date: item.event_date, location_name: item.location_name, family_name: familyName(item.families) || null, people: (item.mentions ?? []).map((mention) => personName(mention.people)).filter(Boolean) }} />
-                      <RecordEditButton entityType="events" recordId={item.id} createdBy={item.created_by} sessionUserId={session?.user.id} isAdmin={isAdmin} initialData={{ event_type: item.event_type, title: item.title, family_id: item.family_id, event_date: item.event_date, location_name: item.location_name, description: item.description }} onSaved={loadCommunityData} />
-                    </article>
-                  ))}
+            <section className="section-block gazette gazette-home" aria-label="أخبار البلد">
+              <GazetteMasthead />
+              {approvedEvents.length ? <>
+                {approvedEvents.slice(0, 1).map((item) => <NewsStory key={item.id} variant="lead" story={toStory(item)} sessionUserId={session?.user.id} isAdmin={isAdmin} onOpenPerson={(id) => void openPersonById(id)} onSaved={loadCommunityData} />)}
+                <div className="gazette-briefs">
+                  {approvedEvents.slice(1, 5).map((item) => <NewsStory key={item.id} variant="brief" story={toStory(item)} sessionUserId={session?.user.id} isAdmin={isAdmin} onOpenPerson={(id) => void openPersonById(id)} onOpen={() => navigateFresh('news')} onSaved={loadCommunityData} />)}
                 </div>
-              ) : <div className="empty-state"><strong>لا توجد مناسبات منشورة</strong><span>ستظهر المناسبات هنا بعد اعتمادها.</span></div>}
+                <button className="gazette-more" type="button" onClick={() => navigateFresh('news')}>اقرأ كل الأخبار</button>
+              </> : <div className="empty-state"><strong>لا توجد أخبار منشورة</strong><span>ستظهر الأخبار هنا بعد اعتمادها.</span></div>}
             </section>
 
-            <div className="household-home-anchor" aria-label="أسر القرية" />
+            <div className="household-home-anchor" aria-label="أسر البلد" />
 
 
           </>
@@ -1336,55 +1338,78 @@ function App() {
         {schemaReady && view === 'person' && selectedPerson && (
           <section className="page-section detail-page">
             <button className="back-button" type="button" onClick={() => goBackCached('search')}>→ العودة للدليل</button>
-            <div className="detail-hero">
-              <span className="detail-avatar">{selectedPerson.full_name[0]}</span>
-              <div><span className="eyebrow">ملف شخص</span><div className="person-title-line"><h1>{selectedPerson.full_name}</h1><PersonVerifiedBadge personId={selectedPerson.id} /></div><p>{selectedPerson.description || 'لا توجد نبذة مضافة لهذا الشخص.'}</p></div>
+            <div className={`detail-hero${selectedPerson.is_deceased ? ' is-deceased' : ''}`}>
+              <Portrait className="detail-avatar" gender={selectedPerson.gender} name={selectedPerson.full_name} />
+              <div><span className="eyebrow">ملف شخص</span><div className="person-title-line"><h1>{selectedPerson.full_name}</h1><PersonVerifiedBadge personId={selectedPerson.id} /></div>{selectedPerson.is_deceased && <span className="detail-mercy">{selectedPerson.gender === 'female' ? 'رحمها الله' : 'رحمه الله'}</span>}{selectedPerson.description && <p>{selectedPerson.description}</p>}</div>
               <RecordEditButton entityType="people" recordId={selectedPerson.id} createdBy={selectedPerson.created_by} sessionUserId={session?.user.id} isAdmin={isAdmin} initialData={{ full_name: selectedPerson.full_name, gender: selectedPerson.gender, birth_year: selectedPerson.birth_year, is_deceased: selectedPerson.is_deceased, death_date: selectedPerson.death_date, description: selectedPerson.description }} onSaved={loadCommunityData} />
             </div>
-            <div className="detail-facts">
-              <article><span>العائلة الأساسية</span><strong>{familyName(selectedPerson.families) || 'غير محددة'}</strong></article>
-              <article><span>سنة الميلاد</span><strong>{selectedPerson.birth_year || 'غير محددة'}</strong></article>
-              <article className={selectedPerson.is_deceased ? 'deceased-fact' : 'alive-fact'}><span>الحالة</span><strong>{selectedPerson.is_deceased ? 'متوفى' : 'على قيد الحياة'}</strong>{selectedPerson.is_deceased && <small>تاريخ الوفاة: {formatDate(selectedPerson.death_date)}</small>}</article>
-            </div>
-            <Suspense fallback={<LazyPanelFallback />}>
-              <PersonFamilyOverview
-                key={`${selectedPerson.id}-${relationshipRefresh}`}
-                personId={selectedPerson.id}
-                personName={selectedPerson.full_name}
-                personGender={selectedPerson.gender}
-                primaryFamilyId={selectedPerson.family_id}
-                sessionUserId={session?.user.id}
-                isAdmin={isAdmin}
-                onOpenPerson={(id) => void openPersonById(id)}
-                onChanged={() => setRelationshipRefresh((value) => value + 1)}
-              />
-            </Suspense>
-            {isAdmin && <div className="relationship-sync-card">
-              <div className="relationship-sync-copy"><span className="relationship-sync-icon" aria-hidden="true">↻</span><div><strong>تحديث صلات القرابة</strong><small>استخدمه إذا ظهرت قرابة ناقصة أو مكررة في هذا الملف.</small></div></div>
-              <button className="secondary relationship-sync-button" type="button" disabled={relationshipSyncBusy} onClick={() => void resyncSelectedPersonRelationships()}>{relationshipSyncBusy ? 'جارٍ التحديث…' : 'تحديث الصلات'}</button>
-            </div>}
-            <PersonFamilyMemberships personId={selectedPerson.id} recordCreatedBy={selectedPerson.created_by} sessionUserId={session?.user.id} isAdmin={isAdmin} isLinkedPerson={profile?.linked_person_id === selectedPerson.id} onChanged={async () => { await loadCommunityData(); await openPersonById(selectedPerson.id) }} />
-            <Suspense fallback={<LazyPanelFallback />}><DirectRelationshipManager key={`${selectedPerson.id}-${relationshipRefresh}`} personId={selectedPerson.id} sessionUserId={session?.user.id} isAdmin={isAdmin} onOpenPerson={(id) => void openPersonById(id)} onChanged={() => setRelationshipRefresh((value) => value + 1)} /></Suspense>
             {session && !profile?.linked_person_id && (
               <div className="link-account-card">
                 <div><strong>هل هذا سجلك؟</strong><p>قدّم طلب ربط حسابك بهذا الشخص للوصول إلى ميزات الملف الشخصي لاحقًا.</p></div>
                 <button className="primary" type="button" disabled={busy || ownLinkRequest?.status === 'pending'} onClick={() => void requestAccountLink(selectedPerson)}>{ownLinkRequest?.status === 'pending' ? 'الطلب قيد المراجعة' : 'هذا أنا — ربط الحساب'}</button>
               </div>
             )}
-            <Suspense fallback={<LazyPanelFallback />}>
-              <KinshipNetwork
-                key={`${selectedPerson.id}-${relationshipRefresh}`}
-                personId={selectedPerson.id}
-                personName={selectedPerson.full_name}
-                onOpenPerson={(id) => void openPersonById(id)}
-                onAddRelation={() => {
-                  if (!requireAccount()) return
-                  setRelationshipForm((current) => ({ ...current, source_person_id: selectedPerson.id }))
-                  setAddMode('relationship')
-                  setView('add')
-                }}
+            <div className="person-tabs" role="tablist" aria-label="أقسام الملف">
+              {([['family', 'العائلة'], ['lineage', 'النسب'], ['news', 'الأخبار']] as const).map(([id, label]) => (
+                <button key={id} type="button" role="tab" aria-selected={personTab === id} className={personTab === id ? 'active' : ''} onClick={() => setPersonTab(id)}>{label}</button>
+              ))}
+            </div>
+
+            {personTab === 'family' && <div className="person-tab-panel" role="tabpanel">
+              <div className="detail-facts">
+                <article><span>العائلة الأساسية</span><strong>{familyName(selectedPerson.families) || 'غير محددة'}</strong></article>
+                <article><span>سنة الميلاد</span><strong>{selectedPerson.birth_year || 'غير محددة'}</strong></article>
+                <article className={selectedPerson.is_deceased ? 'deceased-fact' : 'alive-fact'}><span>الحالة</span><strong>{selectedPerson.is_deceased ? (selectedPerson.gender === 'female' ? 'متوفاة' : 'متوفى') : 'على قيد الحياة'}</strong>{selectedPerson.is_deceased && selectedPerson.death_date && <small>{formatDate(selectedPerson.death_date)}</small>}</article>
+              </div>
+              <Suspense fallback={<LazyPanelFallback />}>
+                <PersonFamilyOverview
+                  key={`${selectedPerson.id}-${relationshipRefresh}`}
+                  personId={selectedPerson.id}
+                  personName={selectedPerson.full_name}
+                  personGender={selectedPerson.gender}
+                  primaryFamilyId={selectedPerson.family_id}
+                  sessionUserId={session?.user.id}
+                  isAdmin={isAdmin}
+                  onOpenPerson={(id) => void openPersonById(id)}
+                  onChanged={() => setRelationshipRefresh((value) => value + 1)}
                 />
-            </Suspense>
+              </Suspense>
+            </div>}
+
+            {personTab === 'lineage' && <div className="person-tab-panel" role="tabpanel">
+              <Suspense fallback={<LazyPanelFallback />}>
+                <KinshipNetwork
+                  key={`${selectedPerson.id}-${relationshipRefresh}`}
+                  personId={selectedPerson.id}
+                  personName={selectedPerson.full_name}
+                  personGender={selectedPerson.gender}
+                  onOpenPerson={(id) => void openPersonById(id)}
+                  onAddRelation={() => {
+                    if (!requireAccount()) return
+                    setRelationshipForm((current) => ({ ...current, source_person_id: selectedPerson.id }))
+                    setAddMode('relationship')
+                    setView('add')
+                  }}
+                  />
+              </Suspense>
+              <Suspense fallback={<LazyPanelFallback />}><LineageSummaryCard personId={selectedPerson.id} personName={selectedPerson.full_name} onOpenPerson={(id) => void openPersonById(id)} /></Suspense>
+              <PersonFamilyMemberships personId={selectedPerson.id} recordCreatedBy={selectedPerson.created_by} sessionUserId={session?.user.id} isAdmin={isAdmin} isLinkedPerson={profile?.linked_person_id === selectedPerson.id} onChanged={async () => { await loadCommunityData(); await openPersonById(selectedPerson.id) }} />
+            </div>}
+
+            {personTab === 'news' && <div className="person-tab-panel" role="tabpanel">
+              <PersonEvents personId={selectedPerson.id} onOpenNews={() => navigateFresh('news')} />
+            </div>}
+
+            {isAdmin && <details className="person-admin-tools">
+              <summary><strong>أدوات المدير</strong><small>المُضيف، التعديل المتقدم، الحذف</small></summary>
+              <div className="admin-attribution-slot" />
+              <div className="relationship-sync-card">
+                <div className="relationship-sync-copy"><span className="relationship-sync-icon" aria-hidden="true">↻</span><div><strong>تحديث صلات القرابة</strong><small>استخدمه إذا ظهرت قرابة ناقصة أو مكررة في هذا الملف.</small></div></div>
+                <button className="secondary relationship-sync-button" type="button" disabled={relationshipSyncBusy} onClick={() => void resyncSelectedPersonRelationships()}>{relationshipSyncBusy ? 'جارٍ التحديث…' : 'تحديث الصلات'}</button>
+              </div>
+              <Suspense fallback={<LazyPanelFallback />}><DirectRelationshipManager key={`${selectedPerson.id}-${relationshipRefresh}`} personId={selectedPerson.id} sessionUserId={session?.user.id} isAdmin={isAdmin} onOpenPerson={(id) => void openPersonById(id)} onChanged={() => setRelationshipRefresh((value) => value + 1)} /></Suspense>
+              <div className="person-danger-slot" />
+            </details>}
           </section>
         )}
 
@@ -1398,6 +1423,7 @@ function App() {
               <p>{profile?.linked_person_id ? people.find((item) => item.id === profile.linked_person_id)?.full_name || 'تم اعتماد الربط.' : ownLinkRequest?.status === 'pending' ? `السجل المطلوب: ${personName(ownLinkRequest.people)}` : 'ابحث عن اسمك في الدليل وافتح ملف الشخص ثم اضغط «هذا أنا».'}</p>
               {!profile?.linked_person_id && ownLinkRequest?.status !== 'pending' && <button className="primary" type="button" onClick={() => navigateFresh('search', { directoryTerm: '', directoryTab: 'people' })}>البحث عن سجلي</button>}
             </div>
+            <AppearanceSetting />
             <div className="account-logout-card"><div><strong>تسجيل الخروج</strong><small>إنهاء الجلسة الحالية على هذا الجهاز.</small></div><button type="button" disabled={busy} onClick={() => void signOut()}>{busy ? 'جارٍ الخروج…' : 'تسجيل الخروج'}</button></div>
             <Suspense fallback={<LazyPanelFallback />}>
               <MySubmissionActivity
@@ -1506,7 +1532,7 @@ function App() {
 
         {!session && view === 'home' && (
           <section className="auth-section" id="auth-panel">
-            <div className="auth-intro"><span className="eyebrow">حساب المنصة</span><h2>سجّل وساهم في توثيق أهل القرية</h2><p>الزوار يستطيعون البحث والعرض، والتسجيل مطلوب فقط للإضافة والمتابعة.</p></div>
+            <div className="auth-intro"><span className="eyebrow">حساب المنصة</span><h2>سجّل وساهم في توثيق أهل البلد</h2><p>الزوار يستطيعون البحث والعرض، والتسجيل مطلوب فقط للإضافة والمتابعة.</p></div>
             <div className="auth-card">
               <div className="auth-tabs"><button className={authMode === 'signin' ? 'active' : ''} onClick={() => setAuthMode('signin')}>دخول</button><button className={authMode === 'signup' ? 'active' : ''} onClick={() => setAuthMode('signup')}>حساب جديد</button></div>
               <form onSubmit={handleAuth} className="auth-form">

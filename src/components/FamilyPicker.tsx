@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type TouchEvent as ReactTouchEvent } from 'react'
+import { HeritageIcon } from './Heritage'
 import { supabase } from '../lib/supabase'
 import { normalizeArabicSearch } from '../lib/arabicSearch'
 import '../people-picker-scroll.css'
@@ -172,7 +173,7 @@ export default function FamilyPicker({ label, value, onChange, required = false,
       <div className={`family-picker ${open ? 'open' : ''}`}>
         {selected ? (
           <div className="family-picker-selected">
-            <span className="family-picker-mark">{selected.name.trim().charAt(0) || 'ع'}</span>
+            <span className="family-picker-mark"><HeritageIcon name="families" /></span>
             <span><strong>{selected.name}</strong><small>{selected.origin_place || (selected.status === 'pending' ? 'بانتظار الاعتماد' : 'عائلة معتمدة')}</small></span>
             <button type="button" onClick={clear} aria-label="إزالة اختيار العائلة">×</button>
           </div>
@@ -205,7 +206,7 @@ export default function FamilyPicker({ label, value, onChange, required = false,
                 key={family.id}
                 onClick={(event) => chooseFromClick(event, family)}
               >
-                <span className="family-picker-mark">{family.name.trim().charAt(0) || 'ع'}</span>
+                <span className="family-picker-mark"><HeritageIcon name="families" /></span>
                 <span><strong>{family.name}</strong><small>{family.origin_place || (family.status === 'pending' ? 'بانتظار الاعتماد' : 'عائلة معتمدة')}</small></span>
                 {family.status === 'pending' && <i>معلقة</i>}
               </button>

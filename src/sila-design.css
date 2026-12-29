@@ -77,6 +77,10 @@ button:active { filter: brightness(.96) !important; }
 /* scripts and React hide elements inline; display rules in this layer must not reveal them */
 :root:root:root [style*='display: none'], :root:root:root [hidden] { display: none !important; }
 
+/* real photos always win over the placeholder colours above and below */
+:root:root:root .person-photo-enhanced { background: var(--person-photo-background) center / cover no-repeat !important; color: transparent !important; }
+:root:root:root .person-photo-enhanced > svg { opacity: 0 !important; }
+
 /* ---------- top bar ---------- */
 .topbar { background: var(--nile-800) !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; color: #fff !important; }
 .topbar::after { display: none !important; }

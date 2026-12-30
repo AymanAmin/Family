@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import EditRequestDiff from './EditRequestDiff'
+import EditReview from './EditReview'
 import ModerationRequestDetails from './ModerationRequestDetails'
 
 const PAGE_SIZE = 12
@@ -42,6 +42,7 @@ type EditRequest = {
 type Props = {
   active: boolean
   isAdmin?: boolean
+  onOpenPerson: (id: string) => void
   onChanged?: () => void | Promise<void>
 }
 
@@ -55,13 +56,12 @@ function personName(value: { full_name?: string } | { full_name?: string }[] | n
   return Array.isArray(value) ? value[0]?.full_name || '' : value.full_name || ''
 }
 
-export default function Phase3AdminQueue({ active, isAdmin = false, onChanged }: Props) {
+export default function Phase3AdminQueue({ active, isAdmin = false, onOpenPerson, onChanged }: Props) {
   const [rows, setRows] = useState<QueueItem[]>([])
   const [loading, setLoading] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMore, setHasMore] = useState(false)
   const [busyId, setBusyId] = useState('')
-  const [expandedDiffId, setExpandedDiffId] = useState<string | null>(null)
   const [message, setMessage] = useState('')
 
   const load = useCallback(async (offset = 0, append = false) => {
@@ -81,7 +81,6 @@ export default function Phase3AdminQueue({ active, isAdmin = false, onChanged }:
       setRows((current) => append ? [...current, ...page] : page)
       setLoading(false)
       setLoadingMore(false)
-      if (!append) setExpandedDiffId(null)
       return
     }
 
@@ -128,7 +127,6 @@ export default function Phase3AdminQueue({ active, isAdmin = false, onChanged }:
     setHasMore(false)
     setLoading(false)
     setLoadingMore(false)
-    setExpandedDiffId(null)
   }, [active, isAdmin])
 
   useEffect(() => {
@@ -163,7 +161,6 @@ export default function Phase3AdminQueue({ active, isAdmin = false, onChanged }:
       return
     }
 
-    if (expandedDiffId === item.id) setExpandedDiffId(null)
     await load()
     await onChanged?.()
   }
@@ -172,7 +169,7 @@ export default function Phase3AdminQueue({ active, isAdmin = false, onChanged }:
 
   return (
     <section className="phase3-admin-queue">
-      <div className="section-title"><div><span className="eyebrow">مراجعات إضافية</span><h2>التعديلات والارتباطات السابقة</h2><p className="secondary-queue-note">الارتباطات القديمة تظهر هنا فقط للتوافق أثناء الانتقال. النظام الجديد يعتمد على الأسرة والنسب والفرع تلقائيًا.</p></div></div>
+      <h2>تعديلات تنتظر الاعتماد</h2>
 
       {message && <div className="admin-users-message">{message}</div>}
 
@@ -181,22 +178,20 @@ export default function Phase3AdminQueue({ active, isAdmin = false, onChanged }:
       ) : rows.length ? (
         <div className="review-list">
           {rows.map((item) => {
-            const expanded = item.request_type === 'edit' && expandedDiffId === item.id
+            if (item.request_type === 'edit') return <EditReview key={item.id} requestId={item.id} busy={busyId === item.id} onOpenPerson={onOpenPerson} onReview={(status) => void review(item, status)} />
             return (
-              <article className={`review-row secondary-review-row ${expanded ? 'has-details' : ''}`} key={`${item.request_type}-${item.id}`}>
-                <div className="secondary-review-copy"><span className="status pending">{item.request_type === 'edit' ? 'تعديل' : 'ارتباط سابق'}</span><h3>{item.title}</h3><p>{item.subtitle}</p></div>
+              <article className="review-row secondary-review-row" key={item.id}>
+                <div className="secondary-review-copy"><span className="status pending">ارتباط سابق</span><h3>{item.title}</h3><p>{item.subtitle}</p></div>
                 <ModerationRequestDetails requestType={item.request_type} requestId={item.id} />
                 <div className="review-actions secondary-review-actions">
-                  {item.request_type === 'edit' && <button className="review-detail-toggle" type="button" onClick={() => setExpandedDiffId(expanded ? null : item.id)}>{expanded ? 'إخفاء التفاصيل' : 'عرض التفاصيل'}</button>}
                   <button className="approve" disabled={busyId === item.id} onClick={() => void review(item, 'approved')}>اعتماد</button>
                   <button className="reject" disabled={busyId === item.id} onClick={() => void review(item, 'rejected')}>رفض</button>
                 </div>
-                {item.request_type === 'edit' && <EditRequestDiff requestId={item.id} open={expanded} />}
               </article>
             )
           })}
         </div>
-      ) : <div className="empty-state compact"><strong>لا توجد مراجعات ضمن صلاحياتك</strong><span>لا توجد تعديلات أو ارتباطات سابقة معلقة في نطاقك حاليًا.</span></div>}
+      ) : <div className="empty-state compact"><strong>لا تعديلات معلقة</strong><span>راجعت كل ما وصل.</span></div>}
 
       {hasMore && !loading && <button type="button" className="admin-load-more" disabled={loadingMore} onClick={() => void load(rows.length, true)}>{loadingMore ? 'جارٍ تحميل المزيد…' : 'عرض المزيد من المراجعات'}</button>}
     </section>

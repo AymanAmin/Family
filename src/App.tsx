@@ -1583,7 +1583,7 @@ function App() {
               )}
               {adminTab === 'edits' && <>
                 {isAdmin && <Suspense fallback={<LazyPanelFallback />}><ContentReports onOpenPerson={(id) => void openPersonById(id)} /><PhotoRequests /></Suspense>}
-                <Suspense fallback={<LazyPanelFallback />}><Phase3AdminQueue active={adminTab === 'edits' && canModerate} isAdmin={isAdmin} onChanged={loadCommunityData} /></Suspense>
+                <Suspense fallback={<LazyPanelFallback />}><Phase3AdminQueue active={adminTab === 'edits' && canModerate} isAdmin={isAdmin} onOpenPerson={(id) => void openPersonById(id)} onChanged={loadCommunityData} /></Suspense>
                 {isAdmin && <Suspense fallback={<LazyPanelFallback />}><RelationshipChangeQueue active={adminTab === 'edits'} onChanged={() => { setRelationshipRefresh((value) => value + 1); void loadCommunityData() }} /></Suspense>}
               </>}
               {adminTab === 'activity' && profile?.is_primary_admin && <Suspense fallback={<LazyPanelFallback />}><AdminContributorStats active={adminTab === 'activity'} /></Suspense>}

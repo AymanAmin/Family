@@ -31,7 +31,11 @@ const BACKUP_TABLES = [
   'push_subscriptions',
   'platform_stats',
   'site_visitors',
+  'event_comments',
 ] as const
+
+/** Files made before these tables existed can still be restored. */
+const LATER_TABLES: readonly string[] = ['event_comments']
 
 const formatLabels: Record<BackupFormat, { title: string; extension: string; hint: string }> = {
   json: { title: 'JSON', extension: 'json', hint: 'الأفضل لحفظ نسخة كاملة قابلة للقراءة والمعالجة والاستعادة من داخل المنصة.' },
@@ -134,12 +138,13 @@ function validateBackupSnapshot(value: unknown): { snapshot?: BackupSnapshot; er
   }
 
   const uniqueOrder = new Set(candidate.table_order)
-  if (uniqueOrder.size !== BACKUP_TABLES.length || !BACKUP_TABLES.every((table) => uniqueOrder.has(table))) {
+  if ([...uniqueOrder].some((table) => !(BACKUP_TABLES as readonly string[]).includes(table)) || !BACKUP_TABLES.every((table) => uniqueOrder.has(table) || LATER_TABLES.includes(table))) {
     return { error: 'مجموعة الجداول لا تطابق إصدار قاعدة البيانات الحالي. لا يمكن الاستعادة بأمان.' }
   }
 
   let actualTotal = 0
   for (const table of BACKUP_TABLES) {
+    if (!uniqueOrder.has(table)) continue
     const rows = candidate.tables[table]
     if (!Array.isArray(rows)) return { error: `الجدول ${table} مفقود أو تالف داخل النسخة.` }
     actualTotal += rows.length

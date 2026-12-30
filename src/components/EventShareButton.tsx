@@ -8,7 +8,7 @@ export default function EventShareButton({ event }: { event: EventShare }) {
     openShare({
       title: event.title,
       text: [`${eventGlyphLabel(event.event_type)}: ${event.title}`, event.location_name, eventBlessing(event.event_type, event.description ?? null)].filter(Boolean).join('\n'),
-      url: cleanUrl('#/news'),
+      url: cleanUrl('#/news', { story: event.id }),
       fileName: event.title,
       render: async () => (await import('../share/cards')).eventCard(event),
     })

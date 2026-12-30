@@ -40,7 +40,7 @@ export default function DeleteAccount({ userId, primaryAdmin }: { userId: string
   return <div className="delete-account">
     {!open ? <button type="button" onClick={() => setOpen(true)}>احذف حسابي</button> : <>
       <h2>حذف الحساب نهائيًا</h2>
-      <p><b>يُحذف:</b> بريدك واسمك وكلمة مرورك، وربط حسابك بسجلك، وطلباتك وإشعاراتك، وذكرياتك بصورها وتسجيلاتها.</p>
+      <p><b>يُحذف:</b> بريدك واسمك وكلمة مرورك، وربط حسابك بسجلك، وطلباتك وإشعاراتك وتعليقاتك، وذكرياتك بصورها وتسجيلاتها.</p>
       <p><b>يبقى:</b> أسماء الأشخاص والصلات والأخبار المنشورة التي أضفتها، لأنها من سجل البلد، لكن دون ذكر اسمك.</p>
       <label><span>اكتب كلمة «حذف» للتأكيد</span><input value={word} autoComplete="off" onChange={(event) => setWord(event.target.value)} /></label>
       {error && <div className="context-sheet-error" role="alert">{error}</div>}

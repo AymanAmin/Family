@@ -1,7 +1,7 @@
 import { supabase } from './supabase'
 import { visitorKey } from './visit'
 
-export type ReportKind = 'event' | 'person' | 'general'
+export type ReportKind = 'event' | 'person' | 'comment' | 'general'
 export type ReportTarget = { kind: ReportKind; id: string | null; title: string }
 export const REPORT_REASONS = { wrong: 'معلومة غير صحيحة', private: 'معلومة أو صورة خاصة', remove: 'يخصني وأريد إزالته', offensive: 'كلام مسيء', question: 'سؤال', other: 'سبب آخر' } as const
 export type ReportReason = keyof typeof REPORT_REASONS

@@ -1300,7 +1300,7 @@ function App() {
               {approvedEvents.length ? <>
                 {approvedEvents.slice(0, 1).map((item) => <NewsStory key={item.id} variant="lead" story={toStory(item)} sessionUserId={session?.user.id} isAdmin={isAdmin} onOpenPerson={(id) => void openPersonById(id)} onSaved={loadCommunityData} />)}
                 <div className="gazette-briefs">
-                  {approvedEvents.slice(1, 5).map((item) => <NewsStory key={item.id} variant="brief" story={toStory(item)} sessionUserId={session?.user.id} isAdmin={isAdmin} onOpenPerson={(id) => void openPersonById(id)} onOpen={() => navigateFresh('news')} onSaved={loadCommunityData} />)}
+                  {approvedEvents.slice(1, 5).map((item) => <NewsStory key={item.id} variant="brief" story={toStory(item)} sessionUserId={session?.user.id} isAdmin={isAdmin} onOpenPerson={(id) => void openPersonById(id)} onSaved={loadCommunityData} />)}
                 </div>
                 <button className="gazette-more" type="button" onClick={() => navigateFresh('news')}>اقرأ كل الأخبار</button>
               </> : <div className="empty-state"><strong>لا توجد أخبار منشورة</strong><span>ستظهر الأخبار هنا بعد اعتمادها.</span></div>}

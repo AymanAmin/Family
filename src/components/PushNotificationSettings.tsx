@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom'
+import NoticeList, { useNotices } from './Notices'
 import { useEffect, useMemo, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
@@ -290,11 +291,14 @@ export default function PushNotificationSettings() {
   const [barHost, setBarHost] = useState<HTMLElement | null>(null)
   useEffect(() => setBarHost(document.querySelector<HTMLElement>('.account-area')), [])
 
-  if (!session || !supported) return null
+  const notices = useNotices(session?.user.id)
+
+  if (!session) return null
 
   const active = permission === 'granted' && Boolean(subscription)
-  const showPrompt = !active && permission === 'default' && !dismissed
+  const showPrompt = supported && !active && permission === 'default' && !dismissed
   const pendingTotal = canModerate ? pendingCounts.total_count : 0
+  const waiting = pendingTotal + notices.unread
   const pendingEdits = pendingCounts.edit_count + pendingCounts.relationship_change_count
 
   return (
@@ -313,16 +317,16 @@ export default function PushNotificationSettings() {
         </aside>
       )}
 
-      {barHost && createPortal(<button className={`push-floating-button ${active ? 'active' : ''} ${pendingTotal > 0 ? 'has-pending' : ''}`} type="button" aria-label={pendingTotal > 0 ? `الإشعارات، ${pendingTotal} طلبًا معلقًا` : 'إعدادات الإشعارات'} onClick={() => setOpen((value) => !value)}>
+      {barHost && createPortal(<button className={`push-floating-button ${active ? 'active' : ''} ${waiting > 0 ? 'has-pending' : ''}`} type="button" aria-label={waiting > 0 ? `الإشعارات، ${waiting} جديد` : 'الإشعارات'} onClick={() => setOpen((value) => !value)}>
         <span><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5.5 2.2 7 2.2 7H3.8S6 15 6 9.5Z" /><path d="M10 20a2.2 2.2 0 0 0 4 0" /></svg></span>
-        {pendingTotal > 0 ? <b className="push-pending-badge">{pendingTotal > 99 ? '99+' : pendingTotal}</b> : <i aria-hidden="true" />}
+        {waiting > 0 ? <b className="push-pending-badge">{waiting > 99 ? '99+' : waiting}</b> : <i aria-hidden="true" />}
       </button>, barHost)}
 
       {open && (
-        <aside className="push-settings-sheet" role="dialog" aria-label="إعدادات الإشعارات">
+        <aside className="push-settings-sheet" role="dialog" aria-label="الإشعارات">
           <div className="push-sheet-head">
-            <div><strong>إشعارات الجهاز</strong><span>{active ? 'مفعّلة على هذا الجهاز' : permission === 'denied' ? 'محظورة من إعدادات المتصفح' : 'غير مفعّلة'}</span></div>
-            <button type="button" onClick={() => setOpen(false)}>×</button>
+            <div><strong>الإشعارات</strong></div>
+            <button type="button" onClick={() => setOpen(false)} aria-label="إغلاق">×</button>
           </div>
 
           {canModerate && pendingTotal > 0 && (
@@ -337,6 +341,9 @@ export default function PushNotificationSettings() {
             </div>
           )}
 
+          <NoticeList rows={notices.rows} unread={notices.unread} onOpen={() => setOpen(false)} />
+
+          {supported && <><h3 className="notices-phone">إشعارات الجهاز</h3>
           <div className={`push-status-row ${active ? 'on' : 'off'}`}><span>{active ? '●' : '○'}</span><strong>{active ? 'الإشعارات تعمل' : 'الإشعارات متوقفة'}</strong></div>
           {message && <p className="push-message">{message}</p>}
           <div className="push-sheet-actions">
@@ -346,7 +353,7 @@ export default function PushNotificationSettings() {
             </> : permission !== 'denied' ? (
               <button type="button" className="push-enable full" disabled={busy} onClick={() => void enablePush()}>تفعيل الإشعارات</button>
             ) : <p className="push-browser-note">اسمح بالإشعارات من إعدادات المتصفح أو إعدادات التطبيق ثم افتح هذه الشاشة مجددًا.</p>}
-          </div>
+          </div></>}
         </aside>
       )}
     </>

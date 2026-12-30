@@ -35,6 +35,7 @@ const BACKUP_TABLES = [
   'push_subscriptions',
   'platform_stats',
   'site_visitors',
+  'event_comments',
 ] as const
 
 type BackupRow = Record<string, unknown>

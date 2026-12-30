@@ -41,6 +41,7 @@ import UpdatePrompt from './components/UpdatePrompt'
 import ThanksScreen from './components/ThanksScreen'
 import HelpHost from './components/HelpHost'
 import MyFamilyHost from './components/MyFamilyHost'
+import WhatsNew from './components/WhatsNew'
 import TopAncestorsScreen from './components/TopAncestorsScreen'
 import './styles.css'
 import './mobile-app.css'
@@ -312,6 +313,7 @@ createRoot(rootElement).render(
     <ThanksScreen />
     <HelpHost />
     <MyFamilyHost />
+    <WhatsNew />
     <HomeKinshipShortcut />
     <HouseholdExperienceUpgrade />
     <HouseholdPortalLifecycleFix />

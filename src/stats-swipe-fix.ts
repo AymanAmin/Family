@@ -2,6 +2,7 @@ import { heritageSvg, type HeritageIconName } from './lib/heritage'
 import { openThanks } from './lib/contributors'
 import { openHelp } from './lib/help'
 import { openMyFamily } from './components/MyFamilyHost'
+import { openWhatsNew } from './lib/whatsNew'
 import { supabase } from './lib/supabase'
 
 type AdminScreen =
@@ -28,6 +29,7 @@ type HubAction =
   | 'thanks'
   | 'help'
   | 'my-family'
+  | 'whats-new'
   | AdminScreen
 
 type AdminPermission = 'moderate' | 'active-admin' | 'primary-admin' | 'active-primary' | 'backup'
@@ -75,6 +77,7 @@ const HUB_ITEMS: HubItem[] = [
   { action: 'add', label: 'إضافة', description: 'أضف شخصًا أو أسرة أو مناسبة', icon: 'add' },
   { action: 'my-family', label: 'أكمل بيانات أهلك', description: 'أسئلة قصيرة عن والديك وأجدادك وإخوتك', icon: 'my-family' },
   { action: 'help', label: 'كيف أضيف؟', description: 'شرح متحرك وأسئلة وأجوبة', icon: 'help' },
+  { action: 'whats-new', label: 'ما الجديد؟', description: 'كل ما أُضيف إلى التطبيق', icon: 'whats-new' },
   { action: 'account', label: 'حسابي', description: 'الملف والربط الشخصي', icon: 'account' },
   { action: 'thanks', label: 'شكرًا لكم', description: 'أكثر الأهالي مشاركة في السجل', icon: 'thanks' },
 ]
@@ -164,7 +167,7 @@ function currentScreen() {
 }
 
 const heritageAliases: Record<string, HeritageIconName> = {
-  ancestors: 'ancestors', families: 'families', people: 'people', search: 'search', news: 'news', tree: 'tree', kinship: 'kinship', add: 'add', account: 'account', thanks: 'thanks', help: 'help', 'my-family': 'families', more: 'sections',
+  ancestors: 'ancestors', families: 'families', people: 'people', search: 'search', news: 'news', tree: 'tree', kinship: 'kinship', add: 'add', account: 'account', thanks: 'thanks', help: 'help', 'my-family': 'families', 'whats-new': 'fresh', more: 'sections',
 }
 
 function svgIcon(name: string) {
@@ -326,6 +329,7 @@ function runAction(action: HubAction) {
     if (action === 'thanks') return openThanks()
     if (action === 'help') return openHelp()
     if (action === 'my-family') return openMyFamily()
+    if (action === 'whats-new') return openWhatsNew()
     if (action === 'families') return findOriginalStat('الأسر')?.click()
     if (action === 'people') return findOriginalStat('الأفراد')?.click()
     if (action === 'news') return (findOriginalStat('المناسبات') || findNavButton('الأخبار'))?.click()

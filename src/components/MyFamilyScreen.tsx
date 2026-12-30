@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { arabicCount, shortName } from '../lib/arabicText'
-import { announceLink, fatherNameFrom, findPeople, isSettled, loadMe, loadQuestions, sendAnswer, settle, type Me, type Question, type Slot, type Someone } from '../lib/familyQuestions'
+import { announceLink, fatherNameFrom, findPeople, isSettled, keepAnswer, loadMe, loadQuestions, rememberGuest, sendAfterLogin, sendAnswer, sendWaiting, settle, takeSentCount, waitingAnswers, type Me, type Question, type Slot, type Someone } from '../lib/familyQuestions'
 import { ADD_EVENT } from '../lib/help'
 import { closeOverlay, dropOverlay } from '../lib/overlayPage'
 import { supabase } from '../lib/supabase'
@@ -16,7 +16,7 @@ function pressNav(label: string) {
 }
 
 /** First step for an account that is not tied to a person yet. */
-function WhoAreYou({ userId, onChosen }: { userId: string; onChosen: () => void }) {
+function WhoAreYou({ userId, onChosen }: { userId: string | null; onChosen: () => void }) {
   const [person, setPerson] = useState<PersonOption | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -24,6 +24,8 @@ function WhoAreYou({ userId, onChosen }: { userId: string; onChosen: () => void 
 
   async function confirm() {
     if (!person) return
+    rememberGuest({ id: person.id, name: person.full_name, gender: person.gender === 'male' || person.gender === 'female' ? person.gender : null })
+    if (!userId) { onChosen(); return }
     setBusy(true)
     setError('')
     const { error: failure } = await supabase!.from('account_link_requests').insert({ user_id: userId, person_id: person.id, status: 'pending' })
@@ -35,7 +37,7 @@ function WhoAreYou({ userId, onChosen }: { userId: string; onChosen: () => void 
 
   return <div className="family-card">
     <h2>من أنت في السجل؟</h2>
-    <p>اكتب اسمك واختره، فنعرف أهلك ونسألك عن الناقص منهم.</p>
+    <p>اكتب اسمك واختره، فنعرف أهلك ونسألك عن الناقص منهم.{!userId && ' لا تحتاج إلى حساب لتبدأ.'}</p>
     <PeoplePicker label="اسمك" value={person?.id ?? ''} onChange={(_, chosen) => { setPerson(chosen ?? null); setError('') }} />
     {error && <div className="context-sheet-error" role="alert">{error}</div>}
     {person ? <button className="primary" type="button" disabled={busy} onClick={() => void confirm()}>{busy ? 'جارٍ الإرسال…' : 'نعم، هذا أنا'}</button>
@@ -139,13 +141,15 @@ function MoreQuestion({ question, submitLabel, onSend, onDone }: { question: Ext
 export default function MyFamilyScreen() {
   const [me, setMe] = useState<Me | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
-  const [state, setState] = useState<'loading' | 'signed-out' | 'unknown' | 'ready' | 'failed'>('loading')
+  const [state, setState] = useState<'loading' | 'unknown' | 'ready' | 'failed'>('loading')
   const [queue, setQueue] = useState<Question[]>([])
   const [answered, setAnswered] = useState(0)
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState(() => takeSentCount() ? 'وصلت أجوبتك.' : '')
   // My own parents as named in this sitting.
   const [mine, setMine] = useState<Someone[]>([])
   const [copied, setCopied] = useState(false)
+  const [waiting, setWaiting] = useState(() => waitingAnswers().length)
+  const [sending, setSending] = useState(false)
   const card = useRef<HTMLDivElement>(null)
 
   const load = useCallback(async () => {
@@ -153,7 +157,7 @@ export default function MyFamilyScreen() {
     try {
       const who = await loadMe()
       setUserId(who.userId)
-      if (who.state !== 'known' || !who.me) { setState(who.state === 'signed-out' ? 'signed-out' : 'unknown'); return }
+      if (who.state !== 'known' || !who.me) { setState('unknown'); return }
       const questions = await loadQuestions(who.me.person)
       setMe(who.me)
       setQueue(questions.filter((question) => !isSettled(question.key)))
@@ -170,9 +174,25 @@ export default function MyFamilyScreen() {
     card.current?.focus({ preventScroll: true })
   }
   async function send(anchor: Someone, slot: Slot, choice: Choice) {
-    await sendAnswer(anchor.id, slot, 'id' in choice ? { id: choice.id } : { name: choice.name })
+    const answer = 'id' in choice ? { id: choice.id } : { name: choice.name }
+    if (me?.guest) { keepAnswer({ anchorId: anchor.id, slot, answer }); setWaiting(waitingAnswers().length) }
+    else await sendAnswer(anchor.id, slot, answer)
     setAnswered((count) => count + 1)
   }
+  function signIn() {
+    sendAfterLogin()
+    dropOverlay(FAMILY_PARAM)
+    pressNav('الرئيسية')
+    window.setTimeout(() => document.getElementById('auth-panel')?.scrollIntoView({ behavior: 'smooth' }), 400)
+  }
+  async function sendNow() {
+    setSending(true)
+    const result = await sendWaiting().catch((): null => null)
+    setSending(false)
+    setWaiting(waitingAnswers().length)
+    setNotice(result?.sent ? 'وصلت أجوبتك.' : 'تعذر الإرسال. تأكد من الاتصال وحاول مرة أخرى.')
+  }
+  function notMe() { rememberGuest(null); void load() }
   async function shareLink() {
     const url = `${window.location.origin}${window.location.pathname}?${FAMILY_PARAM}=1&from=share#/home`
     const text = 'ساعدنا نكمل سجل أهلنا: أسئلة قصيرة عن والديك وأجدادك وإخوتك.'
@@ -186,21 +206,24 @@ export default function MyFamilyScreen() {
     <header className="help-head"><HeritageIcon name="families" /><h1>أكمل بيانات أهلك</h1><button type="button" onClick={() => closeOverlay(FAMILY_PARAM)}>رجوع</button></header>
     {state === 'loading' && <div className="family-card family-waiting" aria-label="جارٍ التحميل"><i /><i /><i /></div>}
     {state === 'failed' && <div className="family-card"><h2>تعذر التحميل</h2><p>تأكد من الاتصال ثم حاول مرة أخرى.</p><button className="primary" type="button" onClick={() => void load()}>حاول مرة أخرى</button></div>}
-    {state === 'signed-out' && <div className="family-card"><h2>سجّل الدخول أولًا</h2><p>ثم نسألك أسئلة قصيرة عن والديك وأجدادك وإخوتك، ونضيف ما ينقص السجل.</p><button className="primary" type="button" onClick={() => { dropOverlay(FAMILY_PARAM); pressNav('الرئيسية'); window.setTimeout(() => document.getElementById('auth-panel')?.scrollIntoView({ behavior: 'smooth' }), 400) }}>الدخول أو حساب جديد</button></div>}
-    {state === 'unknown' && userId && <WhoAreYou userId={userId} onChosen={() => void load()} />}
+    {state === 'unknown' && <WhoAreYou userId={userId} onChosen={() => void load()} />}
     {state === 'ready' && me && <>
       <p className="family-status" role="status">{notice && <b>{notice} </b>}{question ? `بقي ${questionsLeft(queue.length)}.` : ''}</p>
       {question ? <div ref={card} tabIndex={-1} className="family-card" key={question.key}>
         {question.kind === 'parent'
-          ? <ParentQuestion question={question} recent={mine} submitLabel={me.isAdmin ? 'أضف الآن' : 'أرسل الجواب'} onSend={async (slot, choice) => { await send(question.about, slot, choice); settle(question.key, 3650); if (question.about.id === me.person.id && 'id' in choice) setMine((list) => [...list, { id: choice.id, name: choice.name, gender: slot === 'father' ? 'male' : 'female' }]); next(me.isAdmin ? 'أُضيف.' : 'شكرًا، وصل جوابك.') }} onSkip={() => { settle(question.key, 30); next('') }} />
-          : <MoreQuestion question={question} submitLabel={me.isAdmin ? 'أضف الآن' : 'أرسل الجواب'} onSend={(slot, choice) => send(question.about, slot, choice)} onDone={() => { settle(question.key, 180); next('') }} />}
-      </div> : <div ref={card} tabIndex={-1} className="family-card family-done">
+          ? <ParentQuestion question={question} recent={mine} submitLabel={me.isAdmin ? 'أضف الآن' : me.guest ? 'احفظ الجواب' : 'أرسل الجواب'} onSend={async (slot, choice) => { await send(question.about, slot, choice); settle(question.key, 3650); if (question.about.id === me.person.id && 'id' in choice) setMine((list) => [...list, { id: choice.id, name: choice.name, gender: slot === 'father' ? 'male' : 'female' }]); next(me.isAdmin ? 'أُضيف.' : me.guest ? 'حفظنا جوابك.' : 'شكرًا، وصل جوابك.') }} onSkip={() => { settle(question.key, 30); next('') }} />
+          : <MoreQuestion question={question} submitLabel={me.isAdmin ? 'أضف الآن' : me.guest ? 'احفظ الجواب' : 'أرسل الجواب'} onSend={(slot, choice) => send(question.about, slot, choice)} onDone={() => { settle(question.key, 180); next('') }} />}
+      </div> : me.guest && waiting > 0 ? null : <div ref={card} tabIndex={-1} className="family-card family-done">
         <HeritageIcon name="thanks" /><h2>{answered ? 'شكرًا لك' : 'لا أسئلة الآن'}</h2>
         <p>{answered && !me.isAdmin ? 'تراجع الإدارة أجوبتك ثم تظهر في السجل. تابعها من «حسابي» ثم «طلباتي».' : 'أكملت كل ما نسأل عنه الآن.'} أرسل الصفحة لإخوتك وأهلك ليكملوا ما يعرفونه.</p>
         <button className="primary" type="button" onClick={() => void shareLink()}><HeritageIcon name="share" />{copied ? 'نُسخ الرابط' : 'أرسلها لأهلك'}</button>
       </div>}
-      {!me.approved && <p className="family-status">طلب ربط حسابك باسم «{shortName(me.person.name)}» قيد المراجعة، ويمكنك الإجابة من الآن.</p>}
-      {!me.isAdmin && question && <p className="family-status">كل جواب تراجعه الإدارة قبل أن يظهر.</p>}
+      {waiting > 0 && (me.guest
+        ? <div className="family-card family-waiting-answers"><h2>أجوبتك ({waiting}) لم تصل بعد</h2><p>محفوظة على هذا الهاتف. ادخل بحسابك لتصل إلى الإدارة، والدخول بـ Google ضغطة واحدة.</p><button className="primary" type="button" onClick={signIn}>ادخل وأرسلها</button></div>
+        : <div className="family-card family-waiting-answers"><h2>أجوبتك ({waiting}) لم تصل بعد</h2><p>حفظتها على هذا الهاتف قبل الدخول.</p><button className="primary" type="button" disabled={sending} onClick={() => void sendNow()}>{sending ? 'جارٍ الإرسال…' : 'أرسلها الآن'}</button></div>)}
+      {me.guest && <p className="family-status">أنت «{shortName(me.person.name)}» على هذا الهاتف. <button className="family-not-me" type="button" onClick={notMe}>لست أنا</button></p>}
+      {!me.guest && !me.approved && <p className="family-status">طلب ربط حسابك باسم «{shortName(me.person.name)}» قيد المراجعة، ويمكنك الإجابة من الآن.</p>}
+      {!me.isAdmin && !me.guest && question && <p className="family-status">كل جواب تراجعه الإدارة قبل أن يظهر.</p>}
     </>}
   </section>
 }

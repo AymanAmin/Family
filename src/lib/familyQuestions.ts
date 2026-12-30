@@ -6,31 +6,34 @@ export type Slot = 'father' | 'mother' | 'son' | 'daughter' | 'brother' | 'siste
 export type Question =
   | { key: string; kind: 'parent'; slot: 'father' | 'mother'; about: Someone; relation: string; likely: Someone[] }
   | { key: string; kind: 'more'; group: 'children' | 'siblings'; about: Someone; have: Someone[]; fatherName: string | null }
-export type Me = { person: Someone; approved: boolean; isAdmin: boolean; userId: string }
+/** Without an account the person is remembered on this device only, and answers wait here until sign-in. */
+export type Me = { person: Someone; approved: boolean; isAdmin: boolean; guest: boolean }
 
 const LINK_EVENT = 'sila:account-link'
 export const announceLink = () => window.dispatchEvent(new Event(LINK_EVENT))
 export const onLinkChange = (listener: () => void) => { window.addEventListener(LINK_EVENT, listener); return () => window.removeEventListener(LINK_EVENT, listener) }
 
 /** The person behind this account. A link still under review is enough: every answer is reviewed anyway. */
-export async function loadMe(): Promise<{ state: 'signed-out' | 'unknown' | 'known'; me: Me | null; userId: string | null; displayName: string }> {
+export async function loadMe(): Promise<{ state: 'unknown' | 'known'; me: Me | null; userId: string | null }> {
   const { data: session } = await supabase!.auth.getSession()
   const userId = session.session?.user.id ?? null
-  if (!userId) return { state: 'signed-out', me: null, userId, displayName: '' }
+  if (!userId) {
+    const guest = readGuest()
+    return guest ? { state: 'known', userId, me: { person: guest, approved: false, isAdmin: false, guest: true } } : { state: 'unknown', me: null, userId }
+  }
   const [profile, request] = await Promise.all([
-    supabase!.from('profiles').select('role,linked_person_id,display_name').eq('id', userId).maybeSingle(),
+    supabase!.from('profiles').select('role,linked_person_id').eq('id', userId).maybeSingle(),
     supabase!.from('account_link_requests').select('person_id,status').eq('user_id', userId).eq('status', 'pending').order('created_at', { ascending: false }).limit(1).maybeSingle(),
   ])
   if (profile.error) throw profile.error
-  const displayName = String(profile.data?.display_name ?? '')
   const personId = profile.data?.linked_person_id ?? request.data?.person_id
-  if (!personId) return { state: 'unknown', me: null, userId, displayName }
+  if (!personId) return { state: 'unknown', me: null, userId }
   const person = await supabase!.from('people').select('id,full_name,gender').eq('id', personId).eq('status', 'approved').maybeSingle()
   if (person.error) throw person.error
-  if (!person.data) return { state: 'unknown', me: null, userId, displayName }
+  if (!person.data) return { state: 'unknown', me: null, userId }
   return {
-    state: 'known', userId, displayName,
-    me: { person: { id: person.data.id, name: person.data.full_name, gender: person.data.gender }, approved: Boolean(profile.data?.linked_person_id), isAdmin: ['admin', 'super_admin'].includes(profile.data?.role ?? ''), userId },
+    state: 'known', userId,
+    me: { person: { id: person.data.id, name: person.data.full_name, gender: person.data.gender }, approved: Boolean(profile.data?.linked_person_id), isAdmin: ['admin', 'super_admin'].includes(profile.data?.role ?? ''), guest: false },
   }
 }
 
@@ -118,6 +121,51 @@ export async function sendAnswer(anchorId: string, slot: Slot, answer: { id: str
     ? await supabase!.rpc('link_person_in_context', { p_anchor_person_id: anchorId, p_existing_person_id: answer.id, p_relation_slot: slot })
     : await supabase!.rpc('create_person_in_context', { p_full_name: answer.name.trim(), p_gender: female ? 'female' : 'male', p_family_id: null, p_anchor_person_id: anchorId, p_relation_slot: slot })
   if (error) throw error
+}
+
+// ---- visitors without an account ----
+const GUEST = 'sila:me'
+const WAITING = 'sila:family-answers'
+const SEND_AFTER = 'sila:send-after-login'
+type Waiting = { anchorId: string; slot: Slot; answer: { id: string } | { name: string } }
+const readJson = <T,>(key: string): T | null => { try { return JSON.parse(localStorage.getItem(key) ?? 'null') as T | null } catch { return null } }
+const writeJson = (key: string, value: unknown) => localStorage.setItem(key, JSON.stringify(value))
+
+export const readGuest = () => readJson<Someone>(GUEST)
+export function rememberGuest(person: Someone | null) {
+  try { if (person) writeJson(GUEST, person); else localStorage.removeItem(GUEST) } catch { /* asked again next time */ }
+  announceLink()
+}
+export const waitingAnswers = () => readJson<Waiting[]>(WAITING) ?? []
+/** Throws when the device cannot keep it, so nobody is told an answer was saved when it was not. */
+export function keepAnswer(answer: Waiting) { writeJson(WAITING, [...waitingAnswers(), answer].slice(-80)); announceLink() }
+export function sendAfterLogin() { try { writeJson(SEND_AFTER, Date.now() + 2 * 3_600_000) } catch { /* the button on the page still sends */ } }
+export const shouldSendNow = () => (readJson<number>(SEND_AFTER) ?? 0) > Date.now()
+
+let lastSent = 0
+/** How many answers were just sent on this page's behalf; asked once. */
+export function takeSentCount() { const count = lastSent; lastSent = 0; return count }
+
+/** After sign-in: ties the account to the person chosen on this device, then sends the waiting answers one by one. */
+export async function sendWaiting(): Promise<{ sent: number; left: number }> {
+  localStorage.removeItem(SEND_AFTER)
+  const who = await loadMe()
+  if (!who.userId) return { sent: 0, left: waitingAnswers().length }
+  const guest = readGuest()
+  if (who.state === 'unknown' && guest) {
+    const { error } = await supabase!.from('account_link_requests').insert({ user_id: who.userId, person_id: guest.id, status: 'pending' })
+    if (error) console.error('link request failed', error)
+  }
+  let sent = 0
+  for (const item of waitingAnswers()) {
+    try { await sendAnswer(item.anchorId, item.slot, item.answer) } catch (error) { console.error('answer not sent', error); continue }
+    sent += 1
+    // Saved after each one: closing the app half way never sends the same answer twice.
+    writeJson(WAITING, waitingAnswers().filter((other) => JSON.stringify(other) !== JSON.stringify(item)))
+  }
+  lastSent = sent
+  announceLink()
+  return { sent, left: waitingAnswers().length }
 }
 
 // Questions already answered or set aside on this device. "لا أعرف" comes back after a month.

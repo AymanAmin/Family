@@ -1285,7 +1285,7 @@ function App() {
               </button>
             </section>
 
-            {session && <MyFamilyCard known={Boolean(profile?.linked_person_id) || ownLinkRequest?.status === 'pending'} />}
+            <MyFamilyCard known={Boolean(profile?.linked_person_id) || ownLinkRequest?.status === 'pending'} />
             {profile?.is_primary_admin && <BackupReminder />}
 
             <section className="section-block gazette gazette-home" aria-label="أخبار البلد">

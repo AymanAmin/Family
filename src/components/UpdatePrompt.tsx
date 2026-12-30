@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { arabicCount } from '../lib/arabicText'
+import { newerThanThisBuild, type NewsItem } from '../lib/whatsNew'
 
 const CHECK_EVERY_MS = 10 * 60 * 1000
 const MIN_GAP_MS = 45 * 1000
+const SHOWN = 3
 
 /** Hashed bundle names in a page identify the published build exactly. */
 function buildSignature(root: ParentNode): string {
@@ -16,14 +19,16 @@ function buildSignature(root: ParentNode): string {
 // Read once at startup: lazily loaded screens add their own stylesheets to <head> later.
 const runningBuild = typeof document === 'undefined' ? '' : buildSignature(document)
 
-async function publishedBuild(cache: RequestCache): Promise<string> {
+async function publishedBuild(cache: RequestCache): Promise<{ build: string; items: NewsItem[] }> {
   const response = await fetch(import.meta.env.BASE_URL, { cache, headers: { accept: 'text/html' } })
-  if (!response.ok) return ''
-  return buildSignature(new DOMParser().parseFromString(await response.text(), 'text/html'))
+  if (!response.ok) return { build: '', items: [] }
+  const page = new DOMParser().parseFromString(await response.text(), 'text/html')
+  return { build: buildSignature(page), items: newerThanThisBuild(page) }
 }
 
 export default function UpdatePrompt() {
   const [availableBuild, setAvailableBuild] = useState('')
+  const [items, setItems] = useState<NewsItem[]>([])
   const [dismissedBuild, setDismissedBuild] = useState('')
   const [updating, setUpdating] = useState(false)
   const lastCheckRef = useRef(0)
@@ -34,7 +39,8 @@ export default function UpdatePrompt() {
     lastCheckRef.current = Date.now()
     try {
       const published = await publishedBuild('no-store')
-      setAvailableBuild(published && published !== runningBuild ? published : '')
+      setItems(published.items)
+      setAvailableBuild(published.build && published.build !== runningBuild ? published.build : '')
     } catch {
       // Offline or a flaky connection: the next check will pick it up.
     }
@@ -80,9 +86,10 @@ export default function UpdatePrompt() {
   return (
     <aside className="update-prompt" role="status">
       <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.6" /><path d="M20 4.500V11h-6.500" /></svg>
-      <span><strong>يوجد تحديث جديد</strong><small>اضغط لتحصل على أحدث نسخة</small></span>
+      <span><strong>يوجد تحديث جديد</strong><small>{items.length ? 'الجديد فيه:' : 'تحسينات وإصلاحات'}</small></span>
       <button className="update-prompt-go" type="button" disabled={updating} onClick={() => void update()}>{updating ? 'جارٍ التحديث…' : 'تحديث'}</button>
       <button className="update-prompt-close" type="button" aria-label="لاحقًا" onClick={() => setDismissedBuild(availableBuild)}>×</button>
+      {items.length > 0 && <ul>{items.slice(0, SHOWN).map((item) => <li key={item.title}>{item.title}</li>)}{items.length > SHOWN && <li>و{arabicCount(items.length - SHOWN, { one: 'تحديث آخر', two: 'تحديثان آخران', few: 'تحديثات أخرى', many: 'تحديثًا آخر' })}</li>}</ul>}
     </aside>
   )
 }

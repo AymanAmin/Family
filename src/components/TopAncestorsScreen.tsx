@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { readSaved, save } from '../lib/savedData'
-import { Portrait } from './Heritage'
+import { HeritageIcon, Portrait } from './Heritage'
 import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
 import { normalizeArabicSearch } from '../lib/arabicSearch'
-import '../top-ancestors.css'
 
 type Gender = 'male' | 'female' | null
 
@@ -47,6 +46,32 @@ function avatar(person: Pick<RelativeRef, 'full_name' | 'photo_url'> & { gender?
   return <Portrait className={className} gender={person.gender} name={person.full_name} />
 }
 
+const SHOWN = 8
+const generations = (count: number) => count === 1 ? 'جيل واحد' : count === 2 ? 'جيلان' : count <= 10 ? `${count} أجيال` : `${count} جيلًا`
+
+/** The stepped, decorated gateway of a Nubian house; the family's elder stands in its arch. */
+function Gate({ wall, trim, dots }: { wall: string; trim: string; dots: string }) {
+  return <svg viewBox="0 0 100 124" aria-hidden="true">
+    <path d="M0 124V26H14V17H28V8H72V17H86V26H100V124Z" fill={wall} />
+    {[0, 1, 2, 3, 4].map((step) => <path key={step} d={`M${29 + step * 8.4} 22l4.200 -8 4.200 8Z`} fill={trim} />)}
+    <path d="M8 124V72a42 42 0 0 1 84 0V124Z" fill={trim} opacity=".28" />
+    <circle cx="9" cy="37" r="4" fill={dots} /><circle cx="91" cy="37" r="4" fill={dots} />
+  </svg>
+}
+const WALLS = [
+  { wall: '#E9B04A', trim: '#A1481A', dots: '#FFFAF0' },
+  { wall: '#FFFAF0', trim: '#1F6F8F', dots: '#C4602B' },
+  { wall: '#C4602B', trim: '#FFFAF0', dots: '#E9B04A' },
+]
+
+/** One triangle of the wall relief for every recorded generation. */
+function Relief({ count }: { count: number }) {
+  const shown = Math.min(count, 12)
+  return <svg className="elder-relief" viewBox={`0 0 ${shown * 13} 11`} style={{ width: shown * 13 }} aria-hidden="true">
+    {Array.from({ length: shown }, (_, index) => <path key={index} className={index % 2 ? 'is-odd' : ''} d={`M${index * 13 + 1} 11l5.500 -10 5.500 10Z`} />)}
+  </svg>
+}
+
 export default function TopAncestorsScreen() {
   const [active, setActive] = useState(isAncestorsScreen)
   const [mainTarget, setMainTarget] = useState<HTMLElement | null>(null)
@@ -58,6 +83,8 @@ export default function TopAncestorsScreen() {
   const [message, setMessage] = useState('')
   const [search, setSearch] = useState('')
   const [sortMode, setSortMode] = useState<SortMode>('descendants')
+  const [openId, setOpenId] = useState('')
+  const [allChildrenOf, setAllChildrenOf] = useState('')
 
   const locateTargets = useCallback(() => {
     setMainTarget(document.querySelector<HTMLElement>('.app-shell > main'))
@@ -232,8 +259,15 @@ export default function TopAncestorsScreen() {
     })
   }, [ancestors, search, sortMode])
 
-  const maxDescendants = useMemo(() => Math.max(0, ...ancestors.map((ancestor) => ancestor.descendant_count)), [ancestors])
-  const maxGenerations = useMemo(() => Math.max(0, ...ancestors.map((ancestor) => ancestor.max_depth)), [ancestors])
+  // The three largest families, the largest in the middle.
+  const largest = useMemo(() => [...ancestors].sort((a, b) => b.descendant_count - a.descendant_count).slice(0, 3), [ancestors])
+  const gates = largest.length === 3 ? [largest[1], largest[0], largest[2]] : []
+
+  function showElder(id: string) {
+    setSearch('')
+    setOpenId(id)
+    window.setTimeout(() => document.getElementById(`elder-${id}`)?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 60)
+  }
 
   const desktopLauncher = desktopNavTarget ? createPortal(
     <button type="button" className={`top-ancestors-nav-button ${active ? 'active' : ''}`} onClick={openScreen}>الأجداد الأعلى</button>,
@@ -243,95 +277,59 @@ export default function TopAncestorsScreen() {
   const homeLauncher = homeStatsTarget ? createPortal(
     <button className="service-tile top-ancestors-home-tile" type="button" onClick={openScreen}>
       <span className="service-icon">ج</span>
-      <span><strong>الأجداد الأعلى</strong><small>الأصول المعتمدة وفروعها</small></span>
+      <span><strong>الأجداد الأعلى</strong><small>كبار العائلات وفروعها</small></span>
     </button>,
     homeStatsTarget,
   ) : null
 
   const screen = active && mainTarget ? createPortal(
-    <section className="top-ancestors-screen" aria-label="الأجداد الأعلى">
-      <header className="top-ancestors-hero">
-        <button type="button" className="top-ancestors-back" onClick={closeScreen}>→ العودة</button>
-        <div className="top-ancestors-title">
-          <span className="eyebrow">أصول شجرة العائلة</span>
-          <h1>الأجداد الأعلى</h1>
-          <p>كبار العائلات الذين تبدأ منهم فروع النسب.</p>
+    <section className="elders-screen" aria-label="الأجداد الأعلى">
+      <header className="elders-hero">
+        <div className="elders-top">
+          <button type="button" onClick={closeScreen} aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+          <div><h1>الأجداد الأعلى</h1><p>{ancestors.length ? `${ancestors.length}${ancestors.length <= 10 ? ' أجداد' : ' جدًا'} تبدأ منهم عائلات البلد` : 'من تبدأ منهم عائلات البلد'}</p></div>
         </div>
-        <div className="top-ancestors-mark" aria-hidden="true"><span>ج</span><i /><b /></div>
+        {gates.length > 0 && <div className="elders-gates" role="group" aria-label="أكبر ثلاث عائلات">
+          {gates.map((ancestor, index) => <button type="button" key={ancestor.root_person_id} onClick={() => showElder(ancestor.root_person_id)}>
+            <span className="elder-gate"><Gate {...WALLS[index]} />{avatar({ full_name: ancestor.root_name, photo_url: ancestor.photo_url, gender: ancestor.root_gender }, 'elder-gate-face')}</span>
+            <strong>{ancestor.root_name}</strong><small>{ancestor.descendant_count} من الذرية</small>
+          </button>)}
+        </div>}
+        <svg className="elders-wave" viewBox="0 0 400 16" preserveAspectRatio="none" aria-hidden="true"><path className="is-back" d="M0 7q25-9 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V16H0Z" /><path d="M0 11q25 7 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V16H0Z" /></svg>
       </header>
 
-      <section className="top-ancestors-summary" aria-label="ملخص الأجداد الأعلى">
-        <article><small>الأجداد الأعلى</small><strong>{loaded ? ancestors.length : '—'}</strong><span>أصل معتمد</span></article>
-        <article><small>أكبر شجرة</small><strong>{loaded ? maxDescendants : '—'}</strong><span>من الذرية</span></article>
-        <article><small>أقصى امتداد</small><strong>{loaded ? maxGenerations : '—'}</strong><span>أجيال مسجلة</span></article>
-      </section>
-
-      <section className="top-ancestors-tools">
-        <label className="top-ancestors-search">
-          <span>بحث</span>
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث باسم الجد أو الزوجة أو أحد الفروع" />
-        </label>
-        <label className="top-ancestors-sort">
-          <span>ترتيب حسب</span>
-          <select value={sortMode} onChange={(event) => setSortMode(event.target.value as SortMode)}>
-            <option value="descendants">أكبر عدد من الذرية</option>
-            <option value="generations">أكبر عدد من الأجيال</option>
-            <option value="name">الاسم</option>
-          </select>
-        </label>
-        <button type="button" className="top-ancestors-refresh" disabled={loading} onClick={() => void loadAncestors()}>{loading ? 'جارٍ التحديث…' : '↻ تحديث'}</button>
-      </section>
-
-      {message && <div className="top-ancestors-message" role="status">{message}</div>}
-
-      {loading && !loaded ? (
-        <div className="top-ancestors-loading"><span /><strong>جارٍ ترتيب الأصول والفروع…</strong></div>
-      ) : visibleAncestors.length ? (
-        <div className="top-ancestors-grid">
-          {visibleAncestors.map((ancestor) => {
-            const spouses = safePeople(ancestor.spouses)
-            const branches = safePeople(ancestor.branches)
-            const visibleBranches = branches.slice(0, 6)
-            const remainingBranches = Math.max(0, branches.length - visibleBranches.length)
-            const title = ancestor.root_gender === 'female' ? 'الجدة العليا' : 'الجد الأعلى'
-
-            return <article className="top-ancestor-card" key={ancestor.root_person_id}>
-              <div className="top-ancestor-card-head">
-                <button type="button" className="top-ancestor-identity" onClick={() => openPerson(ancestor.root_person_id)}>
-                  {avatar({ full_name: ancestor.root_name, photo_url: ancestor.photo_url, gender: ancestor.root_gender }, 'top-ancestor-avatar')}
-                  <span className="top-ancestor-copy"><small>{title}</small><strong>{ancestor.root_name}</strong><em>{ancestor.lineage_name}</em></span>
-                </button>
-              </div>
-
-              {spouses.length > 0 && <div className="top-ancestor-spouses">
-                <small>{ancestor.root_gender === 'female' ? 'الزوج' : spouses.length > 1 ? 'الزوجات' : 'الزوجة'}</small>
-                <div>{spouses.map((spouse) => <button type="button" key={spouse.person_id} onClick={() => openPerson(spouse.person_id)}>{avatar(spouse, 'top-ancestor-mini-avatar')}<span>{spouse.full_name}</span></button>)}</div>
-              </div>}
-
-              <div className="top-ancestor-metrics">
-                <span><strong>{ancestor.direct_children_count}</strong><small>أبناء مباشرين</small></span>
-                <span><strong>{ancestor.descendant_count}</strong><small>من الذرية</small></span>
-                <span><strong>{ancestor.max_depth}</strong><small>أجيال</small></span>
-              </div>
-
-              <div className="top-ancestor-branches">
-                <div className="top-ancestor-section-title"><small>الفروع الرئيسية</small><span>{branches.length}</span></div>
-                {visibleBranches.length ? <div className="top-ancestor-branch-list">
-                  {visibleBranches.map((branch) => <button type="button" key={branch.person_id} onClick={() => openPerson(branch.person_id)}>{avatar(branch, 'top-ancestor-branch-avatar')}<span>{branch.full_name}</span></button>)}
-                  {remainingBranches > 0 && <span className="top-ancestor-more">+{remainingBranches}</span>}
-                </div> : <p>لم تُسجل فروع مباشرة لهذا الأصل بعد.</p>}
-              </div>
-
-              <div className="top-ancestor-actions">
-                <button type="button" className="primary" onClick={() => openTree(ancestor.root_person_id)}>عرض الشجرة</button>
-                <button type="button" className="secondary" onClick={() => openPerson(ancestor.root_person_id)}>فتح الملف</button>
-              </div>
-            </article>
-          })}
+      <div className="elders-body">
+        <input className="elders-search" type="search" value={search} aria-label="ابحث في الأجداد" onChange={(event) => setSearch(event.target.value)} placeholder="اسم الجد أو أحد أبنائه" />
+        <div className="elders-sort" role="group" aria-label="الترتيب">
+          {([['descendants', 'الأكثر ذرية'], ['generations', 'الأكثر أجيالًا'], ['name', 'الاسم']] as const).map(([mode, label]) => <button key={mode} type="button" aria-pressed={sortMode === mode} onClick={() => setSortMode(mode)}>{label}</button>)}
         </div>
-      ) : (
-        <div className="top-ancestors-empty"><span>⌁</span><strong>{search ? 'لا توجد نتائج مطابقة' : 'لا توجد أصول معتمدة بعد'}</strong><p>{search ? 'جرّب اسمًا آخر أو امسح عبارة البحث.' : 'ستظهر الأصول هنا بعد اعتمادها من إدارة هيكلة النسب.'}</p></div>
-      )}
+
+        {message ? <div className="elders-note" role="alert"><p>{message}</p><button type="button" disabled={loading} onClick={() => void loadAncestors()}>أعد المحاولة</button></div>
+          : !loaded && !ancestors.length ? <div className="elders-list is-loading" role="status" aria-label="جارٍ التحميل">{[0, 1, 2, 3, 4].map((item) => <span key={item} />)}</div>
+          : !visibleAncestors.length ? <div className="elders-note"><p>{search ? `لا يوجد جد أو ابن باسم «${search.trim()}».` : 'لم تُسجل بعد عائلة من ثلاثة أجيال.'}</p>{search && <button type="button" onClick={() => setSearch('')}>امسح البحث</button>}</div>
+          : <ul className="elders-list">
+            {visibleAncestors.map((ancestor) => {
+              const id = ancestor.root_person_id
+              const open = openId === id
+              const spouses = safePeople(ancestor.spouses)
+              const children = safePeople(ancestor.branches)
+              const shown = allChildrenOf === id ? children : children.slice(0, SHOWN)
+              return <li key={id} id={`elder-${id}`} className={open ? 'is-open' : ''}>
+                <button type="button" className="elder-row" aria-expanded={open} onClick={() => setOpenId(open ? '' : id)}>
+                  {avatar({ full_name: ancestor.root_name, photo_url: ancestor.photo_url, gender: ancestor.root_gender }, 'elder-face')}
+                  <span className="elder-words"><strong>{ancestor.root_name}</strong><small>{ancestor.descendant_count} من الذرية، {generations(ancestor.max_depth)}</small><Relief count={ancestor.max_depth} /></span>
+                  <svg className="elder-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.500 6 6 6-6" /></svg>
+                </button>
+                {open && <div className="elder-more">
+                  {spouses.length > 0 && <><h2>{spouses.length > 1 ? 'زوجاته' : 'زوجته'}</h2><div className="elder-people">{spouses.map((person) => <button type="button" key={person.person_id} onClick={() => openPerson(person.person_id)}>{avatar(person, 'elder-small-face')}<span>{person.full_name}</span></button>)}</div></>}
+                  {children.length > 0 && <><h2>أبناؤه وبناته <span>{children.length}</span></h2><div className="elder-people">{shown.map((person) => <button type="button" key={person.person_id} onClick={() => openPerson(person.person_id)}>{avatar(person, 'elder-small-face')}<span>{person.full_name}</span></button>)}</div>
+                    {children.length > shown.length && <button type="button" className="elder-all" onClick={() => setAllChildrenOf(id)}>اعرض الكل ({children.length})</button>}</>}
+                  <div className="elder-actions"><button type="button" className="is-main" onClick={() => openTree(id)}><HeritageIcon name="tree" />شجرته</button><button type="button" onClick={() => openPerson(id)}><HeritageIcon name="person" />ملفه</button></div>
+                </div>}
+              </li>
+            })}
+          </ul>}
+      </div>
     </section>,
     mainTarget,
   ) : null

@@ -8,7 +8,6 @@ const REVEAL_SELECTOR = [
   '.house-card',
   '.directory-person-card',
   '.home-navigation-hub-item',
-  '.top-ancestor-card',
   '.review-row',
   '.detail-page > *',
   '.tree-workspace > *',

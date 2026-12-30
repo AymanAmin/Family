@@ -9,12 +9,13 @@ import EventScene from './EventScene'
 import EventShareButton from './EventShareButton'
 import Face from './Face'
 import { storyDate, type Story as ListStory } from './NewsStory'
+import MemoryPhotos from './MemoryPhotos'
 import Reaction from './Reaction'
 import RecordEditButton from './RecordEditButton'
 
 type Person = { id: string; full_name: string; gender: string | null; photo_url: string | null }
 type Story = Omit<ListStory, 'people'> & { people: { id: string; name: string; gender: string | null; photo: string | null }[] }
-type Row = Omit<ListStory, 'family_name' | 'people'> & { families: { name: string } | { name: string }[] | null; event_people: { people: Person | Person[] | null }[] | null }
+type Row = Omit<ListStory, 'family_name' | 'people'> & { families: { name: string } | { name: string }[] | null; photo_paths: string[] | null; event_people: { people: Person | Person[] | null }[] | null }
 const one = <T,>(value: T | T[] | null) => Array.isArray(value) ? value[0] ?? null : value
 
 function openPerson(id: string) {
@@ -41,12 +42,12 @@ export default function StoryScreen({ id }: { id: string }) {
   const load = useCallback(async () => {
     if (!/^[0-9a-f-]{36}$/i.test(id)) { setState('missing'); return }
     const { data, error } = await supabase!.from('events')
-      .select('id,event_type,title,description,event_date,location_name,family_id,created_by,families(name),event_people(people(id,full_name,gender,photo_url))')
+      .select('id,event_type,title,description,event_date,location_name,family_id,created_by,photo_paths,families(name),event_people(people(id,full_name,gender,photo_url))')
       .eq('id', id).eq('status', 'approved').maybeSingle()
     if (error) { console.error('story not loaded', error); setState('failed'); return }
     if (!data) { setState('missing'); return }
     const row = data as unknown as Row
-    setStory({ ...row, family_name: one(row.families)?.name ?? null, people: (row.event_people ?? []).map((item) => one(item.people)).filter((person): person is Person => Boolean(person)).map((person) => ({ id: person.id, name: person.full_name, gender: person.gender, photo: person.photo_url })) })
+    setStory({ ...row, photos: row.photo_paths ?? [], family_name: one(row.families)?.name ?? null, people: (row.event_people ?? []).map((item) => one(item.people)).filter((person): person is Person => Boolean(person)).map((person) => ({ id: person.id, name: person.full_name, gender: person.gender, photo: person.photo_url })) })
     setState('ready')
   }, [id])
   useEffect(() => { void load() }, [load])
@@ -82,7 +83,7 @@ export default function StoryScreen({ id }: { id: string }) {
       : state === 'failed' ? <div className="empty-state"><strong>تعذر تحميل الخبر</strong><button type="button" onClick={() => { setState('loading'); void load() }}>حاول مرة أخرى</button></div>
         : !story ? <div className="empty-state"><strong>هذا الخبر غير موجود</strong><span>ربما أُزيل من الموقع.</span></div>
           : <><article className={`story-page tone-${story.event_type}`}>
-            <div className="story-page-picture"><EventScene type={story.event_type} /></div>
+            {story.photos?.length ? <MemoryPhotos paths={story.photos} title={story.title} /> : <div className="story-page-picture"><EventScene type={story.event_type} /></div>}
             <div className="story-page-body">
               <h1>{story.title}</h1>
               {facts && <p className="story-facts">{facts}</p>}

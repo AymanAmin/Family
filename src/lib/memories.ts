@@ -39,6 +39,14 @@ export function loadMemoryPhoto(path: string): Promise<string> {
 export const MEMORY_PHOTOS_MAX = 3
 export type Recording = { blob: Blob; extension: 'webm' | 'm4a' | 'ogg' }
 
+/** Private bucket: a picture can be seen by whoever can read the news or memory it belongs to. */
+export const uploadPictures = (userId: string, blobs: Blob[]) => Promise.all(blobs.map(async (blob) => {
+  const name = `${userId}/${window.crypto.randomUUID()}.webp`
+  const { error } = await supabase!.storage.from('memory-photos').upload(name, blob, { contentType: blob.type, cacheControl: '31536000' })
+  if (error) throw error
+  return name
+}))
+
 export async function sendMemory(memory: { title: string; text: string; personId: string | null; place: string; recording: Recording | null; photos: Blob[] }) {
   const { data: session } = await supabase!.auth.getSession()
   const userId = session.session?.user.id
@@ -49,12 +57,7 @@ export async function sendMemory(memory: { title: string; text: string; personId
     const { error } = await supabase!.storage.from('memory-audio').upload(path, memory.recording.blob, { contentType: memory.recording.blob.type })
     if (error) throw error
   }
-  const photos = await Promise.all(memory.photos.map(async (blob) => {
-    const name = `${userId}/${window.crypto.randomUUID()}.webp`
-    const { error } = await supabase!.storage.from('memory-photos').upload(name, blob, { contentType: blob.type, cacheControl: '31536000' })
-    if (error) throw error
-    return name
-  }))
+  const photos = await uploadPictures(userId, memory.photos)
   const { error } = await supabase!.rpc('create_memory_v2', { p_title: memory.title, p_text: memory.text || null, p_person_id: memory.personId, p_place: memory.place || null, p_audio_path: path, p_photo_paths: photos.length ? photos : null })
   if (error) throw error
 }

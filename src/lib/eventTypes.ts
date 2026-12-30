@@ -1,5 +1,5 @@
 const labels: Record<string, string> = {
-  death: 'وفاة وعزاء', wedding: 'زواج', birth: 'مولود', naming: 'سماية', graduation: 'تخرج ونجاح', general: 'خبر عائلي', other: 'مناسبة', memory: 'ذكرى',
+  death: 'وفاة وعزاء', wedding: 'زواج', birth: 'مولود', naming: 'سماية', graduation: 'تخرج ونجاح', general: 'مناسبة عائلية', other: 'مناسبة', community: 'خبر عام', memory: 'ذكرى',
 }
 
 export const eventGlyphLabel = (type: string) => labels[type] ?? 'مناسبة'
@@ -10,7 +10,7 @@ export const eventFilters: Array<{ id: string; label: string; types: string[] }>
   { id: 'birth', label: 'مواليد', types: ['birth', 'naming'] },
   { id: 'graduation', label: 'نجاح', types: ['graduation'] },
   { id: 'death', label: 'عزاء', types: ['death'] },
-  { id: 'general', label: 'أخبار عامة', types: ['general', 'other'] },
+  { id: 'general', label: 'مناسبات أخرى', types: ['general', 'other'] },
 ]
 
 /** A short blessing shown on the card, skipped when the author already wrote one. */

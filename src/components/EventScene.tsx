@@ -45,6 +45,7 @@ const skies: Record<string, [string, string]> = {
   graduation: ['#14506E', '#5FB0CB'],
   death: ['#33444D', '#7C8C93'],
   general: ['#1F6F8F', '#F0C988'],
+  community: ['#2C7FA0', '#D7EAF0'],
 }
 
 const kindOf = (type: string) => type === 'naming' ? 'birth' : type in skies ? type : 'general'
@@ -92,6 +93,13 @@ export default function EventScene({ type }: { type: string }) {
         <Palm x={66} height={96} delay={-2} />
         <path d="M0 128q20 -6 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0v32H0Z" fill="#26353D" />
         <g transform="translate(176 92)"><path d="M0 12C-12 2-26 0-40 3V-14c14-3 28-1 40 9C12-15 26-17 40-14V3C26 0 12 2 0 12Z" fill="#F4EEDF" /><path d="M0 -5v17" stroke="#8C7A55" strokeWidth="1.500" /><path d="M-24 42 22 6M24 42-22 6" stroke="#8C6A3F" strokeWidth="5" strokeLinecap="round" /></g>
+      </>}
+
+      {kind === 'community' && <>
+        <path d="M0 108q60 -30 120 -14t110 -10 90 6v40H0Z" fill="#C9A56B" />
+        <House x={6} w={76} h={36} wall="#E9B04A" door="#A1481A" trim="#FFFAF0" /><House x={96} w={132} h={56} wall="#FFFAF0" door="#14506E" trim="#C4602B" plates /><House x={242} w={74} h={34} wall="#C4602B" door="#FFFAF0" trim="#E9B04A" />
+        <Palm x={90} height={84} delay={-1} /><Palm x={236} height={90} delay={-2} />
+        <path d="M0 128h320v32H0Z" fill="#B9773F" /><path d="M0 140h320v14H0Z" fill="#8A5A33" /><path d="M6 147h308" stroke="#F0DDB8" strokeWidth="2.500" strokeDasharray="16 12" />
       </>}
 
       {kind === 'general' && <>

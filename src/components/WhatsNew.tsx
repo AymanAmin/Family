@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { openThanks } from '../lib/contributors'
 import { openHelp } from '../lib/help'
 import { inviteFamily } from '../lib/invite'
+import { openAreaNews } from './AreaNewsHost'
 import { openDeparted } from './DepartedHost'
 import { openMemories } from './MemoriesHost'
 import { closeOverlay, dropOverlay, useOverlay } from '../lib/overlayPage'
@@ -17,6 +18,7 @@ function openFeature(target: string) {
   if (target === 'invite') return inviteFamily()
   if (target === 'departed') return openDeparted()
   if (target === 'memories') return openMemories()
+  if (target === 'area') return openAreaNews()
   if (target === 'news') {
     [...document.querySelectorAll<HTMLButtonElement>('.mobile-bottom-nav button, .desktop-nav button')].find((button) => button.textContent?.includes('الرئيسية'))?.click()
     window.setTimeout(() => document.querySelector('.gazette-home .gazette-add')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350)

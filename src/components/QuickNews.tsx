@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import type { HeritageIconName } from '../lib/heritage'
 import { supabase } from '../lib/supabase'
+import { openAreaNews } from './AreaNewsHost'
 import { HeritageIcon } from './Heritage'
 import PeoplePicker, { type PersonOption } from './PeoplePicker'
 
@@ -10,7 +11,7 @@ type Props = { isAdmin: boolean; onClose: () => void; onSaved: () => void; onFul
 
 const kinds: { id: Kind; label: string; icon: HeritageIconName }[] = [
   { id: 'wedding', label: 'زواج', icon: 'wedding' }, { id: 'birth', label: 'مولود', icon: 'birth' }, { id: 'naming', label: 'سماية', icon: 'birth' },
-  { id: 'graduation', label: 'نجاح', icon: 'graduation' }, { id: 'death', label: 'عزاء', icon: 'death' }, { id: 'general', label: 'خبر عام', icon: 'news' },
+  { id: 'graduation', label: 'نجاح', icon: 'graduation' }, { id: 'death', label: 'عزاء', icon: 'death' }, { id: 'general', label: 'أخرى', icon: 'news' },
 ]
 // A newborn is rarely in the register yet, so births ask for a parent instead.
 const personLabel: Record<Kind, string> = { wedding: 'العريس', birth: 'والد المولود أو والدته', naming: 'والد المولود أو والدته', graduation: 'صاحب النجاح', death: 'المتوفى', general: 'شخص له صلة بالخبر' }
@@ -96,11 +97,11 @@ export default function QuickNews({ isAdmin, onClose, onSaved, onFullForm }: Pro
         <button className="primary" type="button" onClick={onClose}>تم</button><button type="button" onClick={again}>أضف خبرًا آخر</button>
       </div> : <form className="record-edit-form" onSubmit={submit}>
         <div className={`quick-kinds${kind ? ' is-set' : ''}`} role="group" aria-label="ما نوع الخبر؟">{kinds.map((item) => <button key={item.id} type="button" aria-pressed={kind === item.id} onClick={() => choose(item.id)}><HeritageIcon name={item.icon} />{item.label}</button>)}</div>
-        {!kind ? <p className="quick-news-hint">اختر نوع الخبر لتبدأ.</p> : <>
+        {!kind ? <><p className="quick-news-hint">اختر نوع المناسبة لتبدأ.</p><button className="quick-area" type="button" onClick={() => { onClose(); openAreaNews(true) }}><HeritageIcon name="area" /><span><b>خبر عام؟</b><small>مستشفى، مدرسة، خدمات، احتفال</small></span></button></> : <>
           <PeoplePicker key={kind === 'wedding' ? 'groom' : 'person'} label={personLabel[kind]} genderFilter={kind === 'wedding' ? 'male' : undefined} value={first?.id ?? ''} excludeId={second?.id} onChange={(_, person) => { setFirst(person ?? null); setError('') }} />
           {kind === 'wedding' && <PeoplePicker label="العروس (اختياري)" genderFilter="female" value={second?.id ?? ''} excludeId={first?.id} onChange={(_, person) => setSecond(person ?? null)} />}
           {kind === 'naming' && <label><span>اسم المولود</span><input value={baby} onChange={(event) => setBaby(event.target.value)} autoComplete="off" /></label>}
-          <label><span>عنوان الخبر *</span><input value={title} onChange={(event) => { setOwnTitle(event.target.value); setError('') }} placeholder={kind === 'general' ? 'مثال: افتتاح مسجد البلد' : 'يُكتب وحده بعد اختيار الشخص'} autoComplete="off" maxLength={160} /></label>
+          <label><span>عنوان الخبر *</span><input value={title} onChange={(event) => { setOwnTitle(event.target.value); setError('') }} placeholder={kind === 'general' ? 'مثال: عودة من الحج' : 'يُكتب وحده بعد اختيار الشخص'} autoComplete="off" maxLength={160} /></label>
           {kind !== 'general' && !first && <p className="quick-news-hint">إن لم يكن الشخص في السجل فاكتب العنوان بنفسك.</p>}
           <label><span>التاريخ</span><input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
           <details><summary>أضف المكان أو التفاصيل</summary>

@@ -275,21 +275,21 @@ export default function RecordEditButton({
 
           {entityType === 'events' && (
             <>
-              <label><span>نوع المناسبة</span><select value={String(form.event_type ?? 'general')} onChange={(e) => setValue('event_type', e.target.value)}>{Object.entries(eventLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+              {String(form.event_type) in eventLabels && <label><span>نوع المناسبة</span><select value={String(form.event_type ?? 'general')} onChange={(e) => setValue('event_type', e.target.value)}>{Object.entries(eventLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>}
               <label><span>العنوان</span><input required value={String(form.title ?? '')} onChange={(e) => setValue('title', e.target.value)} /></label>
               <div className="edit-form-grid">
                 <label><span>التاريخ</span><input type="date" value={String(form.event_date ?? '')} onChange={(e) => setValue('event_date', e.target.value)} /></label>
-                <Suspense fallback={<div className="picker-skeleton compact">جارٍ تجهيز بحث العائلات…</div>}>
+                {form.event_type !== 'community' && <Suspense fallback={<div className="picker-skeleton compact">جارٍ تجهيز بحث العائلات…</div>}>
                   <FamilyPicker
                     label="العائلة"
                     value={String(form.family_id ?? '')}
                     onChange={(familyId) => setValue('family_id', familyId)}
                     emptyLabel="بدون عائلة محددة"
                   />
-                </Suspense>
+                </Suspense>}
               </div>
               <label><span>المكان</span><input value={String(form.location_name ?? '')} onChange={(e) => setValue('location_name', e.target.value)} /></label>
-              <label><span>التفاصيل</span><textarea rows={4} value={String(form.description ?? '')} onChange={(e) => setValue('description', e.target.value)} /></label>
+              <label><span>التفاصيل</span><textarea rows={form.event_type === 'community' ? 10 : 4} value={String(form.description ?? '')} onChange={(e) => setValue('description', e.target.value)} /></label>
             </>
           )}
 

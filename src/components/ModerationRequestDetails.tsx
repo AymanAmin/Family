@@ -54,6 +54,7 @@ function valueText(value: DetailRow['value']) {
   if (value === null || value === undefined || value === '') return '—'
   if (typeof value === 'boolean') return value ? 'نعم' : 'لا'
   if (value === 'memory') return 'ذكرى من البلد'
+  if (value === 'community') return 'خبر عام'
   return String(value)
 }
 
@@ -120,7 +121,7 @@ export default function ModerationRequestDetails({ requestType, requestId }: Pro
         <span className="moderation-decision-badge">قبل الاعتماد</span>
       </div>
 
-      {requestType === 'events' && detailRows.some((row) => row.value === 'memory') && <MemoryRecording eventId={requestId} />}
+      {requestType === 'events' && detailRows.some((row) => row.value === 'memory' || row.value === 'community') && <MemoryRecording eventId={requestId} />}
 
       <div className="moderation-key-facts">
         <article>

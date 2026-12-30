@@ -5,6 +5,7 @@ import { openMyFamily } from './components/MyFamilyHost'
 import { openWhatsNew } from './lib/whatsNew'
 import { openDeparted } from './components/DepartedHost'
 import { openMemories } from './components/MemoriesHost'
+import { openAreaNews } from './components/AreaNewsHost'
 import { openReport } from './lib/reports'
 import { inviteFamily } from './lib/invite'
 import { supabase } from './lib/supabase'
@@ -37,6 +38,7 @@ type HubAction =
   | 'departed'
   | 'memories'
   | 'invite'
+  | 'area'
   | 'contact'
   | 'privacy'
   | AdminScreen
@@ -69,10 +71,11 @@ type AdminScreenMeta = {
 }
 
 const HOME_SHORTCUTS: HubItem[] = [
-  { action: 'ancestors', label: 'الأجداد الأعلى', description: 'أصول النسب', icon: 'ancestors' },
+  { action: 'ancestors', label: 'الأجداد', description: 'أصول النسب', icon: 'ancestors' },
   { action: 'families', label: 'الأسر', description: 'دليل الأسر', icon: 'families' },
   { action: 'people', label: 'الأفراد', description: 'دليل الأشخاص', icon: 'people' },
-  { action: 'news', label: 'آخر الأخبار', description: 'الأخبار والمناسبات', icon: 'news' },
+  { action: 'news', label: 'أخبار الأهل', description: 'الأخبار والمناسبات', icon: 'news' },
+  { action: 'area', label: 'أخبار عامة', description: 'المستشفى والمدارس والخدمات', icon: 'area' },
 ]
 
 const HUB_ITEMS: HubItem[] = [
@@ -90,6 +93,7 @@ const HUB_ITEMS: HubItem[] = [
   { action: 'account', label: 'حسابي', description: 'الملف والربط الشخصي', icon: 'account' },
   { action: 'memories', label: 'ذكريات البلد', description: 'حكايات الكبار، مكتوبة وبأصواتهم', icon: 'memories' },
   { action: 'departed', label: 'رحمهم الله', description: 'الراحلون من أهل البلد، ودعاء لهم', icon: 'departed' },
+  { action: 'area', label: 'الأخبار العامة', description: 'المستشفى والمدارس والخدمات والمناسبات العامة', icon: 'area' },
   { action: 'invite', label: 'ادعُ أهلك', description: 'صورة ورسالة ترسلها في واتساب', icon: 'invite' },
   { action: 'contact', label: 'راسل الإدارة', description: 'سؤال أو تصحيح أو طلب إزالة', icon: 'help' },
   { action: 'privacy', label: 'الخصوصية والشروط', description: 'ما نحفظه، وحقك في بياناتك', icon: 'sections' },
@@ -181,7 +185,7 @@ function currentScreen() {
 }
 
 const heritageAliases: Record<string, HeritageIconName> = {
-  ancestors: 'ancestors', families: 'families', people: 'people', search: 'search', news: 'news', tree: 'tree', kinship: 'kinship', add: 'add', account: 'account', thanks: 'thanks', help: 'help', 'my-family': 'families', 'whats-new': 'fresh', departed: 'death', memories: 'thanks', invite: 'share', more: 'sections',
+  ancestors: 'ancestors', families: 'families', people: 'people', search: 'search', news: 'news', tree: 'tree', kinship: 'kinship', add: 'add', account: 'account', thanks: 'thanks', help: 'help', 'my-family': 'families', 'whats-new': 'fresh', departed: 'death', memories: 'thanks', area: 'area', invite: 'share', more: 'sections',
 }
 
 function svgIcon(name: string) {
@@ -352,6 +356,7 @@ function runAction(action: HubAction) {
     if (action === 'departed') return openDeparted()
     if (action === 'memories') return openMemories()
     if (action === 'invite') return inviteFamily()
+    if (action === 'area') return openAreaNews()
     if (action === 'contact') return openReport({ kind: 'general', id: null, title: '' })
     if (action === 'privacy') return window.location.assign(`${import.meta.env.BASE_URL}legal/privacy.html`)
     if (action === 'families') return findOriginalStat('الأسر')?.click()

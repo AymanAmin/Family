@@ -1,6 +1,7 @@
 import EventShareButton from './EventShareButton'
 import EventScene from './EventScene'
 import Reaction from './Reaction'
+import { CoverPhoto } from './MemoryPhotos'
 import CommentCount from './CommentCount'
 import { openStory } from '../lib/comments'
 import { HeritageIcon } from './Heritage'
@@ -20,6 +21,7 @@ export type Story = {
   family_name: string | null
   created_by: string
   people: StoryPerson[]
+  photos?: string[]
 }
 
 type Props = {
@@ -52,7 +54,7 @@ export default function NewsStory({ story, variant }: Props) {
         {story.description ? <p className="story-text">{story.description}</p> : place && <p className="story-text">{place}</p>}
       </div>
       {/* The title is the same link for keyboards and screen readers. */}
-      <button className="story-picture" type="button" tabIndex={-1} aria-hidden="true" onClick={() => openStory(story.id)}><EventScene type={story.event_type} /></button>
+      <button className="story-picture" type="button" tabIndex={-1} aria-hidden="true" onClick={() => openStory(story.id)}>{story.photos?.length ? <CoverPhoto path={story.photos[0]} /> : <EventScene type={story.event_type} />}</button>
       <div className="story-bar">
         <Reaction eventId={story.id} type={story.event_type} />
         <CommentCount eventId={story.id} />

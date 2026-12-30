@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { arabicCount } from '../lib/arabicText'
 import { countFor, react, reacted } from '../lib/reactions'
 
-const words: Record<string, string> = { death: 'أحسن الله عزاءكم', wedding: 'مبروك', birth: 'مبروك', naming: 'مبروك', graduation: 'مبروك', memory: 'جزاكم الله خيرًا' }
+const words: Record<string, string> = { death: 'أحسن الله عزاءكم', wedding: 'مبروك', birth: 'مبروك', naming: 'مبروك', graduation: 'مبروك', memory: 'جزاكم الله خيرًا', community: 'خبر مهم' }
 const others = (count: number) => arabicCount(count, { one: 'شخص واحد', two: 'شخصان', few: 'أشخاص', many: 'شخصًا' })
 
 /** One tap to congratulate or console, with or without an account. */

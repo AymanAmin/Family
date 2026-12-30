@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import NewsStory from './NewsStory'
 import { readSaved, save } from '../lib/savedData'
+import { NewsTabs } from './AreaNewsHost'
 import GazetteMasthead from './GazetteMasthead'
 import { HeritageIcon } from './Heritage'
 import { eventFilters } from '../lib/eventTypes'
@@ -42,7 +43,7 @@ const eventLabels: Record<string, string> = {
   birth: 'مولود',
   naming: 'سماية',
   graduation: 'تخرج ونجاح',
-  general: 'خبر عائلي',
+  general: 'مناسبة عائلية',
   other: 'مناسبة',
 }
 
@@ -102,7 +103,7 @@ export default function NewsScreen({ onBack, onAdd }: Props) {
       .from('events')
       .select('id,event_type,title,description,event_date,location_name,family_id,created_by,created_at,families(name)')
       .eq('status', 'approved')
-      .neq('event_type', 'memory')
+      .not('event_type', 'in', '(memory,community)')
 
     const filterTypes = eventFilters.find((item) => item.id === filterId)?.types ?? []
     if (filterTypes.length) eventsQuery = eventsQuery.in('event_type', filterTypes)
@@ -205,6 +206,7 @@ export default function NewsScreen({ onBack, onAdd }: Props) {
       </header>
 
       <GazetteMasthead level="h1" />
+      <NewsTabs current="families" />
       <button className="gazette-add" type="button" onClick={onAdd}><HeritageIcon name="news" />عندك خبر؟ أضفه هنا</button>
 
       <div className="news-toolbar">

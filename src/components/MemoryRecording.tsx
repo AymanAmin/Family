@@ -26,5 +26,5 @@ export default function MemoryRecording({ eventId }: { eventId: string }) {
     void supabase!.from('events').select('audio_path,photo_paths').eq('id', eventId).maybeSingle().then(({ data }) => { if (current) setFiles(data as typeof files) })
     return () => { current = false }
   }, [eventId])
-  return files ? <><MemoryPhotos paths={files.photo_paths ?? []} title="صورة مع الذكرى" />{files.audio_path && <RecordingPlayer path={files.audio_path} />}</> : null
+  return files ? <><MemoryPhotos paths={files.photo_paths ?? []} title="صورة مرفقة" />{files.audio_path && <RecordingPlayer path={files.audio_path} />}</> : null
 }

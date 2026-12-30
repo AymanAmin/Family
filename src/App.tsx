@@ -15,6 +15,7 @@ import { fetchPeoplePage } from './lib/directoryData'
 import { ThanksBand } from './components/ThanksScreen'
 import { MyFamilyCard } from './components/MyFamilyHost'
 import { onLinkChange } from './lib/familyQuestions'
+import { AreaNewsBand } from './components/AreaNewsHost'
 import { MemoriesBand } from './components/MemoriesHost'
 import ReportButton from './components/ReportButton'
 import { DepartedBand } from './components/DepartedHost'
@@ -366,7 +367,7 @@ function App() {
     const [familyResult, peopleResult, eventResult, statsResult] = await Promise.all([
       supabase.from('families').select('id,name,description,origin_place,status,created_by,created_at').order('created_at', { ascending: false }).limit(8),
       supabase.from('people').select('id,full_name,gender,birth_year,is_deceased,death_date,description,status,family_id,created_by,created_at,families(name)').order('created_at', { ascending: false }).limit(8),
-      supabase.from('events').select('id,event_type,title,description,event_date,location_name,status,family_id,created_by,created_at,families(name)').neq('event_type', 'memory').order('event_date', { ascending: false, nullsFirst: false }).limit(8),
+      supabase.from('events').select('id,event_type,title,description,event_date,location_name,status,family_id,created_by,created_at,families(name)').not('event_type', 'in', '(memory,community)').order('event_date', { ascending: false, nullsFirst: false }).limit(8),
       supabase.rpc('get_public_platform_stats'),
     ])
 
@@ -444,7 +445,7 @@ function App() {
       const page = received.slice(0, PENDING_PAGE_SIZE).map((item): PendingRecord => ({
         id: item.id,
         title: item.title,
-        subtitle: item.subtitle === 'memory' ? 'ذكرى' : item.subtitle,
+        subtitle: item.subtitle === 'memory' ? 'ذكرى' : item.subtitle === 'community' ? 'خبر عام' : item.subtitle,
         table: item.table_name,
         created_at: item.created_at,
       }))
@@ -472,7 +473,7 @@ function App() {
     const rows: PendingRecord[] = []
     for (const item of familyResult.data ?? []) rows.push({ id: item.id, title: item.name, subtitle: item.origin_place || 'عائلة جديدة', table: 'families', created_at: item.created_at })
     for (const item of peopleResult.data ?? []) rows.push({ id: item.id, title: item.full_name, subtitle: familyName(item.families as RelatedFamily) || 'شخص جديد', table: 'people', created_at: item.created_at })
-    for (const item of eventResult.data ?? []) rows.push({ id: item.id, title: item.title, subtitle: eventLabels[item.event_type] || (item.event_type === 'memory' ? 'ذكرى' : item.event_type), table: 'events', created_at: item.created_at })
+    for (const item of eventResult.data ?? []) rows.push({ id: item.id, title: item.title, subtitle: eventLabels[item.event_type] || (item.event_type === 'memory' ? 'ذكرى' : item.event_type === 'community' ? 'خبر عام' : item.event_type), table: 'events', created_at: item.created_at })
     for (const item of relationshipResult.data ?? []) {
       const source = personName(item.source as RelatedPerson) || 'شخص أول'
       const target = personName(item.target as RelatedPerson) || 'شخص ثانٍ'
@@ -1309,6 +1310,7 @@ function App() {
             <div className="household-home-anchor" aria-label="أسر البلد" />
 
 
+            <AreaNewsBand />
             <MemoriesBand />
             <DepartedBand />
             <ThanksBand />

@@ -12,6 +12,7 @@ const bodies = {
   ancestors: '<path class="hi-a" d="M8 10.500C8 5.800 10.700 3.500 14 3.500s6 2.300 6 7c-3.600 1.600-8.400 1.600-12 0z"/><path d="M9.300 11.700v2.500c0 4 1.900 6.800 4.700 6.800s4.700-2.800 4.700-6.800v-2.500M10.500 16.200c2.200-1.200 4.800-1.200 7 0M4.500 28c.2-4 2-6.500 5-7.600M23.500 28c-.2-4-2-6.500-5-7.600M28 28V13.500c0-3.500-4.500-3.500-4.500-.4"/>',
   tree: palm(15.800, 13),
   sections: '<circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="8" stroke-dasharray="3.300 2.980"/><circle class="hi-a" cx="16" cy="16" r="3.600"/>',
+  area: '<path class="hi-a" d="M5 13.500h6v8H5z"/><path d="M11 13.500 25 6v23l-14-7.500zM5 13.500h6v8H5zM8 21.500l1.500 6.500h4l-1.500-6M28.500 14.500v6"/>',
   news: '<path d="M7 8.500c0 6 5 7.500 5 12V25c0 2.300 8 2.300 8 0v-4.500c0-4.500 5-6 5-12"/><ellipse class="hi-a" cx="16" cy="8.200" rx="9" ry="3.500"/><path d="m9.500 13.800 2.200 2.200 2.200-2.200L16 16l2.100-2.200 2.200 2.200 2.200-2.200"/>',
   kinship: '<path d="M3.500 27v-8.500a4.500 4.500 0 0 1 9 0V27zM19.500 27v-8.500a4.500 4.500 0 0 1 9 0V27z"/><path d="M8 10.500C9.500 5.500 22.500 5.500 24 10.500"/><path class="hi-a" d="m16 3.200 3.300 3.500L16 10.200l-3.300-3.500z"/><path d="M12.500 27h7"/>',
   search: '<circle cx="13.500" cy="13.500" r="9"/><path d="m20.200 20.200 7.300 7.300"/><path class="hi-a" d="m9.500 17 4-7.200 4 7.200z"/>',
@@ -34,7 +35,7 @@ export const heritageSvg = (name: HeritageIconName) =>
   `<svg class="hi" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${bodies[name]}</svg>`
 
 export const eventIcon = (type: string): HeritageIconName =>
-  type === 'memory' ? 'thanks' : type === 'naming' ? 'birth' : type === 'wedding' || type === 'birth' || type === 'graduation' || type === 'death' ? type : 'news'
+  type === 'memory' ? 'thanks' : type === 'community' ? 'area' : type === 'naming' ? 'birth' : type === 'wedding' || type === 'birth' || type === 'graduation' || type === 'death' ? type : 'news'
 
 export function seedOf(value: string): number {
   let hash = 7

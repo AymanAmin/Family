@@ -3,6 +3,7 @@ import EventScene from './EventScene'
 import Reaction from './Reaction'
 import { CoverPhoto } from './MemoryPhotos'
 import CommentCount from './CommentCount'
+import ViewCount from './ViewCount'
 import { openStory } from '../lib/comments'
 import { HeritageIcon } from './Heritage'
 import { eventIcon } from '../lib/heritage'
@@ -35,7 +36,7 @@ export function storyDate(value: string | null): string {
 }
 
 export default function NewsStory({ story, variant }: Props) {
-  const kicker = <span className="story-kicker"><HeritageIcon name={eventIcon(story.event_type)} /><b>{eventGlyphLabel(story.event_type)}</b><time>{storyDate(story.event_date)}</time></span>
+  const kicker = <span className="story-kicker"><HeritageIcon name={eventIcon(story.event_type)} /><b>{eventGlyphLabel(story.event_type)}</b><time>{storyDate(story.event_date)}</time><ViewCount eventId={story.id} /></span>
 
   if (variant === 'brief') {
     return <button className={`story story-brief tone-${story.event_type}`} type="button" onClick={() => openStory(story.id)}>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ago, loadPublisher, STORY, type Publisher } from '../lib/comments'
 import { closeOverlay } from '../lib/overlayPage'
 import { supabase } from '../lib/supabase'
+import { viewStory } from '../lib/views'
 import { eventBlessing, eventGlyphLabel } from '../lib/eventTypes'
 import { openReport } from '../lib/reports'
 import Comments from './Comments'
@@ -13,6 +14,7 @@ import { storyDate, type Story as ListStory } from './NewsStory'
 import MemoryPhotos from './MemoryPhotos'
 import Reaction from './Reaction'
 import RecordEditButton from './RecordEditButton'
+import { SeenBy } from './ViewCount'
 
 type Person = { id: string; full_name: string; gender: string | null; photo_url: string | null }
 type Story = Omit<ListStory, 'people'> & { people: { id: string; name: string; gender: string | null; photo: string | null }[] }
@@ -33,6 +35,7 @@ export default function StoryScreen({ id }: { id: string }) {
   const [user, setUser] = useState<{ id: string; admin: boolean } | null>(null)
 
   const [publisher, setPublisher] = useState<Publisher | null>(null)
+  const [views, setViews] = useState(0)
   const [deleting, setDeleting] = useState(false)
   const menu = useRef<HTMLDetailsElement>(null)
   const facts = story ? [storyDate(story.event_date), story.location_name || story.family_name].filter(Boolean).join(' · ') : ''
@@ -57,6 +60,7 @@ export default function StoryScreen({ id }: { id: string }) {
   useEffect(() => {
     let current = true
     if (state === 'ready') void loadPublisher(id).then((found) => { if (current) setPublisher(found) })
+    if (state === 'ready') void viewStory(id).then((count) => { if (current) setViews(count) })
     return () => { current = false }
   }, [id, state])
   useEffect(() => {
@@ -97,7 +101,7 @@ export default function StoryScreen({ id }: { id: string }) {
             <div className="story-page-body">
               {publisher && <div className="story-by"><Face photo={publisher.photo} gender={publisher.gender} name={publisher.name} /><div>{publisher.person_id ? <button type="button" onClick={() => openPerson(publisher.person_id!)}>{publisher.name}</button> : <b>{publisher.name}</b>}<span>نشر الخبر · {ago(publisher.published_at)}</span></div></div>}
               <h1>{story.title}</h1>
-              {facts && <p className="story-facts">{facts}</p>}
+              {(facts || views > 0) && <p className="story-facts">{facts && <span>{facts}</span>}<SeenBy views={views} /></p>}
               {story.description && <p className="story-words">{story.description}</p>}
               {blessing && <p className="story-wish">{blessing}</p>}
               {story.people.length > 0 && <div className="story-faces">{story.people.map((person) => <button key={person.id} type="button" onClick={() => openPerson(person.id)}><Face photo={person.photo} gender={person.gender} name={person.name} /><span>{person.name}</span></button>)}</div>}

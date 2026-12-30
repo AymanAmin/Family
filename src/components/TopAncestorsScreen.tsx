@@ -20,7 +20,7 @@ type TopAncestor = {
   root_name: string
   root_gender: Gender
   photo_url: string | null
-  lineage_id: string
+  lineage_id: string | null
   lineage_name: string
   descendant_count: number
   max_depth: number
@@ -295,7 +295,7 @@ export default function TopAncestorsScreen() {
             const remainingBranches = Math.max(0, branches.length - visibleBranches.length)
             const title = ancestor.root_gender === 'female' ? 'الجدة العليا' : 'الجد الأعلى'
 
-            return <article className="top-ancestor-card" key={ancestor.lineage_id}>
+            return <article className="top-ancestor-card" key={ancestor.root_person_id}>
               <div className="top-ancestor-card-head">
                 <button type="button" className="top-ancestor-identity" onClick={() => openPerson(ancestor.root_person_id)}>
                   {avatar({ full_name: ancestor.root_name, photo_url: ancestor.photo_url, gender: ancestor.root_gender }, 'top-ancestor-avatar')}

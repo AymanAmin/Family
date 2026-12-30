@@ -7,6 +7,7 @@ import PeoplePicker from './components/PeoplePicker'
 import EventPeopleFields, { eventParticipantPayload, eventParticipantsRequired } from './components/EventPeopleFields'
 import { PersonVerifiedBadge } from './components/VerifiedBadge'
 import NubianScene from './components/NubianScene'
+import PersonArea from './components/PersonArea'
 import PersonEvents from './components/PersonEvents'
 import AppearanceSetting from './components/AppearanceSetting'
 import { readSaved, save } from './lib/savedData'
@@ -1418,6 +1419,7 @@ function App() {
                 <article><span>سنة الميلاد</span><strong>{selectedPerson.birth_year || 'غير محددة'}</strong></article>
                 <article className={selectedPerson.is_deceased ? 'deceased-fact' : 'alive-fact'}><span>الحالة</span><strong>{selectedPerson.is_deceased ? (selectedPerson.gender === 'female' ? 'متوفاة' : 'متوفى') : 'على قيد الحياة'}</strong>{selectedPerson.is_deceased && selectedPerson.death_date && <small>{formatDate(selectedPerson.death_date)}</small>}</article>
               </div>
+              <PersonArea key={`area-${selectedPerson.id}-${relationshipRefresh}`} personId={selectedPerson.id} personName={selectedPerson.full_name} sessionUserId={session?.user.id} />
               <Suspense fallback={<LazyPanelFallback />}>
                 <PersonFamilyOverview
                   key={`${selectedPerson.id}-${relationshipRefresh}`}

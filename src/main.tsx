@@ -40,6 +40,7 @@ import AdminScopeAssignments from './components/AdminScopeAssignments'
 import PersonPhotoEverywhere from './components/PersonPhotoEverywhere'
 import UpdatePrompt from './components/UpdatePrompt'
 import ThanksScreen from './components/ThanksScreen'
+import HelpHost from './components/HelpHost'
 import TopAncestorsScreen from './components/TopAncestorsScreen'
 import './styles.css'
 import './mobile-app.css'
@@ -307,6 +308,7 @@ createRoot(rootElement).render(
     <PersonPhotoEverywhere />
     <TopAncestorsScreen />
     <ThanksScreen />
+    <HelpHost />
     <HomeKinshipShortcut />
     <HouseholdExperienceUpgrade />
     <HouseholdPortalLifecycleFix />

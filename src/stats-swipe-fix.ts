@@ -1,5 +1,6 @@
 import { heritageSvg, type HeritageIconName } from './lib/heritage'
 import { openThanks } from './lib/contributors'
+import { openHelp } from './lib/help'
 import { supabase } from './lib/supabase'
 
 type AdminScreen =
@@ -23,6 +24,7 @@ type HubAction =
   | 'add'
   | 'account'
   | 'thanks'
+  | 'help'
   | AdminScreen
 
 type AdminPermission = 'moderate' | 'active-admin' | 'primary-admin' | 'active-primary' | 'backup'
@@ -68,6 +70,7 @@ const HUB_ITEMS: HubItem[] = [
   { action: 'tree', label: 'شجرة العائلة', description: 'استكشف الفروع والأجيال', icon: 'tree' },
   { action: 'kinship', label: 'صلة القرابة', description: 'اعرف صلة شخص بآخر', icon: 'kinship' },
   { action: 'add', label: 'إضافة', description: 'أضف شخصًا أو أسرة أو مناسبة', icon: 'add' },
+  { action: 'help', label: 'كيف أضيف؟', description: 'شرح متحرك وأسئلة وأجوبة', icon: 'help' },
   { action: 'account', label: 'حسابي', description: 'الملف والربط الشخصي', icon: 'account' },
   { action: 'thanks', label: 'شكرًا لكم', description: 'أكثر الأهالي مشاركة في السجل', icon: 'thanks' },
 ]
@@ -151,7 +154,7 @@ function currentScreen() {
 }
 
 const heritageAliases: Record<string, HeritageIconName> = {
-  ancestors: 'ancestors', families: 'families', people: 'people', search: 'search', news: 'news', tree: 'tree', kinship: 'kinship', add: 'add', account: 'account', thanks: 'thanks', more: 'sections',
+  ancestors: 'ancestors', families: 'families', people: 'people', search: 'search', news: 'news', tree: 'tree', kinship: 'kinship', add: 'add', account: 'account', thanks: 'thanks', help: 'help', more: 'sections',
 }
 
 function svgIcon(name: string) {
@@ -311,6 +314,7 @@ function runAction(action: HubAction) {
       return
     }
     if (action === 'thanks') return openThanks()
+    if (action === 'help') return openHelp()
     if (action === 'families') return findOriginalStat('الأسر')?.click()
     if (action === 'people') return findOriginalStat('الأفراد')?.click()
     if (action === 'news') return (findOriginalStat('المناسبات') || findNavButton('الأخبار'))?.click()

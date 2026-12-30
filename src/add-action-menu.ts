@@ -2,6 +2,7 @@ import './add-action-menu.css'
 import { setAttr, setClass } from './lib/domWrite'
 import './mobile-sections-nav'
 import { heritageSvg } from './lib/heritage'
+import { ADD_EVENT, openHelp, type HelpTopic } from './lib/help'
 
 type AddMode = 'family' | 'person' | 'event' | 'relationship'
 
@@ -46,6 +47,17 @@ const segmentLabels: Record<AddMode, string> = {
   person: 'شخص',
   event: 'مناسبة',
   relationship: 'صلة قرابة',
+}
+
+const helpTopics: Record<AddMode, HelpTopic> = { person: 'person', family: 'person', event: 'event', relationship: 'relationship' }
+
+function helpButton(className: string, label: string, topic: () => HelpTopic) {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = className
+  button.innerHTML = `${heritageSvg('help')}<span>${label}</span>`
+  button.addEventListener('click', () => { closePicker(); openHelp(topic()) })
+  return button
 }
 
 let pickerLayer: HTMLElement | null = null
@@ -147,6 +159,7 @@ function openPicker(trigger: HTMLButtonElement) {
     button.addEventListener('click', () => chooseMode(mode))
     menu.appendChild(button)
   })
+  menu.appendChild(helpButton('add-help-link', 'أول مرة تضيف؟ شاهد الطريقة', () => 'person'))
 
   layer.append(backdrop, menu)
   document.body.appendChild(layer)
@@ -244,7 +257,11 @@ function makeStandaloneHeader(mode: AddMode) {
     else document.querySelector<HTMLButtonElement>('.brand')?.click()
   })
 
-  header.append(copy, back)
+  // Families have no lesson of their own.
+  const help = helpButton('add-help-button', 'شاهد الطريقة', () => helpTopics[(header.dataset.mode as AddMode) || 'person'])
+  help.hidden = mode === 'family'
+
+  header.append(copy, help, back)
   return header
 }
 
@@ -252,6 +269,8 @@ function updateStandaloneHeader(header: HTMLElement, mode: AddMode) {
   if (header.dataset.mode === mode) return
   const meta = modeMeta[mode]
   header.dataset.mode = mode
+  const help = header.querySelector<HTMLElement>('.add-help-button')
+  if (help) help.hidden = mode === 'family'
   const copy = header.querySelector('div')
   if (copy) copy.innerHTML = `<span>إضافة جديدة</span><h1>${meta.title}</h1><p>${meta.description}</p>`
 }
@@ -263,6 +282,10 @@ function enhanceAddScreen() {
     writeScreenMode(null)
     return
   }
+
+  // Another screen (sections menu, ancestors, thanks) is open over the form: leave its address alone.
+  const screen = new URL(window.location.href).searchParams.get(SCREEN_PARAM)
+  if (screen && !pendingMode && !modeFromUrl()) return
 
   const control = findSegmentedControl()
   if (!control) {
@@ -351,6 +374,9 @@ if (typeof document !== 'undefined') {
     if (pickerLayer) closePicker()
     else openPicker(button)
   }, true)
+
+  // The help page opens the real form with this event.
+  window.addEventListener(ADD_EVENT, (event) => chooseMode((event as CustomEvent<AddMode>).detail))
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && pickerLayer) closePicker()

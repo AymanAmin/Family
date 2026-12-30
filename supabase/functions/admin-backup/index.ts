@@ -47,12 +47,15 @@ function json(body: unknown, status = 200) {
 
 async function readAllRows(admin: ReturnType<typeof createClient>, table: string) {
   const rows: BackupRow[] = []
+  // Pages need a fixed order: without one a row can appear in two pages or in none.
+  const key = table === 'site_visitors' ? 'visitor_key' : 'id'
   let offset = 0
 
   while (true) {
     const { data, error } = await admin
       .from(table)
       .select('*')
+      .order(key)
       .range(offset, offset + PAGE_SIZE - 1)
 
     if (error) throw new Error(`${table}: ${error.message}`)

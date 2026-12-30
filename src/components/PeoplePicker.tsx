@@ -85,6 +85,14 @@ export default function PeoplePicker({ label, value, onChange, excludeId, requir
     requestRef.current += 1
   }, [])
 
+  // The keyboard covers half a phone, so the box goes up and its results stay in sight.
+  const found = open && !selected && results.length > 0
+  useEffect(() => {
+    const box = rootRef.current
+    if (!found || !box || window.innerWidth > 760) return
+    if (box.getBoundingClientRect().top > 130) box.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }, [found])
+
   function search(valueText: string) {
     setQuery(valueText)
     setOpen(true)

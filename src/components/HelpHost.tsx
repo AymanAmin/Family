@@ -20,6 +20,7 @@ export default function HelpHost() {
   useEffect(() => {
     if (!active) return
     const scrollBefore = window.scrollY
+    const screenBefore = window.location.hash
     document.body.classList.add('help-active')
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
     const locate = () => setTarget(document.querySelector<HTMLElement>('.app-shell > main'))
@@ -35,7 +36,11 @@ export default function HelpHost() {
       document.body.classList.remove('help-active')
       observer.disconnect()
       window.removeEventListener('click', leave, true)
-      window.scrollTo({ top: scrollBefore, left: 0, behavior: 'auto' })
+      // The app scrolls to the top on every step back; return to where the reader was, once it has.
+      const goBack = () => { if (window.location.hash === screenBefore && helpTopic() === null) window.scrollTo({ top: scrollBefore, left: 0, behavior: 'auto' }) }
+      goBack()
+      window.setTimeout(goBack, 60)
+      window.setTimeout(goBack, 200)
     }
   }, [active])
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { keep, known, loadKinship, rememberPeople } from '../lib/profileData'
-import { Portrait } from './Heritage'
+import { HeritageIcon, Portrait } from './Heritage'
+import { openHelp } from '../lib/help'
 import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
 import DuplicatePersonCheck from './DuplicatePersonCheck'
@@ -245,6 +246,8 @@ export default function PersonFamilyOverview({ personId, personName, personGende
       <div><span className="eyebrow">الأسرة والنسب</span><h2>الأسرة المباشرة</h2><p>الوالدان والزواج والأبناء والإخوة.</p></div>
       <span className="family-overview-count">{rows.length}</span>
     </header>
+
+    {sessionUserId && <button className="family-overview-help" type="button" onClick={() => openHelp('profile')}><HeritageIcon name="help" />كيف أضيف أبًا أو ابنًا أو زوجة؟</button>}
 
     {message && <div className="family-overview-message" role="status">{message}</div>}
 

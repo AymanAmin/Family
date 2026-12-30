@@ -1,14 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
-import { lessons, type Lesson, type SceneState } from '../help-lessons'
-import { ADD_EVENT, closeHelp, dropHelp, type HelpTopic } from '../lib/help'
+import { lessons, relativeChoices, relativeLesson, type Lesson, type SceneState } from '../help-lessons'
+import { ADD_EVENT, closeHelp, dropHelp, type HelpForm, type HelpRelative, type HelpTopic } from '../lib/help'
 import { findAnswer, helpAnswers, type HelpAnswer } from '../lib/helpAnswers'
 import { HeritageIcon } from './Heritage'
 
 type Phase = 'rest' | 'tap' | 'type' | 'pick' | 'picked' | 'done'
-const TOPICS: HelpTopic[] = ['person', 'relationship', 'event']
+const TOPICS: { id: HelpTopic; label: string }[] = [{ id: 'person', label: 'شخص' }, { id: 'profile', label: 'من الملف' }, { id: 'relationship', label: 'صلة قرابة' }, { id: 'event', label: 'خبر' }]
+const overProfile = () => window.location.hash.startsWith('#/person/')
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function openForm(topic: HelpTopic) {
+function openForm(topic: HelpForm) {
   dropHelp()
   window.dispatchEvent(new CustomEvent(ADD_EVENT, { detail: topic }))
 }
@@ -16,6 +17,13 @@ function openForm(topic: HelpTopic) {
 function pressNav(label: string) {
   const find = () => [...document.querySelectorAll<HTMLButtonElement>('.mobile-bottom-nav button, .desktop-nav button, .home-navigation-hub-item, .topbar button')].find((button) => button.textContent?.includes(label))
   find()?.click()
+}
+
+/** The lesson's real counterpart: a form, the person's page underneath, or the directory to pick someone. */
+function tryLesson(lesson: Lesson) {
+  if (lesson.form) openForm(lesson.form)
+  else if (overProfile()) closeHelp()
+  else { dropHelp(); pressNav('الأفراد') }
 }
 
 function LessonPlayer({ lesson }: { lesson: Lesson }) {
@@ -92,7 +100,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
         : <button type="button" className="help-play" onClick={() => { if (phase === 'done' && last) restart(); else { if (!playing && phase === 'done') setPhase('rest'); setPlaying(!playing) } }}>{playing ? 'إيقاف' : 'تشغيل'}</button>}
       <button type="button" disabled={last} onClick={() => go(index + 1)}>التالي</button>
     </div>
-    <button type="button" className="primary help-try" onClick={() => openForm(lesson.mode)}>{lesson.action}</button>
+    <button type="button" className="primary help-try" onClick={() => tryLesson(lesson)}>{!lesson.form && overProfile() ? 'ارجع إلى الملف وأضف الآن' : lesson.action}</button>
     <details className="help-written"><summary>اقرأ الخطوات مكتوبة</summary><ol>{lesson.steps.map((item) => <li key={item.text}><b>{item.text}</b>{item.hint && <span>{item.hint}</span>}</li>)}</ol></details>
   </div>
 }
@@ -161,6 +169,7 @@ function HelpChat({ onWatch }: { onWatch: (topic: HelpTopic) => void }) {
 export default function HelpScreen({ topic }: { topic: HelpTopic }) {
   const [shown, setShown] = useState<HelpTopic>(topic)
   const [round, setRound] = useState(0)
+  const [relative, setRelative] = useState<HelpRelative>('son')
   useEffect(() => setShown(topic), [topic])
 
   function watch(next: HelpTopic) {
@@ -171,8 +180,9 @@ export default function HelpScreen({ topic }: { topic: HelpTopic }) {
 
   return <section className="help-screen" aria-label="كيف أضيف؟">
     <header className="help-head"><HeritageIcon name="help" /><h1>كيف أضيف؟</h1><button type="button" onClick={closeHelp}>رجوع</button></header>
-    <div className="segmented-control help-tabs" role="tablist" aria-label="ماذا تريد أن تضيف؟">{TOPICS.map((id) => <button key={id} type="button" role="tab" aria-selected={id === shown} className={id === shown ? 'active' : ''} onClick={() => { setShown(id); setRound((value) => value + 1) }}>{lessons[id].tab}</button>)}</div>
-    <LessonPlayer key={`${shown}-${round}`} lesson={lessons[shown]} />
+    <div className="segmented-control help-tabs" role="tablist" aria-label="ماذا تريد أن تضيف؟">{TOPICS.map(({ id, label }) => <button key={id} type="button" role="tab" aria-selected={id === shown} className={id === shown ? 'active' : ''} onClick={() => { setShown(id); setRound((value) => value + 1) }}>{label}</button>)}</div>
+    {shown === 'profile' && <div className="help-relatives" role="group" aria-label="من تريد أن تضيف؟">{relativeChoices.map(({ id, label }) => <button key={id} type="button" aria-pressed={id === relative} onClick={() => { setRelative(id); setRound((value) => value + 1) }}>{label}</button>)}</div>}
+    <LessonPlayer key={`${shown}-${round}`} lesson={shown === 'profile' ? relativeLesson(relative) : lessons[shown]} />
     <HelpChat onWatch={watch} />
   </section>
 }

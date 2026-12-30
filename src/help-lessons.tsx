@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { HeritageIcon, Portrait } from './components/Heritage'
-import type { HelpTopic } from './lib/help'
+import type { HelpForm, HelpRelative } from './lib/help'
 import type { HeritageIconName } from './lib/heritage'
 
 /**
@@ -14,7 +14,7 @@ export type SceneState = {
   done: boolean
 }
 export type LessonStep = { text: string; hint?: string; type?: string; pick?: boolean; scene: (state: SceneState) => ReactNode }
-export type Lesson = { tab: string; mode: HelpTopic; action: string; steps: LessonStep[] }
+export type Lesson = { action: string; form?: HelpForm; steps: LessonStep[] }
 
 const son = 'راشد حمد سالم'
 const father = 'حمد سالم الراشد'
@@ -80,9 +80,9 @@ const choose = (wanted: string): LessonStep => ({
 
 const relations = ['والد أو والدة', 'ابن أو ابنة', 'زوج أو زوجة', 'أخ أو أخت']
 
-export const lessons: Record<HelpTopic, Lesson> = {
+export const lessons: Record<HelpForm, Lesson> = {
   person: {
-    tab: 'شخص', mode: 'person', action: 'أضف شخصًا الآن',
+    form: 'person', action: 'أضف شخصًا الآن',
     steps: [
       openAdd,
       choose('شخص جديد'),
@@ -114,7 +114,7 @@ export const lessons: Record<HelpTopic, Lesson> = {
     ],
   },
   relationship: {
-    tab: 'صلة قرابة', mode: 'relationship', action: 'أضف صلة قرابة الآن',
+    form: 'relationship', action: 'أضف صلة قرابة الآن',
     steps: [
       openAdd,
       choose('صلة قرابة'),
@@ -142,7 +142,7 @@ export const lessons: Record<HelpTopic, Lesson> = {
     ],
   },
   event: {
-    tab: 'خبر', mode: 'event', action: 'أضف خبرًا الآن',
+    form: 'event', action: 'أضف خبرًا الآن',
     steps: [
       openAdd,
       choose('مناسبة جديدة'),
@@ -170,4 +170,64 @@ export const lessons: Record<HelpTopic, Lesson> = {
       },
     ],
   },
+}
+
+type Someone = { name: string; gender: 'male' | 'female' }
+const rashid: Someone = { name: son, gender: 'male' }
+const hamad: Someone = { name: father, gender: 'male' }
+const reem: Someone = { name: bride, gender: 'female' }
+
+const relatives: Record<HelpRelative, { word: string; owner: Someone; added: Someone; hint: string; ownerFirst: boolean }> = {
+  father: { word: 'أب', owner: rashid, added: hamad, ownerFirst: false, hint: 'يظهر الزر إذا لم يكن الأب مسجلًا، ومثله «＋ أم».' },
+  son: { word: 'ابن', owner: hamad, added: rashid, ownerFirst: true, hint: 'وللبنت اضغط «＋ ابنة».' },
+  wife: { word: 'زوجة', owner: rashid, added: reem, ownerFirst: true, hint: 'يظهر هذا الزر في ملف الرجل.' },
+  husband: { word: 'زوج', owner: reem, added: rashid, ownerFirst: false, hint: 'يظهر هذا الزر في ملف المرأة.' },
+}
+export const relativeChoices = (Object.keys(relatives) as HelpRelative[]).map((id) => ({ id, label: relatives[id].word }))
+
+function Profile({ title, children }: { title: string; children: ReactNode }) {
+  return <><div className="hl-bar">{title}</div><div className="hl-body">{children}</div></>
+}
+
+/** Adding a relative with the ＋ buttons of PersonFamilyOverview. */
+export function relativeLesson(id: HelpRelative): Lesson {
+  const { word, owner, added, hint, ownerFirst } = relatives[id]
+  const first = owner.name.split(' ')[0]
+  const spouseWord = owner.gender === 'female' ? 'زوج' : 'زوجة'
+  const rows = [['الوالدان', ['أب', 'أم']], ['الزوج / الزوجة', [spouseWord]], ['الأبناء', ['ابن', 'ابنة']]] as [string, string[]][]
+  const shown = id === 'father' ? rows.slice(0, 2) : rows.slice(1)
+  const pair = ownerFirst ? [owner, added] : [added, owner]
+  return {
+    action: 'اختر شخصًا وأضف له',
+    steps: [
+      {
+        text: `افتح ملف ${first}`, hint: 'ابحث عن اسمه في «الأفراد» واضغط عليه.', type: first,
+        scene: (state) => <Profile title="الأفراد">
+          <Field label="ابحث بالاسم" value={state.typed} target={!state.done} caret={!state.done && Boolean(state.typed)} />
+          {state.typed.length > 1 && <PersonRow name={owner.name} gender={owner.gender} chosen={state.done} />}
+        </Profile>,
+      },
+      {
+        text: `اضغط «＋ ${word}» في الأسرة المباشرة`, hint,
+        scene: (state) => <Profile title={`ملف ${owner.name}`}><b className="hl-title">الأسرة المباشرة</b>
+          {shown.map(([label, adds]) => <div key={label} className="hl-kin"><span>{label}</span><div>{adds.map((item) =>
+            <b key={item} className={state.done && item === word ? 'is-on' : ''} data-tap={item === word || undefined}>＋ {item}</b>)}</div></div>)}
+        </Profile>,
+      },
+      {
+        text: 'اكتب الاسم كاملًا', hint: 'إن كان مسجلًا من قبل فاختر «موجود في الدليل» بدل كتابته.', type: added.name,
+        scene: (state) => <Profile title={`إضافة ${word} لـ ${first}`}>
+          <div className="hl-modes"><b>شخص جديد</b><span>موجود في الدليل</span></div>
+          <Field label="الاسم الكامل *" value={state.typed} target caret={!state.done && Boolean(state.typed)} />
+          <div className="hl-note">سنربطه بالعائلة تلقائيًا بعد الحفظ.</div>
+        </Profile>,
+      },
+      {
+        text: 'اضغط زر الإرسال', hint: 'بعد الاعتماد يظهر في ملف الشخص وفي الشجرة.',
+        scene: (state) => state.done
+          ? <Sent title="وصلت الإضافة للمراجعة"><div className="hl-pair"><PersonRow {...pair[0]} /><i /><PersonRow {...pair[1]} /></div></Sent>
+          : <Profile title={`إضافة ${word} لـ ${first}`}><Field label="الاسم الكامل *" value={added.name} /><div className="hl-button" data-tap>إرسال للمراجعة</div></Profile>,
+      },
+    ],
+  }
 }

@@ -1,10 +1,13 @@
-export type HelpTopic = 'person' | 'relationship' | 'event'
+/** The three add forms, and adding a relative from inside a person's page. */
+export type HelpForm = 'person' | 'relationship' | 'event'
+export type HelpTopic = HelpForm | 'profile'
+export type HelpRelative = 'father' | 'son' | 'wife' | 'husband'
 
 /** Asks the add menu to open one of the real forms. */
 export const ADD_EVENT = 'sila:add'
 export const HELP_EVENT = 'sila:help'
 const PARAM = 'help'
-const topics: HelpTopic[] = ['person', 'relationship', 'event']
+const topics: HelpTopic[] = ['person', 'profile', 'relationship', 'event']
 
 // A parameter of its own: "screen" belongs to the add form, which stays open (and filled in) underneath.
 export function helpTopic(): HelpTopic | null {

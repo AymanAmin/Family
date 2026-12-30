@@ -26,7 +26,7 @@ function removeApkItems() {
 function ensureHubDownloadItem() {
   // The APK is an optional Android-only download and must live only inside
   // the أقسام screen. The normal browser/PWA install prompt remains separate.
-  if (!isAndroidDevice()) {
+  if (!isAndroidDevice() || window.matchMedia('(display-mode: standalone)').matches) {
     removeApkItems()
     return
   }

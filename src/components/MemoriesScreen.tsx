@@ -6,6 +6,8 @@ import { closeOverlay, dropOverlay } from '../lib/overlayPage'
 import { supabase } from '../lib/supabase'
 import { HeritageIcon } from './Heritage'
 import { RecordingPlayer } from './MemoryRecording'
+import MemoryPhotos, { MemoryPhotoPicker } from './MemoryPhotos'
+import ReportButton from './ReportButton'
 import PeoplePicker, { type PersonOption } from './PeoplePicker'
 import Reaction from './Reaction'
 
@@ -91,6 +93,7 @@ function Recorder({ value, onChange }: { value: Recording | null; onChange: (rec
 function Compose({ onClose, onSent }: { onClose: () => void; onSent: () => void }) {
   const [text, setText] = useState(() => { try { return localStorage.getItem(DRAFT) ?? '' } catch { return '' } })
   const [recording, setRecording] = useState<Recording | null>(null)
+  const [photos, setPhotos] = useState<Blob[]>([])
   const [person, setPerson] = useState<PersonOption | null>(null)
   const [ownTitle, setOwnTitle] = useState<string | null>(null)
   const [place, setPlace] = useState('')
@@ -111,12 +114,12 @@ function Compose({ onClose, onSent }: { onClose: () => void; onSent: () => void 
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (busy) return
-    if (!text.trim() && !recording) { setError('اكتب الحكاية أو سجّلها بصوتك.'); return }
+    if (!text.trim() && !recording && !photos.length) { setError('اكتب الحكاية أو سجّلها بصوتك أو أضف صورة.'); return }
     if (title.trim().length < 3) { setError('اكتب عنوانًا قصيرًا.'); return }
     setBusy(true)
     setError('')
     try {
-      await sendMemory({ title: title.trim(), text: text.trim(), personId: person?.id ?? null, place: place.trim(), recording })
+      await sendMemory({ title: title.trim(), text: text.trim(), personId: person?.id ?? null, place: place.trim(), recording, photos })
       setText('')
       setSent(true)
       onSent()
@@ -131,6 +134,7 @@ function Compose({ onClose, onSent }: { onClose: () => void; onSent: () => void 
         : <form className="record-edit-form" onSubmit={submit}>
           <label><span>احكِ الحكاية</span><textarea rows={5} value={text} onChange={(event) => { setText(event.target.value); setError('') }} maxLength={6000} placeholder="ماذا تذكر؟ من كان هناك؟" /></label>
           <Recorder value={recording} onChange={(next) => { setRecording(next); setError('') }} />
+          <MemoryPhotoPicker value={photos} onChange={(next) => { setPhotos(next); setError('') }} />
           <PeoplePicker label="عن من؟ (اختياري)" value={person?.id ?? ''} onChange={(_, chosen) => setPerson(chosen ?? null)} />
           <label><span>العنوان *</span><input value={title} onChange={(event) => { setOwnTitle(event.target.value); setError('') }} maxLength={160} autoComplete="off" placeholder="مثال: أيام الساقية" /></label>
           <label><span>المكان (اختياري)</span><input value={place} onChange={(event) => setPlace(event.target.value)} maxLength={120} autoComplete="off" /></label>
@@ -146,11 +150,13 @@ function MemoryCard({ memory }: { memory: Memory }) {
   const long = (memory.text?.length ?? 0) > 260
   return <article className="memory-card">
     <h2>{memory.title}</h2>
+    <MemoryPhotos paths={memory.photos} title={memory.title} />
     {memory.audio && <RecordingPlayer path={memory.audio} />}
     {memory.text && <p className={long && !open ? 'is-short' : ''}>{memory.text}</p>}
     {long && !open && <button className="memory-more" type="button" onClick={() => setOpen(true)}>اقرأ الباقي</button>}
     {(memory.people.length > 0 || memory.place) && <div className="memory-about">{memory.people.map((person) => <button key={person.id} type="button" onClick={() => openPerson(person.id)}>{person.name}</button>)}{memory.place && <span>{memory.place}</span>}</div>}
     <Reaction eventId={memory.id} type="memory" />
+    <ReportButton kind="event" id={memory.id} title={memory.title} />
   </article>
 }
 

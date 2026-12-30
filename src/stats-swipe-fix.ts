@@ -5,6 +5,7 @@ import { openMyFamily } from './components/MyFamilyHost'
 import { openWhatsNew } from './lib/whatsNew'
 import { openDeparted } from './components/DepartedHost'
 import { openMemories } from './components/MemoriesHost'
+import { openReport } from './lib/reports'
 import { inviteFamily } from './lib/invite'
 import { supabase } from './lib/supabase'
 
@@ -36,6 +37,8 @@ type HubAction =
   | 'departed'
   | 'memories'
   | 'invite'
+  | 'contact'
+  | 'privacy'
   | AdminScreen
 
 type AdminPermission = 'moderate' | 'active-admin' | 'primary-admin' | 'active-primary' | 'backup'
@@ -88,6 +91,8 @@ const HUB_ITEMS: HubItem[] = [
   { action: 'memories', label: 'ذكريات البلد', description: 'حكايات الكبار، مكتوبة وبأصواتهم', icon: 'memories' },
   { action: 'departed', label: 'رحمهم الله', description: 'الراحلون من أهل البلد، ودعاء لهم', icon: 'departed' },
   { action: 'invite', label: 'ادعُ أهلك', description: 'صورة ورسالة ترسلها في واتساب', icon: 'invite' },
+  { action: 'contact', label: 'راسل الإدارة', description: 'سؤال أو تصحيح أو طلب إزالة', icon: 'help' },
+  { action: 'privacy', label: 'الخصوصية والشروط', description: 'ما نحفظه، وحقك في بياناتك', icon: 'sections' },
   { action: 'thanks', label: 'شكرًا لكم', description: 'أكثر الأهالي مشاركة في السجل', icon: 'thanks' },
 ]
 
@@ -342,6 +347,8 @@ function runAction(action: HubAction) {
     if (action === 'departed') return openDeparted()
     if (action === 'memories') return openMemories()
     if (action === 'invite') return inviteFamily()
+    if (action === 'contact') return openReport({ kind: 'general', id: null, title: '' })
+    if (action === 'privacy') return window.location.assign(`${import.meta.env.BASE_URL}legal/privacy.html`)
     if (action === 'families') return findOriginalStat('الأسر')?.click()
     if (action === 'people') return findOriginalStat('الأفراد')?.click()
     if (action === 'news') return (findOriginalStat('المناسبات') || findNavButton('الأخبار'))?.click()

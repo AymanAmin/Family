@@ -16,6 +16,7 @@ import { ThanksBand } from './components/ThanksScreen'
 import { MyFamilyCard } from './components/MyFamilyHost'
 import { onLinkChange } from './lib/familyQuestions'
 import { MemoriesBand } from './components/MemoriesHost'
+import ReportButton from './components/ReportButton'
 import { DepartedBand } from './components/DepartedHost'
 import BackupReminder from './components/BackupReminder'
 import NewsStory, { type Story } from './components/NewsStory'
@@ -37,6 +38,8 @@ const FamilyTreeScreen = lazy(() => import('./components/FamilyTreeScreen'))
 const AdminUserRoles = lazy(() => import('./components/AdminUserRoles'))
 const AdminContributorStats = lazy(() => import('./components/AdminContributorStats'))
 const PhotoRequests = lazy(() => import('./components/PhotoRequests'))
+const ContentReports = lazy(() => import('./components/ContentReports'))
+const DeleteAccount = lazy(() => import('./components/DeleteAccount'))
 const QuickNews = lazy(() => import('./components/QuickNews'))
 const AdminVisits = lazy(() => import('./components/AdminVisits'))
 const MySubmissionActivity = lazy(() => import('./components/MySubmissionActivity'))
@@ -1453,6 +1456,8 @@ function App() {
               <PersonEvents personId={selectedPerson.id} onOpenNews={() => navigateFresh('news')} />
             </div>}
 
+            <ReportButton kind="person" id={selectedPerson.id} title={selectedPerson.full_name} />
+
             {isAdmin && !selectedPerson.partial && <details className="person-admin-tools">
               <summary><strong>أدوات المدير</strong><small>المُضيف، التعديل المتقدم، الحذف</small></summary>
               <div className="admin-attribution-slot" />
@@ -1486,6 +1491,7 @@ function App() {
                 onOpenFamily={(id) => void openFamilyById(id)}
               />
             </Suspense>
+            <Suspense fallback={null}><DeleteAccount userId={session.user.id} primaryAdmin={Boolean(profile?.is_primary_admin)} /></Suspense>
           </section>
         )}
 
@@ -1577,7 +1583,7 @@ function App() {
                 </>
               )}
               {adminTab === 'edits' && <>
-                {isAdmin && <Suspense fallback={<LazyPanelFallback />}><PhotoRequests /></Suspense>}
+                {isAdmin && <Suspense fallback={<LazyPanelFallback />}><ContentReports onOpenPerson={(id) => void openPersonById(id)} /><PhotoRequests /></Suspense>}
                 <Suspense fallback={<LazyPanelFallback />}><Phase3AdminQueue active={adminTab === 'edits' && canModerate} isAdmin={isAdmin} onChanged={loadCommunityData} /></Suspense>
                 {isAdmin && <Suspense fallback={<LazyPanelFallback />}><RelationshipChangeQueue active={adminTab === 'edits'} onChanged={() => { setRelationshipRefresh((value) => value + 1); void loadCommunityData() }} /></Suspense>}
               </>}
@@ -1600,6 +1606,7 @@ function App() {
                 {(authMode === 'signup' || authMode === 'recovery') && <label><span>تأكيد كلمة المرور</span><input type="password" dir="ltr" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required /></label>}
                 <button className="primary" disabled={busy}>{authMode === 'signup' ? 'إنشاء الحساب' : authMode === 'forgot' ? 'إرسال رابط الاستعادة' : authMode === 'recovery' ? 'حفظ كلمة المرور' : 'تسجيل الدخول'}</button>
               </form>
+              <p className="auth-terms">بدخولك أو إنشاء حسابك توافق على <a href={`${import.meta.env.BASE_URL}legal/terms.html`}>شروط الاستخدام</a> و<a href={`${import.meta.env.BASE_URL}legal/privacy.html`}>سياسة الخصوصية</a>.</p>
               <div className="auth-links">{authMode === 'signin' && <button onClick={() => setAuthMode('forgot')}>نسيت كلمة المرور؟</button>}{(authMode === 'forgot' || authMode === 'recovery') && <button onClick={() => setAuthMode('signin')}>العودة إلى الدخول</button>}</div>
               {authMode !== 'forgot' && authMode !== 'recovery' && <><div className="divider"><span>أو</span></div><button className="google-button" onClick={signInWithGoogle} disabled={busy}><GoogleIcon />المتابعة باستخدام Google</button></>}
             </div>

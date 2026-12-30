@@ -43,6 +43,7 @@ import HelpHost from './components/HelpHost'
 import MyFamilyHost from './components/MyFamilyHost'
 import WhatsNew from './components/WhatsNew'
 import DepartedHost from './components/DepartedHost'
+import ReportHost from './components/ReportHost'
 import MemoriesHost from './components/MemoriesHost'
 import TopAncestorsScreen from './components/TopAncestorsScreen'
 import './styles.css'
@@ -318,6 +319,7 @@ createRoot(rootElement).render(
     <WhatsNew />
     <DepartedHost />
     <MemoriesHost />
+    <ReportHost />
     <HomeKinshipShortcut />
     <HouseholdExperienceUpgrade />
     <HouseholdPortalLifecycleFix />

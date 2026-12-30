@@ -50,7 +50,7 @@ function fitWithin(sourceWidth: number, sourceHeight: number, maxEdge: number) {
   }
 }
 
-async function encodeAtSize(image: HTMLImageElement, width: number, height: number) {
+async function encodeAtSize(image: HTMLImageElement, width: number, height: number, lowestQuality: number) {
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
@@ -64,7 +64,7 @@ async function encodeAtSize(image: HTMLImageElement, width: number, height: numb
   let lastBlob: Blob | null = null
   let preferredType: 'image/webp' | 'image/jpeg' = 'image/webp'
 
-  for (const quality of QUALITY_STEPS) {
+  for (const quality of QUALITY_STEPS.filter((step) => step >= lowestQuality)) {
     let blob = await canvasBlob(canvas, preferredType, quality)
 
     // A browser may silently fall back to PNG when WebP encoding is unavailable.
@@ -99,20 +99,23 @@ async function encodeAtSize(image: HTMLImageElement, width: number, height: numb
     : null
 }
 
-export async function compressPersonPhoto(file: File): Promise<CompressedPersonPhoto> {
+/** Scenes keep more width than portraits, so they shrink sooner instead of turning blurry. */
+export const SCENE_PHOTO = { maxEdge: 1080, lowestQuality: 0.54 }
+
+export async function compressPersonPhoto(file: File, options = { maxEdge: INITIAL_MAX_EDGE, lowestQuality: 0.3 }): Promise<CompressedPersonPhoto> {
   if (!file.type.startsWith('image/')) throw new Error('اختر ملف صورة فقط.')
   if (!file.size) throw new Error('ملف الصورة فارغ.')
 
   const image = await loadImage(file)
   if (!image.naturalWidth || !image.naturalHeight) throw new Error('أبعاد الصورة غير صالحة.')
 
-  let maxEdge = Math.min(INITIAL_MAX_EDGE, Math.max(image.naturalWidth, image.naturalHeight))
+  let maxEdge = Math.min(options.maxEdge, Math.max(image.naturalWidth, image.naturalHeight))
   let latest: Awaited<ReturnType<typeof encodeAtSize>> = null
   let latestSize = fitWithin(image.naturalWidth, image.naturalHeight, maxEdge)
 
   while (maxEdge >= MIN_MAX_EDGE) {
     latestSize = fitWithin(image.naturalWidth, image.naturalHeight, maxEdge)
-    latest = await encodeAtSize(image, latestSize.width, latestSize.height)
+    latest = await encodeAtSize(image, latestSize.width, latestSize.height, options.lowestQuality)
     if (latest && latest.blob.size <= PERSON_PHOTO_MAX_BYTES) {
       return {
         ...latest,
@@ -126,7 +129,7 @@ export async function compressPersonPhoto(file: File): Promise<CompressedPersonP
 
   // This final tiny encode should only be reached for unusually noisy images.
   latestSize = fitWithin(image.naturalWidth, image.naturalHeight, MIN_MAX_EDGE)
-  latest = await encodeAtSize(image, latestSize.width, latestSize.height)
+  latest = await encodeAtSize(image, latestSize.width, latestSize.height, 0.3)
   if (!latest || latest.blob.size > PERSON_PHOTO_MAX_BYTES) {
     throw new Error('تعذر خفض الصورة إلى 50KB. جرّب صورة أخرى.')
   }

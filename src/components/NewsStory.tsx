@@ -2,6 +2,7 @@ import RecordEditButton from './RecordEditButton'
 import EventShareButton from './EventShareButton'
 import EventScene from './EventScene'
 import Reaction from './Reaction'
+import ReportButton from './ReportButton'
 import { HeritageIcon } from './Heritage'
 import { eventIcon } from '../lib/heritage'
 import { eventBlessing, eventGlyphLabel } from '../lib/eventTypes'
@@ -71,6 +72,7 @@ export default function NewsStory({ story, variant, sessionUserId, isAdmin, onOp
             onSaved={onSaved}
           />
         </div>
+        <ReportButton kind="event" id={story.id} title={story.title} />
       </div>
     </article>
   )

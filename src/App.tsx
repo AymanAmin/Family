@@ -1298,9 +1298,9 @@ function App() {
               <GazetteMasthead />
               <button className="gazette-add" type="button" onClick={() => requireAccount() && setQuickNewsOpen(true)}><HeritageIcon name="news" />عندك خبر؟ أضفه هنا</button>
               {approvedEvents.length ? <>
-                {approvedEvents.slice(0, 1).map((item) => <NewsStory key={item.id} variant="lead" story={toStory(item)} sessionUserId={session?.user.id} isAdmin={isAdmin} onOpenPerson={(id) => void openPersonById(id)} onSaved={loadCommunityData} />)}
+                {approvedEvents.slice(0, 1).map((item) => <NewsStory key={item.id} variant="lead" story={toStory(item)} />)}
                 <div className="gazette-briefs">
-                  {approvedEvents.slice(1, 5).map((item) => <NewsStory key={item.id} variant="brief" story={toStory(item)} sessionUserId={session?.user.id} isAdmin={isAdmin} onOpenPerson={(id) => void openPersonById(id)} onSaved={loadCommunityData} />)}
+                  {approvedEvents.slice(1, 5).map((item) => <NewsStory key={item.id} variant="brief" story={toStory(item)} />)}
                 </div>
                 <button className="gazette-more" type="button" onClick={() => navigateFresh('news')}>اقرأ كل الأخبار</button>
               </> : <div className="empty-state"><strong>لا توجد أخبار منشورة</strong><span>ستظهر الأخبار هنا بعد اعتمادها.</span></div>}
@@ -1322,7 +1322,6 @@ function App() {
               key={`news-${screenEpochs.news}`}
               onBack={() => goBackCached('home')}
               onAdd={() => { if (requireAccount()) setQuickNewsOpen(true) }}
-              onOpenPerson={(personId) => openPersonById(personId)}
             />
           </Suspense>
           </div>

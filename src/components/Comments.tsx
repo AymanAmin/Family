@@ -92,10 +92,9 @@ export default function Comments({ eventId, grief, user }: { eventId: string; gr
             : <>{older && <button className="comments-older" type="button" onClick={() => void more()}>تعليقات أقدم</button>}
               <ul>{[...rows].reverse().map((row) => <li key={row.id} className={row.is_mine ? 'is-mine' : ''}>
                 <Face gender={row.author_gender} name={row.author_name} photo={row.author_photo} />
-                <div>
-                  <div className="comment-bubble">{row.author_person_id ? <button type="button" onClick={() => openPerson(row.author_person_id!)}>{row.author_name}</button> : <b>{row.author_name}</b>}<p dir="auto">{row.body}</p></div>
-                  <div className="comment-tools"><time dateTime={row.created_at}>{ago(row.created_at)}</time>{(row.is_mine || user?.admin) && <button type="button" className={sure === row.id ? 'is-sure' : ''} onClick={() => void remove(row.id)}>{sure === row.id ? 'اضغط مرة أخرى للحذف' : 'حذف'}</button>}{!row.is_mine && <button type="button" onClick={() => openReport({ kind: 'comment', id: row.id, title: `تعليق ${row.author_name}` })}>إبلاغ</button>}</div>
-                </div>
+                <div className="comment-who">{row.author_person_id ? <button type="button" onClick={() => openPerson(row.author_person_id!)}>{row.author_name}</button> : <b>{row.author_name}</b>}<time dateTime={row.created_at}>{ago(row.created_at)}</time></div>
+                <div className="comment-tools">{(row.is_mine || user?.admin) && <button type="button" className={sure === row.id ? 'is-sure' : ''} onClick={() => void remove(row.id)}>{sure === row.id ? 'تأكيد الحذف' : 'حذف'}</button>}{!row.is_mine && <button type="button" onClick={() => openReport({ kind: 'comment', id: row.id, title: `تعليق ${row.author_name}` })}>إبلاغ</button>}</div>
+                <p dir="auto">{row.body}</p>
               </li>)}</ul></>}
       <div ref={end} />
     </section>

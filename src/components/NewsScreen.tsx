@@ -32,7 +32,6 @@ type NewsItem = {
 type Props = {
   onBack: () => void
   onAdd: () => void
-  onOpenPerson: (personId: string) => void | Promise<void>
 }
 
 const PAGE_SIZE = 8
@@ -75,33 +74,15 @@ function cleanSearchTerm(value: string): string {
 
 type SavedNews = { items: NewsItem[]; hasMore: boolean }
 
-export default function NewsScreen({ onBack, onAdd, onOpenPerson }: Props) {
+export default function NewsScreen({ onBack, onAdd }: Props) {
   const [items, setItems] = useState<NewsItem[]>([])
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMore, setHasMore] = useState(false)
   const [error, setError] = useState('')
-  const [isAdmin, setIsAdmin] = useState(false)
-  const [sessionUserId, setSessionUserId] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [activeSearch, setActiveSearch] = useState('')
   const [filterId, setFilterId] = useState('all')
-
-  const loadAdminAccess = useCallback(async (userId: string | null | undefined) => {
-    setSessionUserId(userId ?? null)
-    if (!supabase || !userId) {
-      setIsAdmin(false)
-      return
-    }
-
-    const { data, error: profileError } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', userId)
-      .maybeSingle()
-
-    setIsAdmin(!profileError && ['admin', 'super_admin'].includes(data?.role ?? ''))
-  }, [])
 
   const loadPage = useCallback(async (offset: number, append: boolean) => {
     if (!supabase) {
@@ -215,24 +196,6 @@ export default function NewsScreen({ onBack, onAdd, onOpenPerson }: Props) {
     void loadPage(0, false)
   }, [loadPage])
 
-  useEffect(() => {
-    if (!supabase) return
-
-    let mounted = true
-    void supabase.auth.getSession().then(({ data }) => {
-      if (mounted) void loadAdminAccess(data.session?.user.id)
-    })
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (mounted) void loadAdminAccess(session?.user.id)
-    })
-
-    return () => {
-      mounted = false
-      subscription.unsubscribe()
-    }
-  }, [loadAdminAccess])
-
   return (
     <section className="news-page page-section gazette">
       <header className="news-page-header">
@@ -281,10 +244,6 @@ export default function NewsScreen({ onBack, onAdd, onOpenPerson }: Props) {
                 location_name: item.location_name, family_id: item.family_id, family_name: familyName(item.families) || null, created_by: item.created_by,
                 people: (item.mentions ?? []).map((mention) => ({ id: personId(mention.people), name: personName(mention.people) })).filter((person) => person.name),
               }}
-              sessionUserId={sessionUserId}
-              isAdmin={isAdmin}
-              onOpenPerson={(id) => void onOpenPerson(id)}
-              onSaved={() => loadPage(0, false)}
             />)}
           </div>
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { openStory } from '../lib/comments'
 import { supabase } from '../lib/supabase'
 
 type ActivityStatus = '' | 'pending' | 'approved' | 'rejected'
@@ -86,7 +87,8 @@ export default function MySubmissionActivity({ active, role, onOpenPerson, onOpe
   }, [active, load])
 
   function openRecord(item: ActivityRow) {
-    if (item.entity_type === 'people' || item.entity_type === 'person_family_memberships' || item.entity_type === 'person_relationships') {
+    if (item.item_type === 'event') openStory(item.record_id)
+    else if (item.entity_type === 'people' || item.entity_type === 'person_family_memberships' || item.entity_type === 'person_relationships') {
       onOpenPerson?.(item.record_id)
     } else if (item.entity_type === 'families') {
       onOpenFamily?.(item.record_id)
@@ -94,7 +96,8 @@ export default function MySubmissionActivity({ active, role, onOpenPerson, onOpe
   }
 
   function canOpen(item: ActivityRow) {
-    return Boolean(item.record_id && (item.entity_type === 'people' || item.entity_type === 'families' || item.entity_type === 'person_family_memberships' || item.entity_type === 'person_relationships'))
+    if (item.item_type === 'event') return Boolean(item.record_id) && item.status === 'approved'
+    return Boolean(item.record_id && item.status !== 'rejected' && (item.entity_type === 'people' || item.entity_type === 'families' || item.entity_type === 'person_family_memberships' || item.entity_type === 'person_relationships'))
   }
 
   if (!active) return null
@@ -122,23 +125,16 @@ export default function MySubmissionActivity({ active, role, onOpenPerson, onOpe
       {loading ? (
         <div className="my-activity-skeleton"><i /><i /><i /></div>
       ) : rows.length ? (
-        <div className="my-activity-list">
-          {rows.map((item) => (
-            <article className={`my-activity-card status-${item.status}`} key={`${item.item_type}-${item.id}`}>
-              <span className="my-activity-type-mark">{typeLabels[item.item_type]?.charAt(0) || 'ط'}</span>
-              <div className="my-activity-copy">
-                <div className="my-activity-meta"><span>{typeLabels[item.item_type] || item.item_type}</span><time>{formatDate(item.created_at)}</time></div>
-                <strong>{item.title}</strong>
-                <p>{item.subtitle}</p>
-                {item.review_note && <small className="my-review-note">ملاحظة المراجعة: {item.review_note}</small>}
-              </div>
-              <div className="my-activity-side">
-                <span className={`my-activity-status ${item.status}`}>{statusLabels[item.status] || item.status}</span>
-                {canOpen(item) && item.status !== 'rejected' && <button type="button" onClick={() => openRecord(item)}>فتح السجل</button>}
-              </div>
-            </article>
-          ))}
-        </div>
+        <ul className="my-requests">
+          {rows.map((item) => {
+            const kind = typeLabels[item.item_type] || item.item_type
+            const body = <><span className="my-request-words"><small>{kind}، {formatDate(item.created_at)}</small><strong>{item.title}</strong>{item.subtitle && item.subtitle !== kind && <span>{item.subtitle}</span>}</span><b className={`my-request-status is-${item.status}`}>{statusLabels[item.status] || item.status}</b></>
+            return <li key={`${item.item_type}-${item.id}`}>
+              {canOpen(item) ? <button type="button" onClick={() => openRecord(item)}>{body}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button> : <div>{body}</div>}
+              {item.review_note && <p>ملاحظة المراجعة: {item.review_note}</p>}
+            </li>
+          })}
+        </ul>
       ) : <div className="empty-state compact"><strong>لا توجد طلبات في هذا التصنيف</strong><span>ستظهر مساهماتك هنا فور إرسالها.</span></div>}
 
       {hasMore && !loading && <button className="my-activity-more" type="button" disabled={loadingMore} onClick={() => void load(rows.length, true)}>{loadingMore ? 'جارٍ التحميل…' : 'عرض المزيد'}</button>}

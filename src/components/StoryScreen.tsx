@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { STORY } from '../lib/comments'
+import { ago, loadPublisher, STORY, type Publisher } from '../lib/comments'
 import { closeOverlay } from '../lib/overlayPage'
 import { supabase } from '../lib/supabase'
 import { eventBlessing, eventGlyphLabel } from '../lib/eventTypes'
@@ -32,6 +32,7 @@ export default function StoryScreen({ id }: { id: string }) {
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'failed'>('loading')
   const [user, setUser] = useState<{ id: string; admin: boolean } | null>(null)
 
+  const [publisher, setPublisher] = useState<Publisher | null>(null)
   const [deleting, setDeleting] = useState(false)
   const menu = useRef<HTMLDetailsElement>(null)
   const facts = story ? [storyDate(story.event_date), story.location_name || story.family_name].filter(Boolean).join(' · ') : ''
@@ -53,6 +54,11 @@ export default function StoryScreen({ id }: { id: string }) {
     setState('ready')
   }, [id])
   useEffect(() => { void load() }, [load])
+  useEffect(() => {
+    let current = true
+    if (state === 'ready') void loadPublisher(id).then((found) => { if (current) setPublisher(found) })
+    return () => { current = false }
+  }, [id, state])
   useEffect(() => {
     const away = (event: Event) => { if (menu.current?.open && !menu.current.contains(event.target as Node)) menu.current.open = false }
     document.addEventListener('pointerdown', away)
@@ -89,6 +95,7 @@ export default function StoryScreen({ id }: { id: string }) {
           : <><article className={`story-page tone-${story.event_type}`}>
             {story.photos?.length ? <MemoryPhotos paths={story.photos} title={story.title} /> : <div className="story-page-picture"><EventScene type={story.event_type} /></div>}
             <div className="story-page-body">
+              {publisher && <div className="story-by"><Face photo={publisher.photo} gender={publisher.gender} name={publisher.name} /><div>{publisher.person_id ? <button type="button" onClick={() => openPerson(publisher.person_id!)}>{publisher.name}</button> : <b>{publisher.name}</b>}<span>نشر الخبر · {ago(publisher.published_at)}</span></div></div>}
               <h1>{story.title}</h1>
               {facts && <p className="story-facts">{facts}</p>}
               {story.description && <p className="story-words">{story.description}</p>}

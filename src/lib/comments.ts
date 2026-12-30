@@ -14,6 +14,12 @@ export async function loadComments(eventId: string, before: string | null): Prom
   if (error) throw error
   return (data ?? []) as Comment[]
 }
+export type Publisher = { name: string; person_id: string | null; photo: string | null; gender: string | null; published_at: string }
+export async function loadPublisher(eventId: string): Promise<Publisher | null> {
+  const { data, error } = await supabase!.rpc('get_event_publisher_v1', { p_event_id: eventId })
+  if (error) { console.error('publisher not loaded', error); return null }
+  return ((data ?? []) as Publisher[])[0] ?? null
+}
 export async function addComment(eventId: string, body: string) {
   const { error } = await supabase!.rpc('add_event_comment_v1', { p_event_id: eventId, p_body: body })
   if (error) throw error

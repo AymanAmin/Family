@@ -16,7 +16,6 @@ import './home-occasion-greetings'
 import './household-terminology'
 import './person-relation-scroll-fix'
 import './admin-person-attribution'
-import './account-verification-nudge'
 import './person-account-link-placement'
 import InstallPrompt from './components/InstallPrompt'
 import HomeKinshipShortcut from './components/HomeKinshipShortcut'
@@ -41,6 +40,7 @@ import PersonPhotoEverywhere from './components/PersonPhotoEverywhere'
 import UpdatePrompt from './components/UpdatePrompt'
 import ThanksScreen from './components/ThanksScreen'
 import HelpHost from './components/HelpHost'
+import MyFamilyHost from './components/MyFamilyHost'
 import TopAncestorsScreen from './components/TopAncestorsScreen'
 import './styles.css'
 import './mobile-app.css'
@@ -311,6 +311,7 @@ createRoot(rootElement).render(
     <TopAncestorsScreen />
     <ThanksScreen />
     <HelpHost />
+    <MyFamilyHost />
     <HomeKinshipShortcut />
     <HouseholdExperienceUpgrade />
     <HouseholdPortalLifecycleFix />

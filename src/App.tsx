@@ -13,6 +13,8 @@ import { readSaved, save } from './lib/savedData'
 import { keep, known, knownPersonName, loadPerson } from './lib/profileData'
 import { fetchPeoplePage } from './lib/directoryData'
 import { ThanksBand } from './components/ThanksScreen'
+import { MyFamilyCard } from './components/MyFamilyHost'
+import { onLinkChange } from './lib/familyQuestions'
 import BackupReminder from './components/BackupReminder'
 import NewsStory, { type Story } from './components/NewsStory'
 import GazetteMasthead from './components/GazetteMasthead'
@@ -299,6 +301,7 @@ function App() {
   const [relationsLoading, setRelationsLoading] = useState(false)
   const [relationshipRefresh, setRelationshipRefresh] = useState(0)
   const [relationshipSyncBusy, setRelationshipSyncBusy] = useState(false)
+  const [linkVersion, setLinkVersion] = useState(0)
   const [ownLinkRequest, setOwnLinkRequest] = useState<AccountLinkRequest | null>(null)
 
   const [searchTerm, setSearchTerm] = useState('')
@@ -594,7 +597,8 @@ function App() {
       .limit(1)
       .maybeSingle()
       .then(({ data }) => setOwnLinkRequest((data as AccountLinkRequest | null) ?? null))
-  }, [session, profile?.linked_person_id])
+  }, [session, profile?.linked_person_id, linkVersion])
+  useEffect(() => onLinkChange(() => setLinkVersion((value) => value + 1)), [])
 
   useEffect(() => {
     if (routeReady || dataLoading || sessionLoading || !schemaReady) return
@@ -1281,6 +1285,7 @@ function App() {
               </button>
             </section>
 
+            {session && <MyFamilyCard known={Boolean(profile?.linked_person_id) || ownLinkRequest?.status === 'pending'} />}
             {profile?.is_primary_admin && <BackupReminder />}
 
             <section className="section-block gazette gazette-home" aria-label="أخبار البلد">

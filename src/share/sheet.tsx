@@ -43,7 +43,7 @@ function loadFonts() {
 
 const imageCache = new Map<string, Promise<HTMLImageElement | null>>()
 
-function loadImage(src: string): Promise<HTMLImageElement | null> {
+export function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const image = new Image()
     image.onload = () => resolve(image)
@@ -116,7 +116,7 @@ function archPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number
   ctx.closePath()
 }
 
-function cover(ctx: CanvasRenderingContext2D, image: HTMLImageElement, x: number, y: number, w: number, h: number) {
+export function cover(ctx: CanvasRenderingContext2D, image: HTMLImageElement, x: number, y: number, w: number, h: number) {
   const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight)
   const width = image.naturalWidth * scale
   const height = image.naturalHeight * scale

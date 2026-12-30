@@ -6,7 +6,8 @@ import { gazetteDates } from '../components/GazetteMasthead'
 import { roadLabel, type KinshipPathStep } from '../components/KinshipPathGraph'
 import { eventBlessing, eventGlyphLabel } from '../lib/eventTypes'
 import { childrenCount, descendantsCount, generationsCount, shortName, stepsCount, wivesCount } from '../lib/arabicText'
-import { INK, PAD, Sheet, WIDTH, markupOf, type SharePerson } from './sheet'
+import { loadMemoryPhoto } from '../lib/memories'
+import { cover, INK, loadImage, PAD, Sheet, WIDTH, markupOf, type SharePerson } from './sheet'
 
 const INNER = WIDTH - PAD * 2
 const longDate = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -256,7 +257,7 @@ export async function familyCard(id: string) {
   return sheet.finish()
 }
 
-export type EventShare = { id: string; event_type: string; title: string; description?: string | null; event_date?: string | null; location_name?: string | null; family_name?: string | null; people?: string[] }
+export type EventShare = { id: string; event_type: string; title: string; description?: string | null; event_date?: string | null; location_name?: string | null; family_name?: string | null; people?: string[]; photos?: string[] }
 
 const prayers: Record<string, string> = {
   death: 'أحسن الله عزاءكم، وغفر لميتكم ورحمه رحمة واسعة، وأسكنه فسيح جناته.',
@@ -283,12 +284,21 @@ export async function eventCard(event: EventShare) {
   line(dates + 48, 2)
   sheet.y = dates + 76
   const picture = sheet.y
-  sheet.svg(markupOf(<EventScene type={event.event_type} />), PAD, picture, INNER, INNER / 2)
-  sheet.draw((ctx) => { ctx.lineWidth = 3; ctx.strokeStyle = INK.press; ctx.strokeRect(PAD, picture, INNER, INNER / 2) })
-  sheet.gap(INNER / 2 + 30)
+  // The news' own first picture; the drawing stands in when there is none or it cannot be read.
+  const photo = event.photos?.[0] ? await loadMemoryPhoto(event.photos[0]).then(loadImage).catch((): null => null) : null
+  const tall = photo ? Math.round(INNER * 0.66) : INNER / 2
+  if (photo) sheet.draw((ctx) => { ctx.save(); ctx.beginPath(); ctx.rect(PAD, picture, INNER, tall); ctx.clip(); cover(ctx, photo, PAD, picture, INNER, tall); ctx.restore() })
+  else sheet.svg(markupOf(<EventScene type={event.event_type} />), PAD, picture, INNER, tall)
+  sheet.draw((ctx) => { ctx.lineWidth = 3; ctx.strokeStyle = INK.press; ctx.strokeRect(PAD, picture, INNER, tall) })
+  sheet.gap(tall + 30)
   sheet.text([eventGlyphLabel(event.event_type), dateText(event.event_date)].filter(Boolean).join('  |  '), { size: 31, weight: 800, color: tone }, 'right')
   sheet.text(event.title, { size: 70, weight: 700, face: 'story', color: INK.press, line: 1.4 }, 'right').gap(8)
-  sheet.text(event.description ?? '', { size: 34, color: INK.press, line: 1.8 }, 'right')
+  // A picture for a chat: the opening lines, and the link has the rest.
+  const words = { size: 34, color: INK.press, line: 1.8 }
+  const lines = sheet.wrap(event.description ?? '', words, INNER)
+  const cut = lines.length > 9
+  sheet.text(cut ? `${lines.slice(0, 7).join('\n')}…` : event.description ?? '', words, 'right')
+  if (cut) sheet.gap(6).text('اقرأ الخبر كاملًا في صلة القرابة', { size: 32, weight: 800, color: tone }, 'right')
   const place = [event.location_name, event.family_name].filter(Boolean).join(' · ')
   sheet.gap(10).text(place, { size: 30, weight: 700, color: INK.pressMuted }, 'right')
   const people = (event.people ?? []).filter(Boolean)

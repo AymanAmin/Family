@@ -58,7 +58,7 @@ export default function NewsStory({ story, variant }: Props) {
       <div className="story-bar">
         <Reaction eventId={story.id} type={story.event_type} />
         <CommentCount eventId={story.id} />
-        <EventShareButton event={{ id: story.id, event_type: story.event_type, title: story.title, description: story.description, event_date: story.event_date, location_name: story.location_name, family_name: story.family_name, people: story.people.map((person) => person.name) }} />
+        <EventShareButton event={{ id: story.id, event_type: story.event_type, title: story.title, description: story.description, event_date: story.event_date, location_name: story.location_name, family_name: story.family_name, people: story.people.map((person) => person.name), photos: story.photos }} />
       </div>
     </article>
   )

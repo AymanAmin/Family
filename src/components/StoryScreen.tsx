@@ -94,7 +94,7 @@ export default function StoryScreen({ id }: { id: string }) {
             <div className="story-bar">
               <Reaction eventId={story.id} type={story.event_type} />
               <button className="story-write" type="button" onClick={write}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" /></svg>علّق</button>
-              <EventShareButton event={{ id: story.id, event_type: story.event_type, title: story.title, description: story.description, event_date: story.event_date, location_name: story.location_name, family_name: story.family_name, people: story.people.map((person) => person.name) }} />
+              <EventShareButton event={{ id: story.id, event_type: story.event_type, title: story.title, description: story.description, event_date: story.event_date, location_name: story.location_name, family_name: story.family_name, people: story.people.map((person) => person.name), photos: story.photos }} />
             </div>
           </article><Comments eventId={story.id} grief={story.event_type === 'death'} user={user} /></>}
   </section>

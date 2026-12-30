@@ -1,5 +1,6 @@
 import { supabase } from './lib/supabase'
-import './home-occasion-greetings.css'
+import { openStory } from './lib/comments'
+import { eventIcon, heritageSvg } from './lib/heritage'
 
 type OccasionGreeting = {
   event_id: string
@@ -33,12 +34,6 @@ function relativeLabel(offset: number) {
   return 'بالأمس'
 }
 
-function relativeClass(offset: number) {
-  if (offset === 0) return 'today'
-  if (offset === 1) return 'tomorrow'
-  return 'yesterday'
-}
-
 function subject(row: OccasionGreeting) {
   const names = (row.person_names ?? []).filter(Boolean)
   if (names.length >= 2) return `${names[0]} و${names[1]}`
@@ -46,131 +41,54 @@ function subject(row: OccasionGreeting) {
   return row.title || (row.event_type === 'wedding' ? 'أصحاب المناسبة' : 'صاحب المناسبة')
 }
 
-function greetingText(row: OccasionGreeting) {
-  const name = subject(row)
-
-  if (row.event_type === 'birth') {
-    if (row.day_offset === 0) {
-      return {
-        headline: `عيد ميلاد سعيد لـ ${name} 🎂`,
-        detail: 'كل عام وأنتم بخير، وأعوام قادمة مليئة بالصحة والسعادة والبركة.',
-      }
-    }
-    if (row.day_offset === 1) {
-      return {
-        headline: `غدًا عيد ميلاد ${name} 🎂`,
-        detail: 'تهانينا مقدمًا، ونتمنى عامًا جديدًا جميلًا ومليئًا بالخير.',
-      }
-    }
-    return {
-      headline: `تهنئة متأخرة بعيد ميلاد ${name} 🎂`,
-      detail: 'كل عام وأنتم بخير، وعقبال أعوام مديدة في صحة وسعادة.',
-    }
-  }
-
-  const isFirstWeddingDay = row.anniversary_years <= 0
-  if (row.day_offset === 0) {
-    return isFirstWeddingDay
-      ? {
-          headline: `ألف مبروك زواج ${name} 💍`,
-          detail: 'بارك الله لكما وبارك عليكما وجمع بينكما في خير وسعادة.',
-        }
-      : {
-          headline: `ذكرى زواج سعيدة لـ ${name} 💍`,
-          detail: 'أطيب التهاني بهذه الذكرى الجميلة، ودوام المودة والسعادة والبركة.',
-        }
-  }
-
-  if (row.day_offset === 1) {
-    return isFirstWeddingDay
-      ? {
-          headline: `غدًا زواج ${name} 💍`,
-          detail: 'ألف مبروك مقدمًا، ونسأل الله لكما حياة مليئة بالمودة والرحمة.',
-        }
-      : {
-          headline: `غدًا ذكرى زواج ${name} 💍`,
-          detail: 'تهانينا مقدمًا بهذه الذكرى، ودوام المحبة والسعادة بينكما.',
-        }
-  }
-
-  return isFirstWeddingDay
-    ? {
-        headline: `تهانينا المتأخرة بزواج ${name} 💍`,
-        detail: 'بارك الله لكما وجمع بينكما في خير، وأدام عليكما الأفراح.',
-      }
-    : {
-        headline: `تهنئة متأخرة بذكرى زواج ${name} 💍`,
-        detail: 'أطيب الأمنيات بدوام المودة والسعادة والبركة في حياتكما.',
-      }
+/** What the occasion is, and one short line of greeting. */
+function greetingText(row: OccasionGreeting): { what: string; wish: string } {
+  const early = row.day_offset === 1
+  if (row.event_type === 'birth') return { what: `عيد ميلاد ${subject(row)}`, wish: early ? 'كل عام وأنتم بخير مقدمًا' : 'كل عام وأنتم بخير' }
+  const wedding = row.anniversary_years <= 0
+  return { what: `${wedding ? 'زواج' : 'ذكرى زواج'} ${subject(row)}`, wish: wedding ? (early ? 'ألف مبروك مقدمًا' : 'بارك الله لهما وجمع بينهما في خير') : 'أدام الله بينهما المودة' }
 }
 
-function createGreetingCard(row: OccasionGreeting) {
-  const card = document.createElement('article')
-  card.className = `home-occasion-card ${row.event_type} ${relativeClass(row.day_offset)}`
+const SHOWN = 3
 
-  const symbol = document.createElement('span')
-  symbol.className = 'home-occasion-symbol'
-  symbol.setAttribute('aria-hidden', 'true')
-  symbol.textContent = row.event_type === 'birth' ? '🎂' : '💍'
-
-  const copy = document.createElement('div')
-  copy.className = 'home-occasion-card-copy'
-
-  const relative = document.createElement('span')
-  relative.className = 'home-occasion-relative'
-  relative.textContent = relativeLabel(row.day_offset)
-
+function createRow(row: OccasionGreeting) {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'occasion-row'
+  const icon = document.createElement('span')
+  icon.className = 'occasion-icon'
+  icon.setAttribute('aria-hidden', 'true')
+  icon.innerHTML = heritageSvg(eventIcon(row.event_type))
+  const words = document.createElement('span')
+  words.className = 'occasion-words'
   const text = greetingText(row)
-  const headline = document.createElement('strong')
-  headline.textContent = text.headline
-
-  const detail = document.createElement('p')
-  detail.textContent = text.detail
-
-  copy.append(relative, headline, detail)
-
-  if (row.family_name) {
-    const family = document.createElement('span')
-    family.className = 'home-occasion-family'
-    family.textContent = row.family_name
-    copy.append(family)
-  }
-
-  card.append(symbol, copy)
-  return card
+  const when = document.createElement('b')
+  when.textContent = relativeLabel(row.day_offset)
+  const what = document.createElement('strong')
+  what.textContent = text.what
+  const wish = document.createElement('small')
+  wish.textContent = text.wish
+  words.append(when, what, wish)
+  button.append(icon, words)
+  button.addEventListener('click', () => openStory(row.event_id))
+  return button
 }
 
 function renderHost(host: HTMLElement, rows: OccasionGreeting[]) {
-  host.replaceChildren()
-
   const section = document.createElement('section')
-  section.className = 'home-occasion-greetings'
-  section.setAttribute('aria-label', 'تهاني المناسبات القريبة')
-
-  const heading = document.createElement('div')
-  heading.className = 'home-occasion-heading'
-
-  const headingCopy = document.createElement('div')
-  headingCopy.className = 'home-occasion-heading-copy'
-  const small = document.createElement('small')
-  small.textContent = 'من صلة القرابة إلى أهلنا'
-  const title = document.createElement('strong')
-  title.textContent = rows.some((row) => row.day_offset === 0) ? 'فرحة اليوم تستحق التهنئة' : 'مناسبات قريبة من أهلنا'
-  headingCopy.append(small, title)
-
-  const icon = document.createElement('span')
-  icon.className = 'home-occasion-heading-icon'
-  icon.setAttribute('aria-hidden', 'true')
-  icon.textContent = '🎉'
-
-  heading.append(headingCopy, icon)
-
-  const list = document.createElement('div')
-  list.className = 'home-occasion-list'
-  rows.slice(0, 6).forEach((row) => list.append(createGreetingCard(row)))
-
-  section.append(heading, list)
-  host.append(section)
+  section.className = 'occasions'
+  section.setAttribute('aria-label', 'مناسبات قريبة')
+  section.append(...rows.slice(0, SHOWN).map(createRow))
+  const rest = rows.slice(SHOWN)
+  if (rest.length) {
+    const more = document.createElement('button')
+    more.type = 'button'
+    more.className = 'occasions-more'
+    more.textContent = `كل المناسبات القريبة (${rows.length})`
+    more.addEventListener('click', () => more.replaceWith(...rest.map(createRow)))
+    section.append(more)
+  }
+  host.replaceChildren(section)
 }
 
 function ensureHost() {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { arabicCount, shortName } from '../lib/arabicText'
-import { announceLink, fatherNameFrom, findPeople, isSettled, keepAnswer, loadMe, loadQuestions, rememberGuest, sendAfterLogin, sendAnswer, sendWaiting, settle, takeSentCount, waitingAnswers, type Me, type Question, type Slot, type Someone } from '../lib/familyQuestions'
+import { announceLink, fatherNameFrom, findPeople, isSettled, keepAnswer, loadMe, loadQuestions, rememberGuest, sendAfterLogin, sendAnswer, sendFact, sendWaiting, settle, takeSentCount, waitingAnswers, type Fact, type Me, type Question, type Slot, type Someone } from '../lib/familyQuestions'
 import { ADD_EVENT } from '../lib/help'
 import { inviteFamily } from '../lib/invite'
 import { closeOverlay, dropOverlay } from '../lib/overlayPage'
@@ -139,6 +139,35 @@ function MoreQuestion({ question, submitLabel, onSend, onDone }: { question: Ext
   </>
 }
 
+function FactQuestion({ question, onSend, onSkip }: { question: Extract<Question, { kind: 'fact' }>; onSend: (fact: Fact) => Promise<void>; onSkip: (days: number) => void }) {
+  const { about, relation, fact } = question
+  const female = about.gender === 'female'
+  const [year, setYear] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const typed = Number(year.replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))))
+  const valid = typed >= 1800 && typed <= new Date().getFullYear()
+
+  async function send(value: Fact) {
+    setBusy(true)
+    setError('')
+    try { await onSend(value) } catch (failure) { console.error('fact not saved', failure); setError('تعذر حفظ الجواب. تأكد من الاتصال وحاول مرة أخرى.'); setBusy(false) }
+  }
+
+  // The nominative here: "هل جدك على قيد الحياة؟" / "في أي سنة ولد جدك؟"
+  const who = relation === 'أخيك' ? 'أخوك' : relation
+  return <>
+    <Portrait className="family-portrait" gender={about.gender} name={about.name} />
+    <h2>{fact === 'alive' ? `هل ${who} على قيد الحياة؟` : relation ? `في أي سنة ${female ? 'وُلدت' : 'وُلد'} ${who}؟` : 'في أي سنة وُلدت؟'}</h2>
+    {relation && <p>{about.name}</p>}
+    {fact === 'born' && <label className="family-year"><span>سنة الميلاد، ولو بالتقريب</span><input value={year} onChange={(event) => setYear(event.target.value.replace(/[^0-9٠-٩]/g, '').slice(0, 4))} inputMode="numeric" autoComplete="off" /></label>}
+    {error && <div className="context-sheet-error" role="alert">{error}</div>}
+    {fact === 'alive' ? <div className="family-pair"><button type="button" disabled={busy} onClick={() => onSkip(365)}>نعم، {female ? 'حفظها' : 'حفظه'} الله</button><button type="button" disabled={busy} onClick={() => void send({ deceased: true })}>{female ? 'توفيت، رحمها الله' : 'توفي، رحمه الله'}</button></div>
+      : <button className="primary" type="button" disabled={!valid || busy} onClick={() => void send({ birthYear: typed })}>{busy ? 'جارٍ الحفظ…' : 'احفظ'}</button>}
+    <button className="is-quiet" type="button" disabled={busy} onClick={() => onSkip(30)}>{fact === 'born' ? 'لا أعرف' : 'تخطَّ السؤال'}</button>
+  </>
+}
+
 export default function MyFamilyScreen() {
   const [me, setMe] = useState<Me | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
@@ -179,6 +208,11 @@ export default function MyFamilyScreen() {
     else await sendAnswer(anchor.id, slot, answer)
     setAnswered((count) => count + 1)
   }
+  async function sendOneFact(anchor: Someone, fact: Fact) {
+    if (me?.guest) { keepAnswer({ anchorId: anchor.id, fact }); setWaiting(waitingAnswers().length) }
+    else await sendFact(anchor.id, fact)
+    setAnswered((count) => count + 1)
+  }
   function signIn() {
     sendAfterLogin()
     dropOverlay(FAMILY_PARAM)
@@ -204,6 +238,7 @@ export default function MyFamilyScreen() {
       {question ? <div ref={card} tabIndex={-1} className="family-card" key={question.key}>
         {question.kind === 'parent'
           ? <ParentQuestion question={question} recent={mine} submitLabel={me.isAdmin ? 'أضف الآن' : me.guest ? 'احفظ الجواب' : 'أرسل الجواب'} onSend={async (slot, choice) => { await send(question.about, slot, choice); settle(question.key, 3650); if (question.about.id === me.person.id && 'id' in choice) setMine((list) => [...list, { id: choice.id, name: choice.name, gender: slot === 'father' ? 'male' : 'female' }]); next(me.isAdmin ? 'أُضيف.' : me.guest ? 'حفظنا جوابك.' : 'شكرًا، وصل جوابك.') }} onSkip={() => { settle(question.key, 30); next('') }} />
+          : question.kind === 'fact' ? <FactQuestion question={question} onSend={async (fact) => { await sendOneFact(question.about, fact); settle(question.key, 3650); next(me.isAdmin ? 'أُضيف.' : me.guest ? 'حفظنا جوابك.' : 'شكرًا، وصل جوابك.') }} onSkip={(days) => { settle(question.key, days); next('') }} />
           : <MoreQuestion question={question} submitLabel={me.isAdmin ? 'أضف الآن' : me.guest ? 'احفظ الجواب' : 'أرسل الجواب'} onSend={(slot, choice) => send(question.about, slot, choice)} onDone={() => { settle(question.key, 180); next('') }} />}
       </div> : me.guest && waiting > 0 ? null : <div ref={card} tabIndex={-1} className="family-card family-done">
         <HeritageIcon name="thanks" /><h2>{answered ? 'شكرًا لك' : 'لا أسئلة الآن'}</h2>

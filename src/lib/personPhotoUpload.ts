@@ -1,3 +1,5 @@
+import { supabase } from './supabase'
+
 export const PERSON_PHOTO_MAX_BYTES = 50 * 1024
 const INITIAL_MAX_EDGE = 720
 const MIN_MAX_EDGE = 160
@@ -135,4 +137,28 @@ export async function compressPersonPhoto(file: File): Promise<CompressedPersonP
     height: latestSize.height,
     originalBytes: file.size,
   }
+}
+
+/** Administrators only: puts the picture in public Storage and ties it to the person. */
+export async function publishPersonPhoto(personId: string, blob: Blob): Promise<string> {
+  const objectName = `${personId}.webp`
+  const { error: uploadError } = await supabase!.storage.from('person-photos').upload(objectName, blob, { cacheControl: '3600', contentType: blob.type, upsert: true })
+  if (uploadError) throw uploadError
+  const url = `${supabase!.storage.from('person-photos').getPublicUrl(objectName).data.publicUrl}?v=${Date.now()}`
+  const { error } = await supabase!.rpc('set_person_photo_url', { p_person_id: personId, p_photo_url: url })
+  if (error) throw error
+  return url
+}
+
+const asDataUrl = (blob: Blob) => new Promise<string>((resolve, reject) => {
+  const reader = new FileReader()
+  reader.onload = () => resolve(String(reader.result))
+  reader.onerror = () => reject(new Error('تعذر قراءة الصورة.'))
+  reader.readAsDataURL(blob)
+})
+
+/** Members: the picture waits, unseen by the public, until an administrator approves it. */
+export async function suggestPersonPhoto(personId: string, blob: Blob) {
+  const { error } = await supabase!.rpc('submit_person_photo_v1', { p_person_id: personId, p_image_data: await asDataUrl(blob) })
+  if (error) throw error
 }

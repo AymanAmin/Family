@@ -4,6 +4,7 @@ import { openHelp } from './lib/help'
 import { openMyFamily } from './components/MyFamilyHost'
 import { openWhatsNew } from './lib/whatsNew'
 import { openDeparted } from './components/DepartedHost'
+import { openMemories } from './components/MemoriesHost'
 import { inviteFamily } from './lib/invite'
 import { supabase } from './lib/supabase'
 
@@ -33,6 +34,7 @@ type HubAction =
   | 'my-family'
   | 'whats-new'
   | 'departed'
+  | 'memories'
   | 'invite'
   | AdminScreen
 
@@ -83,6 +85,7 @@ const HUB_ITEMS: HubItem[] = [
   { action: 'help', label: 'كيف أضيف؟', description: 'شرح متحرك وأسئلة وأجوبة', icon: 'help' },
   { action: 'whats-new', label: 'ما الجديد؟', description: 'كل ما أُضيف إلى التطبيق', icon: 'whats-new' },
   { action: 'account', label: 'حسابي', description: 'الملف والربط الشخصي', icon: 'account' },
+  { action: 'memories', label: 'ذكريات البلد', description: 'حكايات الكبار، مكتوبة وبأصواتهم', icon: 'memories' },
   { action: 'departed', label: 'رحمهم الله', description: 'الراحلون من أهل البلد، ودعاء لهم', icon: 'departed' },
   { action: 'invite', label: 'ادعُ أهلك', description: 'صورة ورسالة ترسلها في واتساب', icon: 'invite' },
   { action: 'thanks', label: 'شكرًا لكم', description: 'أكثر الأهالي مشاركة في السجل', icon: 'thanks' },
@@ -173,7 +176,7 @@ function currentScreen() {
 }
 
 const heritageAliases: Record<string, HeritageIconName> = {
-  ancestors: 'ancestors', families: 'families', people: 'people', search: 'search', news: 'news', tree: 'tree', kinship: 'kinship', add: 'add', account: 'account', thanks: 'thanks', help: 'help', 'my-family': 'families', 'whats-new': 'fresh', departed: 'death', invite: 'share', more: 'sections',
+  ancestors: 'ancestors', families: 'families', people: 'people', search: 'search', news: 'news', tree: 'tree', kinship: 'kinship', add: 'add', account: 'account', thanks: 'thanks', help: 'help', 'my-family': 'families', 'whats-new': 'fresh', departed: 'death', memories: 'thanks', invite: 'share', more: 'sections',
 }
 
 function svgIcon(name: string) {
@@ -337,6 +340,7 @@ function runAction(action: HubAction) {
     if (action === 'my-family') return openMyFamily()
     if (action === 'whats-new') return openWhatsNew()
     if (action === 'departed') return openDeparted()
+    if (action === 'memories') return openMemories()
     if (action === 'invite') return inviteFamily()
     if (action === 'families') return findOriginalStat('الأسر')?.click()
     if (action === 'people') return findOriginalStat('الأفراد')?.click()

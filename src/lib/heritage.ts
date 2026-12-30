@@ -34,7 +34,7 @@ export const heritageSvg = (name: HeritageIconName) =>
   `<svg class="hi" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${bodies[name]}</svg>`
 
 export const eventIcon = (type: string): HeritageIconName =>
-  type === 'naming' ? 'birth' : type === 'wedding' || type === 'birth' || type === 'graduation' || type === 'death' ? type : 'news'
+  type === 'memory' ? 'thanks' : type === 'naming' ? 'birth' : type === 'wedding' || type === 'birth' || type === 'graduation' || type === 'death' ? type : 'news'
 
 export function seedOf(value: string): number {
   let hash = 7

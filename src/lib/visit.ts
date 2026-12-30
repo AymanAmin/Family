@@ -2,7 +2,7 @@ import { supabase } from './supabase'
 
 const KEY = 'sila_visitor_key'
 
-function visitorKey(): string {
+export function visitorKey(): string {
   const created = window.crypto.randomUUID()
   try {
     const existing = window.localStorage.getItem(KEY)

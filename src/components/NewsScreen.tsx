@@ -121,6 +121,7 @@ export default function NewsScreen({ onBack, onAdd, onOpenPerson }: Props) {
       .from('events')
       .select('id,event_type,title,description,event_date,location_name,family_id,created_by,created_at,families(name)')
       .eq('status', 'approved')
+      .neq('event_type', 'memory')
 
     const filterTypes = eventFilters.find((item) => item.id === filterId)?.types ?? []
     if (filterTypes.length) eventsQuery = eventsQuery.in('event_type', filterTypes)

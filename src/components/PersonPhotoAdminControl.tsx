@@ -1,7 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
-import { compressPersonPhoto, PERSON_PHOTO_MAX_BYTES, type CompressedPersonPhoto } from '../lib/personPhotoUpload'
+import { compressPersonPhoto, suggestPersonPhoto, PERSON_PHOTO_MAX_BYTES, type CompressedPersonPhoto } from '../lib/personPhotoUpload'
 import { notifyPersonPhotoUpdated } from './PersonPhotoEverywhere'
 
 type ContextState = {
@@ -105,6 +105,7 @@ function storageObjectNameFromUrl(value: string) {
 
 export default function PersonPhotoAdminControl() {
   const [isAdmin, setIsAdmin] = useState(false)
+  const [isMember, setIsMember] = useState(false)
   const [linkedPersonId, setLinkedPersonId] = useState('')
   const [googlePhotoUrl, setGooglePhotoUrl] = useState('')
   const [personVerified, setPersonVerified] = useState(false)
@@ -133,6 +134,7 @@ export default function PersonPhotoAdminControl() {
       if (!userId) {
         if (!cancelled) {
           setIsAdmin(false)
+          setIsMember(false)
           setLinkedPersonId('')
           setGooglePhotoUrl('')
         }
@@ -148,6 +150,7 @@ export default function PersonPhotoAdminControl() {
       if (cancelled) return
       const profile = (data as ProfileRole | null) ?? null
       const active = !error && profile?.account_status === 'active'
+      setIsMember(active)
       setIsAdmin(Boolean(active && (profile?.role === 'admin' || profile?.role === 'super_admin')))
       setLinkedPersonId(active && typeof profile?.linked_person_id === 'string' ? profile.linked_person_id : '')
       setGooglePhotoUrl(active ? googlePhotoFromSessionUser(user ?? null) : '')
@@ -290,6 +293,22 @@ export default function PersonPhotoAdminControl() {
       return
     }
 
+    if (!isAdmin) {
+      setBusy(true)
+      setMessage('جارٍ الإرسال…')
+      try {
+        await suggestPersonPhoto(context.personId, selectedPhoto.blob)
+        resetSelection()
+        setMessage('وصلت الصورة إلى الإدارة. ستظهر في الملف بعد اعتمادها.')
+        window.setTimeout(() => setOpen(false), 2600)
+      } catch (error) {
+        console.error('photo not sent', error)
+        setMessage(error instanceof Error && error.message.includes('TOO_MANY_PENDING') ? 'لديك 20 صورة تنتظر المراجعة. انتظر اعتمادها ثم أرسل غيرها.' : 'تعذر إرسال الصورة. تأكد من الاتصال وحاول مرة أخرى.')
+      }
+      setBusy(false)
+      return
+    }
+
     setBusy(true)
     setMessage('جارٍ رفع الصورة المضغوطة…')
 
@@ -396,13 +415,13 @@ export default function PersonPhotoAdminControl() {
     && googlePhotoUrl,
   )
 
-  if (!context || (!isAdmin && !canImportGoogle)) return null
+  if (!context || (!isMember && !canImportGoogle)) return null
 
   const action = createPortal(
     <>
-      {isAdmin && <button className="person-photo-admin-trigger" type="button" onClick={openEditor} disabled={loadingPhoto}>
+      {isMember && <button className="person-photo-admin-trigger" type="button" onClick={openEditor} disabled={loadingPhoto}>
         <span aria-hidden="true">▣</span>
-        {loadingPhoto ? 'جارٍ التحميل…' : photoUrl ? 'تعديل الصورة' : 'إضافة صورة'}
+        {loadingPhoto ? 'جارٍ التحميل…' : photoUrl ? (isAdmin ? 'تعديل الصورة' : 'اقترح صورة أخرى') : 'إضافة صورة'}
       </button>}
       {canImportGoogle && <button className="person-photo-admin-trigger person-google-photo-trigger" type="button" onClick={openGoogleImporter} disabled={loadingPhoto || googleBusy}>
         <span className="person-google-g" aria-hidden="true">G</span>
@@ -416,12 +435,12 @@ export default function PersonPhotoAdminControl() {
     <div className="record-edit-overlay person-photo-admin-overlay" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && !busy && !compressing && setOpen(false)}>
       <section className="record-edit-sheet person-photo-admin-sheet" role="dialog" aria-modal="true" aria-label={`صورة ${context.personName}`}>
         <div className="record-edit-heading">
-          <div><span>للمدراء فقط</span><h2>صورة {context.personName}</h2></div>
+          <div>{isAdmin && <span>للمدراء فقط</span>}<h2>صورة {context.personName}</h2></div>
           <button type="button" onClick={() => !busy && !compressing && setOpen(false)} aria-label="إغلاق">×</button>
         </div>
 
         <div className="person-photo-admin-form">
-          <p className="person-photo-admin-note">اختر أي صورة من الجوال أو الكمبيوتر. المنصة ستضغطها تلقائيًا إلى حد أقصى 50KB قبل الرفع؛ لا تحتاج إلى تصغير الصورة بنفسك.</p>
+          <p className="person-photo-admin-note">{isAdmin ? 'اختر أي صورة من الجوال أو الكمبيوتر. المنصة ستضغطها تلقائيًا إلى حد أقصى 50KB قبل الرفع؛ لا تحتاج إلى تصغير الصورة بنفسك.' : 'اختر صورة واضحة للوجه. أرسل ما تملك حق نشره وبرضا صاحبه، ولا ترسل صور الأطفال. لا يراها أحد قبل اعتماد الإدارة.'}</p>
 
           <label className={`person-photo-upload-picker${compressing ? ' is-busy' : ''}`}>
             <input type="file" accept="image/*" onChange={(event) => void choosePhoto(event)} disabled={busy || compressing} />
@@ -448,8 +467,8 @@ export default function PersonPhotoAdminControl() {
           {message && <div className="record-edit-message">{message}</div>}
           <div className="person-photo-admin-actions">
             <button type="button" className="secondary" disabled={busy || compressing} onClick={() => setOpen(false)}>إلغاء</button>
-            {photoUrl && <button type="button" className="person-photo-remove" disabled={busy || compressing} onClick={() => void removePhoto()}>إزالة الصورة</button>}
-            <button type="button" className="primary" disabled={busy || compressing || !selectedPhoto} onClick={() => void saveUploadedPhoto()}>{busy ? 'جارٍ الحفظ…' : 'حفظ الصورة'}</button>
+            {isAdmin && photoUrl && <button type="button" className="person-photo-remove" disabled={busy || compressing} onClick={() => void removePhoto()}>إزالة الصورة</button>}
+            <button type="button" className="primary" disabled={busy || compressing || !selectedPhoto} onClick={() => void saveUploadedPhoto()}>{busy ? (isAdmin ? 'جارٍ الحفظ…' : 'جارٍ الإرسال…') : isAdmin ? 'حفظ الصورة' : 'أرسلها للمراجعة'}</button>
           </div>
         </div>
       </section>

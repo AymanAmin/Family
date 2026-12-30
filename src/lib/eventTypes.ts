@@ -1,5 +1,5 @@
 const labels: Record<string, string> = {
-  death: 'وفاة وعزاء', wedding: 'زواج', birth: 'مولود', naming: 'سماية', graduation: 'تخرج ونجاح', general: 'خبر عائلي', other: 'مناسبة',
+  death: 'وفاة وعزاء', wedding: 'زواج', birth: 'مولود', naming: 'سماية', graduation: 'تخرج ونجاح', general: 'خبر عائلي', other: 'مناسبة', memory: 'ذكرى',
 }
 
 export const eventGlyphLabel = (type: string) => labels[type] ?? 'مناسبة'

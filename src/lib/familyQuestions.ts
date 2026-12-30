@@ -5,6 +5,7 @@ export type Someone = { id: string; name: string; gender: 'male' | 'female' | nu
 export type Slot = 'father' | 'mother' | 'son' | 'daughter' | 'brother' | 'sister'
 export type Question =
   | { key: string; kind: 'parent'; slot: 'father' | 'mother'; about: Someone; relation: string; likely: Someone[] }
+  | { key: string; kind: 'fact'; fact: 'alive' | 'born'; about: Someone; relation: string }
   | { key: string; kind: 'more'; group: 'children' | 'siblings'; about: Someone; have: Someone[]; fatherName: string | null }
 /** Without an account the person is remembered on this device only, and answers wait here until sign-in. */
 export type Me = { person: Someone; approved: boolean; isAdmin: boolean; guest: boolean }
@@ -98,6 +99,15 @@ export async function loadQuestions(me: Someone): Promise<Question[]> {
   questions.push({ key: `${me.id}:children`, kind: 'more', group: 'children', about: me, have: pick('child'), fatherName: me.gender === 'male' ? me.name : husband.length === 1 ? husband[0].name : null })
   questions.push({ key: `${me.id}:siblings`, kind: 'more', group: 'siblings', about: me, have: pick('sibling'), fatherName: father?.name ?? null })
   relatives.forEach((item) => ask(item.person, item.relation))
+
+  // Facts, about parents and grandparents only: the person asked is likely to know, and nobody is asked about a living child.
+  const elders = relatives.filter((item) => kin.some((row) => row.related_person_id === item.person.id && (row.relation_type === 'parent' || row.relation_type === 'grandparent')))
+  const facts = await supabase!.from('people').select('id,is_deceased,birth_year').in('id', [me.id, ...elders.map((item) => item.person.id)])
+  if (!facts.error) {
+    const known = new Map((facts.data as { id: string; is_deceased: boolean; birth_year: number | null }[]).map((row) => [row.id, row]))
+    elders.forEach(({ person, relation }) => { if (known.get(person.id)?.is_deceased === false) questions.push({ key: `${person.id}:alive`, kind: 'fact', fact: 'alive', about: person, relation }) })
+    ;[{ person: me, relation: '' }, ...elders].forEach(({ person, relation }) => { if (known.has(person.id) && known.get(person.id)!.birth_year === null) questions.push({ key: `${person.id}:born`, kind: 'fact', fact: 'born', about: person, relation }) })
+  }
   return questions
 }
 
@@ -115,6 +125,12 @@ export async function findPeople(term: string, gender: 'male' | 'female', exclud
   return ((data ?? []) as { id: string; full_name: string; gender: Someone['gender']; birth_year: number | null }[]).map((row) => ({ id: row.id, name: row.full_name, gender: row.gender, birthYear: row.birth_year }))
 }
 
+export type Fact = { deceased: true } | { birthYear: number }
+export async function sendFact(personId: string, fact: Fact) {
+  const { error } = await supabase!.rpc('suggest_person_fact_v1', { p_person_id: personId, p_deceased: 'deceased' in fact, p_birth_year: 'birthYear' in fact ? fact.birthYear : null })
+  if (error) throw error
+}
+
 export async function sendAnswer(anchorId: string, slot: Slot, answer: { id: string } | { name: string }) {
   const female = slot === 'mother' || slot === 'daughter' || slot === 'sister'
   const { error } = 'id' in answer
@@ -127,7 +143,7 @@ export async function sendAnswer(anchorId: string, slot: Slot, answer: { id: str
 const GUEST = 'sila:me'
 const WAITING = 'sila:family-answers'
 const SEND_AFTER = 'sila:send-after-login'
-type Waiting = { anchorId: string; slot: Slot; answer: { id: string } | { name: string } }
+type Waiting = { anchorId: string; slot: Slot; answer: { id: string } | { name: string } } | { anchorId: string; fact: Fact }
 const readJson = <T,>(key: string): T | null => { try { return JSON.parse(localStorage.getItem(key) ?? 'null') as T | null } catch { return null } }
 const writeJson = (key: string, value: unknown) => localStorage.setItem(key, JSON.stringify(value))
 
@@ -158,7 +174,7 @@ export async function sendWaiting(): Promise<{ sent: number; left: number }> {
   }
   let sent = 0
   for (const item of waitingAnswers()) {
-    try { await sendAnswer(item.anchorId, item.slot, item.answer) } catch (error) { console.error('answer not sent', error); continue }
+    try { await ('fact' in item ? sendFact(item.anchorId, item.fact) : sendAnswer(item.anchorId, item.slot, item.answer)) } catch (error) { console.error('answer not sent', error); continue }
     sent += 1
     // Saved after each one: closing the app half way never sends the same answer twice.
     writeJson(WAITING, waitingAnswers().filter((other) => JSON.stringify(other) !== JSON.stringify(item)))

@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { eventGlyphLabel } from '../lib/eventTypes'
 import { eventIcon } from '../lib/heritage'
 import { HeritageIcon } from './Heritage'
+import { openMemories } from './MemoriesHost'
 
 type EventRow = { id: string; event_type: string; title: string; event_date: string | null; location_name: string | null; status?: string }
 
@@ -47,7 +48,7 @@ export default function PersonEvents({ personId, onOpenNews }: { personId: strin
       <ul>
         {rows.map((event) => (
           <li key={event.id}>
-            <button className={`event-row tone-${event.event_type}`} type="button" onClick={onOpenNews}>
+            <button className={`event-row tone-${event.event_type}`} type="button" onClick={event.event_type === 'memory' ? openMemories : onOpenNews}>
               <i className="event-row-icon"><HeritageIcon name={eventIcon(event.event_type)} /></i>
               <span><small>{eventGlyphLabel(event.event_type)}</small><strong>{event.title}</strong><em>{[formatDate(event.event_date), event.location_name].filter(Boolean).join(' · ')}</em></span>
             </button>

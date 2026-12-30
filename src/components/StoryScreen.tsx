@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { eventBlessing, eventGlyphLabel } from '../lib/eventTypes'
 import { openReport } from '../lib/reports'
 import Comments from './Comments'
+import DeleteStory from './DeleteStory'
 import EventScene from './EventScene'
 import EventShareButton from './EventShareButton'
 import Face from './Face'
@@ -31,6 +32,7 @@ export default function StoryScreen({ id }: { id: string }) {
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'failed'>('loading')
   const [user, setUser] = useState<{ id: string; admin: boolean } | null>(null)
 
+  const [deleting, setDeleting] = useState(false)
   const menu = useRef<HTMLDetailsElement>(null)
   const facts = story ? [storyDate(story.event_date), story.location_name || story.family_name].filter(Boolean).join(' · ') : ''
   const blessing = story ? eventBlessing(story.event_type, story.description, story.people.length === 1 ? story.people[0].gender : null) : ''
@@ -77,8 +79,10 @@ export default function StoryScreen({ id }: { id: string }) {
         <RecordEditButton entityType="events" recordId={story.id} createdBy={story.created_by} sessionUserId={user?.id} isAdmin={user?.admin ?? false} onSaved={load}
           initialData={{ event_type: story.event_type, title: story.title, family_id: story.family_id, event_date: story.event_date, location_name: story.location_name, description: story.description }} />
         <button type="button" onClick={() => openReport({ kind: 'event', id: story.id, title: story.title })}>أبلغ عن مشكلة</button>
+        {user && (user.admin || user.id === story.created_by) && <button className="is-danger" type="button" onClick={() => setDeleting(true)}>حذف الخبر</button>}
       </div></details>}
     </header>
+    {deleting && story && <DeleteStory id={story.id} title={story.title} photos={story.photos?.length ?? 0} onClose={() => setDeleting(false)} />}
     {state === 'loading' ? <div className="news-card-skeleton" aria-label="جارٍ تحميل الخبر" />
       : state === 'failed' ? <div className="empty-state"><strong>تعذر تحميل الخبر</strong><button type="button" onClick={() => { setState('loading'); void load() }}>حاول مرة أخرى</button></div>
         : !story ? <div className="empty-state"><strong>هذا الخبر غير موجود</strong><span>ربما أُزيل من الموقع.</span></div>

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { shortName } from '../lib/arabicText'
 import { onLinkChange, readGuest, sendWaiting, shouldSendNow, waitingAnswers } from '../lib/familyQuestions'
+import { inviteFamily } from '../lib/invite'
 import { openOverlay, useOverlay } from '../lib/overlayPage'
 import { supabase } from '../lib/supabase'
 import { HeritageIcon } from './Heritage'
@@ -35,10 +36,11 @@ export function MyFamilyCard({ known }: { known: boolean }) {
   const guest = readGuest()
   const waiting = waitingAnswers().length
   const ready = known || guest
-  return <button className="family-invite" type="button" onClick={openMyFamily}>
+  return <div className="family-home"><button className="family-invite" type="button" onClick={openMyFamily}>
     <HeritageIcon name="families" /><span>
       <strong>{ready ? 'أكمل بيانات أهلك' : 'من أنت في السجل؟'}</strong>
       <small>{waiting ? 'عندك أجوبة محفوظة لم تصل بعد' : known ? 'أسئلة قصيرة عن والديك وأجدادك وإخوتك' : guest ? `أهلًا ${shortName(guest.name)}، بقيت أسئلة قصيرة عن أهلك` : 'ابحث عن اسمك وساعدنا نكمل أهلك، بلا حساب'}</small>
     </span>
   </button>
+  <button className="family-ask" type="button" onClick={inviteFamily}><HeritageIcon name="share" />ادعُ أهلك في واتساب</button></div>
 }

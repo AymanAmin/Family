@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { arabicCount, shortName } from '../lib/arabicText'
 import { announceLink, fatherNameFrom, findPeople, isSettled, keepAnswer, loadMe, loadQuestions, rememberGuest, sendAfterLogin, sendAnswer, sendWaiting, settle, takeSentCount, waitingAnswers, type Me, type Question, type Slot, type Someone } from '../lib/familyQuestions'
 import { ADD_EVENT } from '../lib/help'
+import { inviteFamily } from '../lib/invite'
 import { closeOverlay, dropOverlay } from '../lib/overlayPage'
 import { supabase } from '../lib/supabase'
 import { HeritageIcon, Portrait } from './Heritage'
@@ -147,7 +148,6 @@ export default function MyFamilyScreen() {
   const [notice, setNotice] = useState(() => takeSentCount() ? 'وصلت أجوبتك.' : '')
   // My own parents as named in this sitting.
   const [mine, setMine] = useState<Someone[]>([])
-  const [copied, setCopied] = useState(false)
   const [waiting, setWaiting] = useState(() => waitingAnswers().length)
   const [sending, setSending] = useState(false)
   const card = useRef<HTMLDivElement>(null)
@@ -193,14 +193,6 @@ export default function MyFamilyScreen() {
     setNotice(result?.sent ? 'وصلت أجوبتك.' : 'تعذر الإرسال. تأكد من الاتصال وحاول مرة أخرى.')
   }
   function notMe() { rememberGuest(null); void load() }
-  async function shareLink() {
-    const url = `${window.location.origin}${window.location.pathname}?${FAMILY_PARAM}=1&from=share#/home`
-    const text = 'ساعدنا نكمل سجل أهلنا: أسئلة قصيرة عن والديك وأجدادك وإخوتك.'
-    try {
-      if (navigator.share) await navigator.share({ text, url })
-      else { await navigator.clipboard.writeText(`${text}\n${url}`); setCopied(true) }
-    } catch { /* closed the share window */ }
-  }
 
   return <section className="family-screen" aria-label="أكمل بيانات أهلك">
     <header className="help-head"><HeritageIcon name="families" /><h1>أكمل بيانات أهلك</h1><button type="button" onClick={() => closeOverlay(FAMILY_PARAM)}>رجوع</button></header>
@@ -216,7 +208,7 @@ export default function MyFamilyScreen() {
       </div> : me.guest && waiting > 0 ? null : <div ref={card} tabIndex={-1} className="family-card family-done">
         <HeritageIcon name="thanks" /><h2>{answered ? 'شكرًا لك' : 'لا أسئلة الآن'}</h2>
         <p>{answered && !me.isAdmin ? 'تراجع الإدارة أجوبتك ثم تظهر في السجل. تابعها من «حسابي» ثم «طلباتي».' : 'أكملت كل ما نسأل عنه الآن.'} أرسل الصفحة لإخوتك وأهلك ليكملوا ما يعرفونه.</p>
-        <button className="primary" type="button" onClick={() => void shareLink()}><HeritageIcon name="share" />{copied ? 'نُسخ الرابط' : 'أرسلها لأهلك'}</button>
+        <button className="primary" type="button" onClick={inviteFamily}><HeritageIcon name="share" />أرسلها لأهلك</button>
       </div>}
       {waiting > 0 && (me.guest
         ? <div className="family-card family-waiting-answers"><h2>أجوبتك ({waiting}) لم تصل بعد</h2><p>محفوظة على هذا الهاتف. ادخل بحسابك لتصل إلى الإدارة، والدخول بـ Google ضغطة واحدة.</p><button className="primary" type="button" onClick={signIn}>ادخل وأرسلها</button></div>

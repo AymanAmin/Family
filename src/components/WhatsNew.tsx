@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { openThanks } from '../lib/contributors'
 import { openHelp } from '../lib/help'
+import { inviteFamily } from '../lib/invite'
+import { openDeparted } from './DepartedHost'
 import { closeOverlay, dropOverlay, useOverlay } from '../lib/overlayPage'
 import { allReleases, markSeen, NEW_PARAM, unseenReleases, type NewsItem } from '../lib/whatsNew'
 import { HeritageIcon } from './Heritage'
@@ -11,6 +13,8 @@ function openFeature(target: string) {
   if (target === 'family') return openMyFamily()
   if (target === 'help') return openHelp()
   if (target === 'thanks') return openThanks()
+  if (target === 'invite') return inviteFamily()
+  if (target === 'departed') return openDeparted()
   if (target === 'news') {
     [...document.querySelectorAll<HTMLButtonElement>('.mobile-bottom-nav button, .desktop-nav button')].find((button) => button.textContent?.includes('الرئيسية'))?.click()
     window.setTimeout(() => document.querySelector('.gazette-home .gazette-add')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350)

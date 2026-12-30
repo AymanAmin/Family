@@ -15,6 +15,7 @@ import { fetchPeoplePage } from './lib/directoryData'
 import { ThanksBand } from './components/ThanksScreen'
 import { MyFamilyCard } from './components/MyFamilyHost'
 import { onLinkChange } from './lib/familyQuestions'
+import { DepartedBand } from './components/DepartedHost'
 import BackupReminder from './components/BackupReminder'
 import NewsStory, { type Story } from './components/NewsStory'
 import GazetteMasthead from './components/GazetteMasthead'
@@ -1303,6 +1304,7 @@ function App() {
             <div className="household-home-anchor" aria-label="أسر البلد" />
 
 
+            <DepartedBand />
             <ThanksBand />
           </>
         )}

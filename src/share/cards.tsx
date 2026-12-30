@@ -149,6 +149,16 @@ export async function thanksCard(people: Array<{ person_id: string; full_name: s
   return sheet.finish()
 }
 
+export async function inviteCard(people: number) {
+  const sheet = await Sheet.create()
+  sheet.banner()
+  sheet.text('هل اسمك في سجل البلد؟', { size: 84, weight: 700, face: 'title', color: INK.clay, line: 1.45 }).gap(14)
+  if (people > 0) sheet.text(`سجّلنا حتى الآن ${personsAdded(people)} من أهلنا.`, { size: 40, weight: 700, line: 1.7 })
+  sheet.text('ابحث عن اسمك، وأجب عن أسئلة قصيرة عن والديك وأجدادك، وساعدنا نكمل شجرة الأهل.', { size: 36, color: INK.muted, line: 1.8 }).gap(20)
+  sheet.chips(['بلا حساب لتبدأ', 'من هاتفك', 'في دقائق'])
+  return sheet.finish()
+}
+
 export type LineageShare = {
   root: SharePerson; lineage: string; spouses: string[]; stats: Array<{ value: string; label: string }>
   path: SharePerson[]; branches: SharePerson[]; generations: SharePerson[][]

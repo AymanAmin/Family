@@ -1,4 +1,5 @@
 import { heritageSvg, type HeritageIconName } from './lib/heritage'
+import { openThanks } from './lib/contributors'
 import { supabase } from './lib/supabase'
 
 type AdminScreen =
@@ -21,6 +22,7 @@ type HubAction =
   | 'kinship'
   | 'add'
   | 'account'
+  | 'thanks'
   | AdminScreen
 
 type AdminPermission = 'moderate' | 'active-admin' | 'primary-admin' | 'active-primary' | 'backup'
@@ -67,6 +69,7 @@ const HUB_ITEMS: HubItem[] = [
   { action: 'kinship', label: 'صلة القرابة', description: 'اعرف صلة شخص بآخر', icon: 'kinship' },
   { action: 'add', label: 'إضافة', description: 'أضف شخصًا أو أسرة أو مناسبة', icon: 'add' },
   { action: 'account', label: 'حسابي', description: 'الملف والربط الشخصي', icon: 'account' },
+  { action: 'thanks', label: 'شكرًا لكم', description: 'أكثر الأهالي مشاركة في السجل', icon: 'thanks' },
 ]
 
 const ADMIN_HUB_ITEMS: HubItem[] = [
@@ -148,7 +151,7 @@ function currentScreen() {
 }
 
 const heritageAliases: Record<string, HeritageIconName> = {
-  ancestors: 'ancestors', families: 'families', people: 'people', search: 'search', news: 'news', tree: 'tree', kinship: 'kinship', add: 'add', account: 'account', more: 'sections',
+  ancestors: 'ancestors', families: 'families', people: 'people', search: 'search', news: 'news', tree: 'tree', kinship: 'kinship', add: 'add', account: 'account', thanks: 'thanks', more: 'sections',
 }
 
 function svgIcon(name: string) {
@@ -307,6 +310,7 @@ function runAction(action: HubAction) {
       }
       return
     }
+    if (action === 'thanks') return openThanks()
     if (action === 'families') return findOriginalStat('الأسر')?.click()
     if (action === 'people') return findOriginalStat('الأفراد')?.click()
     if (action === 'news') return (findOriginalStat('المناسبات') || findNavButton('الأخبار'))?.click()

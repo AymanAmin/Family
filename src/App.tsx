@@ -12,6 +12,7 @@ import AppearanceSetting from './components/AppearanceSetting'
 import { readSaved, save } from './lib/savedData'
 import { keep, known, knownPersonName, loadPerson } from './lib/profileData'
 import { fetchPeoplePage } from './lib/directoryData'
+import { ThanksBand } from './components/ThanksScreen'
 import NewsStory, { type Story } from './components/NewsStory'
 import GazetteMasthead from './components/GazetteMasthead'
 import { HeritageIcon, Portrait } from './components/Heritage'
@@ -1289,6 +1290,7 @@ function App() {
             <div className="household-home-anchor" aria-label="أسر البلد" />
 
 
+            <ThanksBand />
           </>
         )}
 

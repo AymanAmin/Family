@@ -39,6 +39,7 @@ import StructuredScopeExperience from './components/StructuredScopeExperience'
 import AdminScopeAssignments from './components/AdminScopeAssignments'
 import PersonPhotoEverywhere from './components/PersonPhotoEverywhere'
 import UpdatePrompt from './components/UpdatePrompt'
+import ThanksScreen from './components/ThanksScreen'
 import TopAncestorsScreen from './components/TopAncestorsScreen'
 import './styles.css'
 import './mobile-app.css'
@@ -305,6 +306,7 @@ createRoot(rootElement).render(
     <App />
     <PersonPhotoEverywhere />
     <TopAncestorsScreen />
+    <ThanksScreen />
     <HomeKinshipShortcut />
     <HouseholdExperienceUpgrade />
     <HouseholdPortalLifecycleFix />

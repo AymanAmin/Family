@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { contributionLine, personsAdded, type Contributor } from '../lib/contributors'
 import EventScene from '../components/EventScene'
 import { HousePicture } from '../components/HouseCard'
 import { gazetteDates } from '../components/GazetteMasthead'
@@ -136,6 +137,15 @@ export async function treeCard(id: string) {
   for (const type of ['spouse', 'child', 'grandchild', 'great_grandchild']) if (groups.get(type)?.length) { sheet.stem(); show(type) }
   sheet.gap(18)
   for (const [type] of relationTitles) if (show(type)) sheet.gap(14)
+  return sheet.finish()
+}
+
+export async function thanksCard(people: Array<{ person_id: string; full_name: string; gender: string | null; photo_url: string | null; people_count: number; total_count: number }>, total: number) {
+  const sheet = await Sheet.create()
+  sheet.banner()
+  sheet.text('شكرًا لكم', { size: 110, weight: 700, face: 'title', color: INK.clay, line: 1.35 })
+  sheet.text(`بفضلكم صار في سجل البلد ${personsAdded(total)}، اسمًا بعد اسم.`, { size: 32, color: INK.muted, line: 1.7 }).gap(28)
+  sheet.people(people.slice(0, 24).map((row) => ({ id: row.person_id, name: row.full_name, gender: row.gender, photo: row.photo_url, note: contributionLine(row as Contributor) })))
   return sheet.finish()
 }
 

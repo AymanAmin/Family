@@ -1,0 +1,2 @@
+var e=/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,t=/\s+/g;function n(n){return String(n??``).normalize(`NFKC`).replace(e,``).replace(/ـ/g,``).replace(/[أإآٱ]/g,`ا`).replace(/ى/g,`ي`).replace(/ئ/g,`ي`).replace(/ؤ/g,`و`).replace(/[ةۀ]/g,`ه`).replace(/ء/g,``).toLocaleLowerCase(`ar`).trim().replace(t,` `)}export{n as t};
+//# sourceMappingURL=arabicSearch-CoCsk0pp.js.map

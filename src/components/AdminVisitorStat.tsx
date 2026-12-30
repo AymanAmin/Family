@@ -2,29 +2,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
+import { recordVisit } from '../lib/visit'
 
 type VisitorStats = {
   unique_visitors: number
   total_views: number
   visitors_24h: number
-}
-
-const VISITOR_KEY_STORAGE = 'sila_visitor_key'
-
-function createVisitorKey(): string {
-  return window.crypto.randomUUID()
-}
-
-function getVisitorKey(): string {
-  try {
-    const existing = window.localStorage.getItem(VISITOR_KEY_STORAGE)
-    if (existing) return existing
-    const created = createVisitorKey()
-    window.localStorage.setItem(VISITOR_KEY_STORAGE, created)
-    return created
-  } catch {
-    return createVisitorKey()
-  }
 }
 
 export default function AdminVisitorStat() {
@@ -76,8 +59,7 @@ export default function AdminVisitorStat() {
     let mounted = true
     void supabase.auth.getSession().then(async ({ data }) => {
       if (!mounted) return
-      const visitorKey = getVisitorKey()
-      await supabase.rpc('record_site_visit', { p_visitor_key: visitorKey })
+      await recordVisit()
       if (mounted) await refreshAdminStats(data.session)
     })
 

@@ -7,6 +7,7 @@ type AdminScreen =
   | 'admin-requests'
   | 'admin-edits'
   | 'admin-activity'
+  | 'admin-visits'
   | 'admin-users'
   | 'admin-lineage-review'
   | 'admin-lineage-structure'
@@ -79,6 +80,7 @@ const ADMIN_HUB_ITEMS: HubItem[] = [
   { action: 'admin-requests', label: 'طلبات الاعتماد', description: 'الأشخاص والأسر والمناسبات المعلقة', icon: 'requests', permission: 'moderate' },
   { action: 'admin-edits', label: 'التعديلات والانتماءات', description: 'مراجعة تعديل السجلات وصلات القرابة', icon: 'edits', permission: 'moderate' },
   { action: 'admin-activity', label: 'النشاط والإحصائيات', description: 'نشاط المساهمين ومؤشرات المجتمع', icon: 'activity', permission: 'active-admin' },
+  { action: 'admin-visits', label: 'الزوار', description: 'العدد اليومي والدول والأجهزة ومصدر الزيارة', icon: 'activity', permission: 'primary-admin' },
   { action: 'admin-users', label: 'المستخدمون', description: 'إدارة الأدوار وصلاحيات الحسابات', icon: 'users-admin', permission: 'primary-admin' },
   { action: 'admin-lineage-review', label: 'مراجعة النسب', description: 'التعارضات والنواقص والتكرار المحتمل', icon: 'lineage-review', permission: 'active-admin' },
   { action: 'admin-lineage-structure', label: 'الأصول والفروع', description: 'اعتماد الأصول وهيكلة الفروع الرئيسية', icon: 'lineage-structure', permission: 'active-admin' },
@@ -102,6 +104,11 @@ const ADMIN_SCREEN_META: Record<AdminScreen, AdminScreenMeta> = {
     description: 'متابعة نشاط المساهمين ومؤشرات جودة البيانات.',
     tabLabel: 'النشاط والإحصائيات',
     panelClass: 'external-activity-active',
+  },
+  'admin-visits': {
+    title: 'الزوار',
+    description: 'كم زارنا، ومن أين، وبأي جهاز.',
+    tabLabel: 'الزوار',
   },
   'admin-users': {
     title: 'المستخدمون',

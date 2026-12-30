@@ -30,6 +30,7 @@ const DuplicatePersonCheck = lazy(() => import('./components/DuplicatePersonChec
 const FamilyTreeScreen = lazy(() => import('./components/FamilyTreeScreen'))
 const AdminUserRoles = lazy(() => import('./components/AdminUserRoles'))
 const AdminContributorStats = lazy(() => import('./components/AdminContributorStats'))
+const AdminVisits = lazy(() => import('./components/AdminVisits'))
 const MySubmissionActivity = lazy(() => import('./components/MySubmissionActivity'))
 const DirectRelationshipManager = lazy(() => import('./components/DirectRelationshipManager'))
 const RelationshipChangeQueue = lazy(() => import('./components/RelationshipChangeQueue'))
@@ -40,7 +41,7 @@ import './nasab-inspired.css'
 type AuthMode = 'signin' | 'signup' | 'forgot' | 'recovery'
 type View = 'home' | 'news' | 'search' | 'tree' | 'add' | 'admin' | 'person' | 'family' | 'account'
 type AddMode = 'family' | 'person' | 'event' | 'relationship'
-type AdminTab = 'requests' | 'edits' | 'activity' | 'users'
+type AdminTab = 'requests' | 'edits' | 'activity' | 'visits' | 'users'
 type MessageTone = 'info' | 'success' | 'error'
 type PlatformStats = { approved_families: number; approved_people: number; approved_events: number; updated_at: string }
 type RecordStatus = 'pending' | 'approved' | 'rejected'
@@ -1541,6 +1542,7 @@ function App() {
               <button type="button" role="tab" aria-selected={adminTab === 'requests'} className={adminTab === 'requests' ? 'active' : ''} onClick={() => setAdminTab('requests')}>الطلبات <span>{pending.length}</span></button>
               <button type="button" role="tab" aria-selected={adminTab === 'edits'} className={adminTab === 'edits' ? 'active' : ''} onClick={() => setAdminTab('edits')}>التعديلات والانتماءات</button>
               {profile?.is_primary_admin && <button type="button" role="tab" aria-selected={adminTab === 'activity'} className={adminTab === 'activity' ? 'active' : ''} onClick={() => setAdminTab('activity')}>النشاط والإحصائيات</button>}
+              {profile?.is_primary_admin && <button type="button" role="tab" aria-selected={adminTab === 'visits'} className={adminTab === 'visits' ? 'active' : ''} onClick={() => setAdminTab('visits')}>الزوار</button>}
               {profile?.is_primary_admin && <button type="button" role="tab" aria-selected={adminTab === 'users'} className={adminTab === 'users' ? 'active' : ''} onClick={() => setAdminTab('users')}>المستخدمون</button>}
             </div>
 
@@ -1560,6 +1562,7 @@ function App() {
                 {isAdmin && <Suspense fallback={<LazyPanelFallback />}><RelationshipChangeQueue active={adminTab === 'edits'} onChanged={() => { setRelationshipRefresh((value) => value + 1); void loadCommunityData() }} /></Suspense>}
               </>}
               {adminTab === 'activity' && profile?.is_primary_admin && <Suspense fallback={<LazyPanelFallback />}><AdminContributorStats active={adminTab === 'activity'} /></Suspense>}
+              {adminTab === 'visits' && profile?.is_primary_admin && <Suspense fallback={<LazyPanelFallback />}><AdminVisits active={adminTab === 'visits'} /></Suspense>}
               {adminTab === 'users' && profile?.is_primary_admin && <Suspense fallback={<LazyPanelFallback />}><AdminUserRoles active={adminTab === 'users'} currentUserId={session?.user.id} /></Suspense>}
             </div>
           </section>

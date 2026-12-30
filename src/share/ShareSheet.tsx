@@ -25,6 +25,8 @@ export function cleanUrl(hash?: string, params: Record<string, string> = {}) {
   SECRET_KEYS.forEach((key) => url.searchParams.delete(key))
   if (url.hash && !url.hash.startsWith('#/')) url.hash = '#/home'
   Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value))
+  // Lets the visit report tell shared links apart.
+  url.searchParams.set('from', 'share')
   return url.toString()
 }
 

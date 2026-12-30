@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import FamilyPicker from './FamilyPicker'
+import AccountPersonLink, { useAccountLinks } from './AccountPersonLink'
 
 type ManagedUser = {
   user_id: string
@@ -71,6 +72,8 @@ export default function AdminUserRoles({ active, currentUserId }: Props) {
   const [confirmFamilyScopeFor, setConfirmFamilyScopeFor] = useState<string | null>(null)
   const timerRef = useRef<number | null>(null)
   const requestRef = useRef(0)
+
+  const { links, reload: reloadLinks } = useAccountLinks(active ? rows.map((item) => item.user_id) : [])
 
   async function fetchPage(search: string, offset: number, append: boolean) {
     if (!active || !supabase) return
@@ -262,6 +265,8 @@ export default function AdminUserRoles({ active, currentUserId }: Props) {
                     <button type="button" className="manage-role" onClick={() => openRolePanel(user)}>{expanded ? 'إغلاق الصلاحيات' : 'إدارة الصلاحية'}</button>
                   </div>
                 )}
+
+                <AccountPersonLink link={links.get(user.user_id)} accountName={user.display_name || user.email || 'هذا المستخدم'} onChanged={async () => { await reloadLinks(); await fetchPage(query, 0, false) }} />
 
                 {expanded && !user.is_primary_admin && (
                   <div className="rbac-role-panel">

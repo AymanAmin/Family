@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import AccountPersonLink, { useAccountLinks } from './AccountPersonLink'
 
 type Period = '30' | 'all'
 
@@ -166,6 +167,7 @@ export default function AdminContributorStats({ active }: Props) {
     void load()
   }, [active, load])
 
+  const { links, reload: reloadLinks } = useAccountLinks(active ? rows.map((item) => item.user_id) : [])
   const maximum = useMemo(() => Math.max(1, ...rows.map((item) => item.approved_contributions)), [rows])
 
   if (!active) return null
@@ -216,6 +218,7 @@ export default function AdminContributorStats({ active }: Props) {
                   <strong>{item.approved_contributions}</strong><span>معتمد</span>
                   <small>{item.total_contributions} إجمالي · {formatDate(item.last_contribution_at)}</small>
                 </div>
+                <AccountPersonLink link={links.get(item.user_id)} accountName={item.display_name} onChanged={reloadLinks} />
               </article>
             )
           })}

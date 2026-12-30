@@ -14,11 +14,11 @@ export const eventFilters: Array<{ id: string; label: string; types: string[] }>
 ]
 
 /** A short blessing shown on the card, skipped when the author already wrote one. */
-export function eventBlessing(type: string, description: string | null): string {
+export function eventBlessing(type: string, description: string | null, gender?: string | null): string {
   const text = description ?? ''
   if (type === 'death') return text.includes('إليه راجعون') || text.includes('اليه راجعون') ? '' : 'إنا لله وإنا إليه راجعون'
   if (type === 'wedding') return text.includes('بارك الله') ? '' : 'بارك الله لهما وجمع بينهما في خير'
-  if (type === 'birth' || type === 'naming') return text.includes('مواليد السعادة') ? '' : 'جعله الله من مواليد السعادة'
+  if (type === 'birth' || type === 'naming') return text.includes('مواليد السعادة') ? '' : `${gender === 'female' ? 'جعلها' : 'جعله'} الله من مواليد السعادة`
   if (type === 'graduation') return text.includes('مبروك') ? '' : 'ألف مبروك، ومنها للأعلى'
   return ''
 }

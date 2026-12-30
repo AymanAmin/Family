@@ -1,11 +1,20 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { STORY } from '../lib/comments'
 import { closeOverlay } from '../lib/overlayPage'
 import { supabase } from '../lib/supabase'
+import { eventBlessing, eventGlyphLabel } from '../lib/eventTypes'
+import { openReport } from '../lib/reports'
 import Comments from './Comments'
-import NewsStory, { type Story } from './NewsStory'
+import EventScene from './EventScene'
+import EventShareButton from './EventShareButton'
+import Face from './Face'
+import { storyDate, type Story as ListStory } from './NewsStory'
+import Reaction from './Reaction'
+import RecordEditButton from './RecordEditButton'
 
-type Row = Omit<Story, 'family_name' | 'people'> & { families: { name: string } | { name: string }[] | null; event_people: { people: { id: string; full_name: string } | { id: string; full_name: string }[] | null }[] | null }
+type Person = { id: string; full_name: string; gender: string | null; photo_url: string | null }
+type Story = Omit<ListStory, 'people'> & { people: { id: string; name: string; gender: string | null; photo: string | null }[] }
+type Row = Omit<ListStory, 'family_name' | 'people'> & { families: { name: string } | { name: string }[] | null; event_people: { people: Person | Person[] | null }[] | null }
 const one = <T,>(value: T | T[] | null) => Array.isArray(value) ? value[0] ?? null : value
 
 function openPerson(id: string) {
@@ -21,18 +30,31 @@ export default function StoryScreen({ id }: { id: string }) {
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'failed'>('loading')
   const [user, setUser] = useState<{ id: string; admin: boolean } | null>(null)
 
+  const menu = useRef<HTMLDetailsElement>(null)
+  const facts = story ? [storyDate(story.event_date), story.location_name || story.family_name].filter(Boolean).join(' · ') : ''
+  const blessing = story ? eventBlessing(story.event_type, story.description, story.people.length === 1 ? story.people[0].gender : null) : ''
+  function write() {
+    const box = document.querySelector<HTMLElement>('.comments-foot textarea, .comments-foot button')
+    box?.focus()
+  }
+
   const load = useCallback(async () => {
     if (!/^[0-9a-f-]{36}$/i.test(id)) { setState('missing'); return }
     const { data, error } = await supabase!.from('events')
-      .select('id,event_type,title,description,event_date,location_name,family_id,created_by,families(name),event_people(people(id,full_name))')
+      .select('id,event_type,title,description,event_date,location_name,family_id,created_by,families(name),event_people(people(id,full_name,gender,photo_url))')
       .eq('id', id).eq('status', 'approved').maybeSingle()
     if (error) { console.error('story not loaded', error); setState('failed'); return }
     if (!data) { setState('missing'); return }
     const row = data as unknown as Row
-    setStory({ ...row, family_name: one(row.families)?.name ?? null, people: (row.event_people ?? []).map((item) => one(item.people)).filter((person): person is { id: string; full_name: string } => Boolean(person)).map((person) => ({ id: person.id, name: person.full_name })) })
+    setStory({ ...row, family_name: one(row.families)?.name ?? null, people: (row.event_people ?? []).map((item) => one(item.people)).filter((person): person is Person => Boolean(person)).map((person) => ({ id: person.id, name: person.full_name, gender: person.gender, photo: person.photo_url })) })
     setState('ready')
   }, [id])
   useEffect(() => { void load() }, [load])
+  useEffect(() => {
+    const away = (event: Event) => { if (menu.current?.open && !menu.current.contains(event.target as Node)) menu.current.open = false }
+    document.addEventListener('pointerdown', away)
+    return () => document.removeEventListener('pointerdown', away)
+  }, [])
 
   useEffect(() => {
     let current = true
@@ -46,11 +68,33 @@ export default function StoryScreen({ id }: { id: string }) {
     return () => { current = false; subscription.unsubscribe() }
   }, [])
 
-  return <section className="story-screen gazette" aria-label="الخبر">
-    <header className="story-screen-head"><button type="button" onClick={() => closeOverlay(STORY)}><span aria-hidden="true">→</span>رجوع</button></header>
+  return <section className="story-screen" aria-label="الخبر">
+    <header className="story-head">
+      <button type="button" onClick={() => closeOverlay(STORY)} aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+      <strong>{story ? eventGlyphLabel(story.event_type) : 'الخبر'}</strong>
+      {story && <details ref={menu} className="story-menu"><summary aria-label="خيارات الخبر"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" /></svg></summary><div onClick={() => { if (menu.current) menu.current.open = false }}>
+        <RecordEditButton entityType="events" recordId={story.id} createdBy={story.created_by} sessionUserId={user?.id} isAdmin={user?.admin ?? false} onSaved={load}
+          initialData={{ event_type: story.event_type, title: story.title, family_id: story.family_id, event_date: story.event_date, location_name: story.location_name, description: story.description }} />
+        <button type="button" onClick={() => openReport({ kind: 'event', id: story.id, title: story.title })}>أبلغ عن مشكلة</button>
+      </div></details>}
+    </header>
     {state === 'loading' ? <div className="news-card-skeleton" aria-label="جارٍ تحميل الخبر" />
       : state === 'failed' ? <div className="empty-state"><strong>تعذر تحميل الخبر</strong><button type="button" onClick={() => { setState('loading'); void load() }}>حاول مرة أخرى</button></div>
         : !story ? <div className="empty-state"><strong>هذا الخبر غير موجود</strong><span>ربما أُزيل من الموقع.</span></div>
-          : <><NewsStory variant="lead" page story={story} sessionUserId={user?.id} isAdmin={user?.admin ?? false} onOpenPerson={openPerson} onSaved={load} /><Comments eventId={story.id} grief={story.event_type === 'death'} user={user} /></>}
+          : <><article className={`story-page tone-${story.event_type}`}>
+            <div className="story-page-picture"><EventScene type={story.event_type} /></div>
+            <div className="story-page-body">
+              <h1>{story.title}</h1>
+              {facts && <p className="story-facts">{facts}</p>}
+              {story.description && <p className="story-words">{story.description}</p>}
+              {blessing && <p className="story-wish">{blessing}</p>}
+              {story.people.length > 0 && <div className="story-faces">{story.people.map((person) => <button key={person.id} type="button" onClick={() => openPerson(person.id)}><Face photo={person.photo} gender={person.gender} name={person.name} /><span>{person.name}</span></button>)}</div>}
+            </div>
+            <div className="story-bar">
+              <Reaction eventId={story.id} type={story.event_type} />
+              <button className="story-write" type="button" onClick={write}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" /></svg>علّق</button>
+              <EventShareButton event={{ id: story.id, event_type: story.event_type, title: story.title, description: story.description, event_date: story.event_date, location_name: story.location_name, family_name: story.family_name, people: story.people.map((person) => person.name) }} />
+            </div>
+          </article><Comments eventId={story.id} grief={story.event_type === 'death'} user={user} /></>}
   </section>
 }

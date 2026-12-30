@@ -4,7 +4,6 @@ import EventScene from './EventScene'
 import Reaction from './Reaction'
 import CommentCount from './CommentCount'
 import { openStory } from '../lib/comments'
-import ReportButton from './ReportButton'
 import { HeritageIcon } from './Heritage'
 import { eventIcon } from '../lib/heritage'
 import { eventBlessing, eventGlyphLabel } from '../lib/eventTypes'
@@ -30,8 +29,6 @@ type Props = {
   sessionUserId?: string | null
   isAdmin: boolean
   onOpenPerson: (id: string) => void
-  /** Already on the page of its own. */
-  page?: boolean
   onSaved: () => void | Promise<void>
 }
 
@@ -40,7 +37,7 @@ export function storyDate(value: string | null): string {
   return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(value))
 }
 
-export default function NewsStory({ story, variant, sessionUserId, isAdmin, onOpenPerson, page, onSaved }: Props) {
+export default function NewsStory({ story, variant, sessionUserId, isAdmin, onOpenPerson, onSaved }: Props) {
   const kicker = <span className="story-kicker"><HeritageIcon name={eventIcon(story.event_type)} /><b>{eventGlyphLabel(story.event_type)}</b><time>{storyDate(story.event_date)}</time></span>
 
   if (variant === 'brief') {
@@ -57,12 +54,12 @@ export default function NewsStory({ story, variant, sessionUserId, isAdmin, onOp
       <div className="story-picture"><EventScene type={story.event_type} /></div>
       <div className="story-body">
         {kicker}
-        {page ? <h1 className="story-title">{story.title}</h1> : <h3 className="story-title"><button type="button" onClick={() => openStory(story.id)}>{story.title}</button></h3>}
+        <h3 className="story-title"><button type="button" onClick={() => openStory(story.id)}>{story.title}</button></h3>
         {story.description && <p className="story-text">{story.description}</p>}
         {blessing && <p className="story-blessing">{blessing}</p>}
         {place && <p className="story-place">{place}</p>}
         {story.people.length > 0 && <p className="story-people">{story.people.map((person) => <button key={person.id || person.name} type="button" onClick={() => person.id && onOpenPerson(person.id)}>{person.name}</button>)}</p>}
-        <div className="story-answer"><Reaction eventId={story.id} type={story.event_type} />{!page && <CommentCount eventId={story.id} />}</div>
+        <div className="story-answer"><Reaction eventId={story.id} type={story.event_type} /><CommentCount eventId={story.id} /></div>
         <div className="story-actions">
           <EventShareButton event={{ id: story.id, event_type: story.event_type, title: story.title, description: story.description, event_date: story.event_date, location_name: story.location_name, family_name: story.family_name, people: story.people.map((person) => person.name) }} />
           <RecordEditButton
@@ -75,7 +72,6 @@ export default function NewsStory({ story, variant, sessionUserId, isAdmin, onOp
             onSaved={onSaved}
           />
         </div>
-        {page && <ReportButton kind="event" id={story.id} title={story.title} />}
       </div>
     </article>
   )

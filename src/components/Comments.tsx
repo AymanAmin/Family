@@ -21,6 +21,8 @@ export default function Comments({ eventId, grief, user }: { eventId: string; gr
   const [error, setError] = useState('')
   const [sure, setSure] = useState('')
   const box = useRef<HTMLTextAreaElement>(null)
+  const foot = useRef<HTMLDivElement>(null)
+  const end = useRef<HTMLDivElement>(null)
   const total = rows?.[0]?.total ? Number(rows[0].total) : rows?.length ?? 0
 
   const load = useCallback(async () => {
@@ -30,7 +32,23 @@ export default function Comments({ eventId, grief, user }: { eventId: string; gr
   useEffect(() => { void load() }, [load, user?.id])
   useEffect(() => { if (user) void readNotices(eventId) }, [eventId, user])
   useEffect(() => { try { if (text) sessionStorage.setItem(DRAFT + eventId, text); else sessionStorage.removeItem(DRAFT + eventId) } catch { /* only a convenience */ } }, [eventId, text])
-  useEffect(() => { if (box.current) { box.current.style.height = 'auto'; box.current.style.height = `${Math.min(box.current.scrollHeight + 2, 220)}px` } }, [text])
+  useEffect(() => {
+    const field = box.current
+    if (!field) return
+    field.style.setProperty('--box', '50px')
+    field.style.setProperty('--box', `${Math.min(Math.max(field.scrollHeight + 2, 50), 150)}px`)
+  }, [text, user])
+
+  // The phone's keyboard covers the bottom of the page, so the writing box rides on top of it.
+  useEffect(() => {
+    const view = window.visualViewport
+    if (!view) return
+    const ride = () => foot.current?.style.setProperty('--keyboard', `${Math.max(0, Math.round(window.innerHeight - view.height - view.offsetTop))}px`)
+    ride()
+    view.addEventListener('resize', ride)
+    view.addEventListener('scroll', ride)
+    return () => { view.removeEventListener('resize', ride); view.removeEventListener('scroll', ride) }
+  }, [])
 
   async function more() {
     if (!rows?.length) return
@@ -44,7 +62,7 @@ export default function Comments({ eventId, grief, user }: { eventId: string; gr
     if (busy || !text.trim()) return
     setBusy(true)
     setError('')
-    try { await addComment(eventId, text.trim()); setText(''); await load() } catch (failure) {
+    try { await addComment(eventId, text.trim()); setText(''); await load(); window.setTimeout(() => end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }), 80) } catch (failure) {
       const reason = String((failure as { message?: string })?.message)
       console.error('comment not saved', failure)
       if (reason.includes('SAME_COMMENT')) { setText(''); await load() }
@@ -64,24 +82,29 @@ export default function Comments({ eventId, grief, user }: { eventId: string; gr
     window.setTimeout(() => document.getElementById('auth-panel')?.scrollIntoView({ behavior: 'smooth' }), 400)
   }
 
-  return <section className="comments" aria-label="التعليقات">
-    <h2>التعليقات{total > 0 && <span>{total}</span>}</h2>
-    {user ? <form onSubmit={submit}>
-      <textarea ref={box} rows={2} maxLength={600} value={text} aria-label="تعليقك" placeholder={grief ? 'اكتب كلمة عزاء أو دعاء' : 'اكتب تعليقك'} onChange={(event) => { setText(event.target.value); setError('') }} />
-      <button className="primary" type="submit" disabled={busy || !text.trim()}>{busy ? 'جارٍ الإرسال…' : 'أرسل'}</button>
-    </form> : <button className="comments-login" type="button" onClick={signIn}>سجّل الدخول لتكتب تعليقًا</button>}
-    {error && <div className="context-sheet-error" role="alert">{error}</div>}
-    {failed && !rows ? <div className="comments-empty"><p>تعذر تحميل التعليقات.</p><button type="button" onClick={() => void load()}>حاول مرة أخرى</button></div>
-      : !rows ? <div className="directory-person-list arch-skeleton" aria-label="جارٍ تحميل التعليقات"><span /><span /></div>
-        : !rows.length ? <p className="comments-empty">{grief ? 'لا تعازي مكتوبة بعد.' : 'لا تعليقات بعد. كن أول من يكتب.'}</p>
-          : <ul>{rows.map((row) => <li key={row.id}>
-            <Face gender={row.author_gender} name={row.author_name} photo={row.author_photo} />
-            <div>
-              <p className="comment-who">{row.author_person_id ? <button type="button" onClick={() => openPerson(row.author_person_id!)}>{row.author_name}</button> : <b>{row.author_name}</b>}<time dateTime={row.created_at}>{ago(row.created_at)}</time></p>
-              <p className="comment-text" dir="auto">{row.body}</p>
-              <div className="comment-tools">{(row.is_mine || user?.admin) && <button type="button" className={sure === row.id ? 'is-sure' : ''} onClick={() => void remove(row.id)}>{sure === row.id ? 'اضغط مرة أخرى للحذف' : 'حذف'}</button>}{!row.is_mine && <button type="button" onClick={() => openReport({ kind: 'comment', id: row.id, title: `تعليق ${row.author_name}` })}>إبلاغ</button>}</div>
-            </div>
-          </li>)}</ul>}
-    {rows && rows.length < total && rows.length >= COMMENTS_PAGE && <button className="gazette-more" type="button" onClick={() => void more()}>تعليقات أقدم</button>}
-  </section>
+  const older = Boolean(rows && rows.length < total && rows.length >= COMMENTS_PAGE)
+  return <>
+    <section className="comments" aria-label="التعليقات">
+      <h2>التعليقات{total > 0 && <span>{total}</span>}</h2>
+      {failed && !rows ? <div className="comments-empty"><p>تعذر تحميل التعليقات.</p><button type="button" onClick={() => void load()}>حاول مرة أخرى</button></div>
+        : !rows ? <div className="directory-person-list arch-skeleton" aria-label="جارٍ تحميل التعليقات"><span /><span /></div>
+          : !rows.length ? <p className="comments-empty">{grief ? 'لا تعازي مكتوبة بعد.' : 'لا تعليقات بعد. كن أول من يكتب.'}</p>
+            : <>{older && <button className="comments-older" type="button" onClick={() => void more()}>تعليقات أقدم</button>}
+              <ul>{[...rows].reverse().map((row) => <li key={row.id} className={row.is_mine ? 'is-mine' : ''}>
+                <Face gender={row.author_gender} name={row.author_name} photo={row.author_photo} />
+                <div>
+                  <div className="comment-bubble">{row.author_person_id ? <button type="button" onClick={() => openPerson(row.author_person_id!)}>{row.author_name}</button> : <b>{row.author_name}</b>}<p dir="auto">{row.body}</p></div>
+                  <div className="comment-tools"><time dateTime={row.created_at}>{ago(row.created_at)}</time>{(row.is_mine || user?.admin) && <button type="button" className={sure === row.id ? 'is-sure' : ''} onClick={() => void remove(row.id)}>{sure === row.id ? 'اضغط مرة أخرى للحذف' : 'حذف'}</button>}{!row.is_mine && <button type="button" onClick={() => openReport({ kind: 'comment', id: row.id, title: `تعليق ${row.author_name}` })}>إبلاغ</button>}</div>
+                </div>
+              </li>)}</ul></>}
+      <div ref={end} />
+    </section>
+    <div ref={foot} className="comments-foot">
+      {error && <div className="context-sheet-error" role="alert">{error}</div>}
+      {user ? <form onSubmit={submit}>
+        <textarea ref={box} rows={1} maxLength={600} value={text} aria-label="تعليقك" placeholder={grief ? 'اكتب كلمة عزاء أو دعاء' : 'اكتب تعليقك'} onChange={(event) => { setText(event.target.value); setError('') }} />
+        <button type="submit" aria-label={busy ? 'جارٍ الإرسال' : 'أرسل التعليق'} disabled={busy || !text.trim()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 3 11l7 3 3 7z" /></svg></button>
+      </form> : <button className="comments-login" type="button" onClick={signIn}>سجّل الدخول لتكتب تعليقًا</button>}
+    </div>
+  </>
 }

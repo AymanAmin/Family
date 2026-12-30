@@ -315,6 +315,11 @@ function openAdminScreen(screen: AdminScreen) {
   window.setTimeout(attachAll, 0)
 }
 
+if (typeof window !== 'undefined') window.addEventListener('sila:open-admin-screen', (event) => {
+  const screen = (event as CustomEvent<string>).detail
+  if (isAdminScreen(screen)) openAdminScreen(screen)
+})
+
 function runAction(action: HubAction) {
   if (isAdminScreen(action)) {
     openAdminScreen(action)

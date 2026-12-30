@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom'
+import { arabicCount } from '../lib/arabicText'
 import NoticeList, { useNotices } from './Notices'
 import { useEffect, useMemo, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
@@ -330,30 +331,17 @@ export default function PushNotificationSettings() {
           </div>
 
           {canModerate && pendingTotal > 0 && (
-            <div className="push-admin-review-card">
-              <div className="push-admin-review-title"><span>!</span><div><strong>{pendingTotal} طلبًا يحتاج مراجعتك</strong><small>الأرقام تشمل كل ما يقع ضمن صلاحياتك.</small></div></div>
-              <div className="push-admin-review-stats">
-                <span><b>{pendingCounts.primary_count}</b><small>طلبات</small></span>
-                <span><b>{pendingEdits}</b><small>تعديلات</small></span>
-                <span><b>{pendingCounts.membership_count}</b><small>انتماءات</small></span>
-              </div>
-              <button type="button" className="push-review-now" onClick={goToPendingReviews}>التوجه لاعتماد الطلبات</button>
-            </div>
+            <button type="button" className="push-review" onClick={goToPendingReviews}><span>{arabicCount(pendingTotal, { one: 'طلب واحد ينتظر مراجعتك', two: 'طلبان ينتظران مراجعتك', few: 'طلبات تنتظر مراجعتك', many: 'طلبًا تنتظر مراجعتك' })}</span><em>راجع</em></button>
           )}
 
           <NoticeList rows={notices.rows} unread={notices.unread} onOpen={() => setOpen(false)} />
 
-          {supported && <><h3 className="notices-phone">إشعارات الجهاز</h3>
-          <div className={`push-status-row ${active ? 'on' : 'off'}`}><span>{active ? '●' : '○'}</span><strong>{active ? 'الإشعارات تعمل' : 'الإشعارات متوقفة'}</strong></div>
-          {message && <p className="push-message">{message}</p>}
-          <div className="push-sheet-actions">
-            {active ? <>
-              {canSendTest && <button type="button" className="push-test" disabled={busy} onClick={() => void testPush()}>إرسال إشعار تجريبي</button>}
-              <button type="button" className="push-disable" disabled={busy} onClick={() => void disablePush()}>إيقاف الإشعارات على هذا الجهاز</button>
-            </> : permission !== 'denied' ? (
-              <button type="button" className="push-enable full" disabled={busy} onClick={() => void enablePush()}>تفعيل الإشعارات</button>
-            ) : <p className="push-browser-note">اسمح بالإشعارات من إعدادات المتصفح أو إعدادات التطبيق ثم افتح هذه الشاشة مجددًا.</p>}
-          </div></>}
+          {supported && <div className="phone-notices">
+            <div><strong>إشعارات الجهاز</strong><small>{active ? 'تصلك حتى والتطبيق مقفول' : permission === 'denied' ? 'محظورة. اسمح بها من إعدادات المتصفح أو التطبيق' : 'متوقفة على هذا الجهاز'}</small></div>
+            {permission !== 'denied' && <button type="button" role="switch" aria-checked={active} aria-label="إشعارات الجهاز" className="phone-switch" disabled={busy} onClick={() => void (active ? disablePush() : enablePush())}><i /></button>}
+            {active && canSendTest && <button type="button" className="phone-test" disabled={busy} onClick={() => void testPush()}>أرسل إشعارًا تجريبيًا</button>}
+            {message && <p role="status">{message}</p>}
+          </div>}
         </aside>
       )}
     </>

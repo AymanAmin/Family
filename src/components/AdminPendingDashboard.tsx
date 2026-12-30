@@ -36,21 +36,9 @@ function normalizeCounts(value: unknown): PendingModerationCounts {
   }
 }
 
-function findAdminNavigationButton() {
-  return Array.from(document.querySelectorAll<HTMLButtonElement>('.desktop-nav button, .mobile-bottom-nav button'))
-    .find((button) => button.textContent?.includes('الإدارة')) || null
-}
-
+/** The sections menu owns the administrator's screens, so it opens the right one. */
 export function openAdminModeration(tab: 'requests' | 'edits' = 'requests') {
-  const navigationButton = findAdminNavigationButton()
-  navigationButton?.click()
-
-  window.setTimeout((): void => {
-    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.admin-console-tabs button'))
-    const target = tabs[tab === 'edits' ? 1 : 0]
-    target?.click()
-    document.querySelector('.admin-console')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, 120)
+  window.dispatchEvent(new CustomEvent('sila:open-admin-screen', { detail: `admin-${tab}` }))
 }
 
 export default function AdminPendingDashboard() {

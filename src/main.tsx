@@ -271,11 +271,13 @@ function disablePageZoom() {
     if (event.touches.length > 1) event.preventDefault()
   }, { passive: false })
 
-  let lastTouchEnd = 0
+  // A double tap zooms only when both taps land on the same spot. Quick taps on two buttons must both work.
+  let last = { time: 0, x: 0, y: 0 }
   document.addEventListener('touchend', (event) => {
-    const now = Date.now()
-    if (now - lastTouchEnd <= 300) event.preventDefault()
-    lastTouchEnd = now
+    const touch = event.changedTouches[0]
+    const next = { time: Date.now(), x: touch?.clientX ?? 0, y: touch?.clientY ?? 0 }
+    if (next.time - last.time <= 300 && Math.hypot(next.x - last.x, next.y - last.y) < 24) event.preventDefault()
+    last = next
   }, { passive: false })
 
   document.addEventListener('dblclick', preventGesture, { passive: false })

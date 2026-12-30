@@ -1,26 +1,14 @@
 import { useMemo, useState, type ChangeEvent } from 'react'
 import { supabase } from '../lib/supabase'
+import { downloadBlob, readLastBackup, rememberBackup, safeDateForFile, type BackupRow, type BackupSnapshot } from '../lib/backup'
 import '../admin-backup.css'
 
 type BackupFormat = 'json' | 'sql' | 'xlsx' | 'csv'
-type BackupRow = Record<string, unknown>
-type BackupSnapshot = {
-  backup_version: number
-  generated_at: string
-  project_ref: string
-  scope: string
-  table_order: string[]
-  row_counts: Record<string, number>
-  total_rows: number
-  tables: Record<string, BackupRow[]>
-}
-
 type RestoreSelection = {
   fileName: string
   snapshot: BackupSnapshot
 }
 
-const LAST_BACKUP_KEY = 'family:last-full-backup-at'
 const PROJECT_REF = 'rtmdaalabudycimnnena'
 const RESTORE_CONFIRMATION = 'استعادة'
 const BACKUP_TABLES = [
@@ -50,21 +38,6 @@ const formatLabels: Record<BackupFormat, { title: string; extension: string; hin
   sql: { title: 'SQL', extension: 'sql', hint: 'نسخة بيانات INSERT يمكن استخدامها عند الاسترجاع الفني.' },
   xlsx: { title: 'Excel', extension: 'xlsx', hint: 'ملف Excel؛ كل جدول في ورقة مستقلة مع Manifest.' },
   csv: { title: 'CSV ZIP', extension: 'zip', hint: 'ملف ZIP يحتوي CSV مستقلًا لكل جدول.' },
-}
-
-function safeDateForFile(value: string) {
-  return value.replace(/[:.]/g, '-').replace('T', '_').replace('Z', '')
-}
-
-function downloadBlob(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = fileName
-  document.body.appendChild(anchor)
-  anchor.click()
-  anchor.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
@@ -187,7 +160,7 @@ export default function AdminBackup() {
   const [format, setFormat] = useState<BackupFormat>('json')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
-  const [lastBackupAt, setLastBackupAt] = useState<string | null>(() => localStorage.getItem(LAST_BACKUP_KEY))
+  const [lastBackupAt, setLastBackupAt] = useState<string | null>(readLastBackup)
   const [lastSummary, setLastSummary] = useState<{ tables: number; rows: number } | null>(null)
   const [restoreSelection, setRestoreSelection] = useState<RestoreSelection | null>(null)
   const [restoreConfirm, setRestoreConfirm] = useState('')
@@ -252,7 +225,7 @@ export default function AdminBackup() {
         downloadBlob(new Blob([toArrayBuffer(zipped)], { type: 'application/zip' }), `${baseName}_csv.zip`)
       }
 
-      localStorage.setItem(LAST_BACKUP_KEY, snapshot.generated_at)
+      rememberBackup(snapshot.generated_at)
       setLastBackupAt(snapshot.generated_at)
       setLastSummary({ tables: snapshot.table_order.length, rows: snapshot.total_rows })
       setMessage(`تم إنشاء النسخة: ${snapshot.table_order.length} جدولًا و${snapshot.total_rows.toLocaleString('en-US')} صفًا.`)

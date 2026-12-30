@@ -5,7 +5,7 @@ import { normalizeArabicSearch } from '../lib/arabicSearch'
 import VerifiedBadge from './VerifiedBadge'
 import '../people-picker-scroll.css'
 
-type PersonOption = {
+export type PersonOption = {
   id: string
   full_name: string
   gender: string | null
@@ -19,7 +19,7 @@ type GenderFilter = 'male' | 'female'
 type Props = {
   label: string
   value: string
-  onChange: (personId: string) => void
+  onChange: (personId: string, person?: PersonOption) => void
   excludeId?: string
   required?: boolean
   searchMode?: SearchMode
@@ -149,7 +149,7 @@ export default function PeoplePicker({ label, value, onChange, excludeId, requir
   function choose(person: PersonOption) {
     requestRef.current += 1
     setSelected(person)
-    onChange(person.id)
+    onChange(person.id, person)
     setQuery('')
     setOpen(false)
     setResults([])

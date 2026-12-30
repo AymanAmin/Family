@@ -238,10 +238,10 @@ export default function NewsScreen({ onBack, onAdd, onOpenPerson }: Props) {
         <button className="news-back" type="button" onClick={onBack} aria-label="العودة للرئيسية">
           <span aria-hidden="true">→</span><b>الرئيسية</b>
         </button>
-        <button className="news-add" type="button" onClick={onAdd}><span aria-hidden="true">＋</span><b>إضافة</b></button>
       </header>
 
       <GazetteMasthead level="h1" />
+      <button className="gazette-add" type="button" onClick={onAdd}><HeritageIcon name="news" />عندك خبر؟ أضفه هنا</button>
 
       <div className="news-toolbar">
         <label className="news-search-field">

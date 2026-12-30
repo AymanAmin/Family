@@ -13,8 +13,10 @@ import { readSaved, save } from './lib/savedData'
 import { keep, known, knownPersonName, loadPerson } from './lib/profileData'
 import { fetchPeoplePage } from './lib/directoryData'
 import { ThanksBand } from './components/ThanksScreen'
+import BackupReminder from './components/BackupReminder'
 import NewsStory, { type Story } from './components/NewsStory'
 import GazetteMasthead from './components/GazetteMasthead'
+import { ADD_EVENT } from './lib/help'
 import { HeritageIcon, Portrait } from './components/Heritage'
 import ModerationRequestDetails from './components/ModerationRequestDetails'
 
@@ -30,6 +32,7 @@ const DuplicatePersonCheck = lazy(() => import('./components/DuplicatePersonChec
 const FamilyTreeScreen = lazy(() => import('./components/FamilyTreeScreen'))
 const AdminUserRoles = lazy(() => import('./components/AdminUserRoles'))
 const AdminContributorStats = lazy(() => import('./components/AdminContributorStats'))
+const QuickNews = lazy(() => import('./components/QuickNews'))
 const AdminVisits = lazy(() => import('./components/AdminVisits'))
 const MySubmissionActivity = lazy(() => import('./components/MySubmissionActivity'))
 const DirectRelationshipManager = lazy(() => import('./components/DirectRelationshipManager'))
@@ -277,6 +280,7 @@ function App() {
   const [authMode, setAuthMode] = useState<AuthMode>('signin')
   const [addMode, setAddMode] = useState<AddMode>('family')
   const [adminTab, setAdminTab] = useState<AdminTab>('requests')
+  const [quickNewsOpen, setQuickNewsOpen] = useState(false)
   const [personTab, setPersonTab] = useState<'family' | 'lineage' | 'news'>('family')
   const [message, setMessage] = useState('')
   const [messageTone, setMessageTone] = useState<MessageTone>('info')
@@ -1277,8 +1281,11 @@ function App() {
               </button>
             </section>
 
+            {profile?.is_primary_admin && <BackupReminder />}
+
             <section className="section-block gazette gazette-home" aria-label="أخبار البلد">
               <GazetteMasthead />
+              <button className="gazette-add" type="button" onClick={() => requireAccount() && setQuickNewsOpen(true)}><HeritageIcon name="news" />عندك خبر؟ أضفه هنا</button>
               {approvedEvents.length ? <>
                 {approvedEvents.slice(0, 1).map((item) => <NewsStory key={item.id} variant="lead" story={toStory(item)} sessionUserId={session?.user.id} isAdmin={isAdmin} onOpenPerson={(id) => void openPersonById(id)} onSaved={loadCommunityData} />)}
                 <div className="gazette-briefs">
@@ -1301,7 +1308,7 @@ function App() {
             <NewsScreen
               key={`news-${screenEpochs.news}`}
               onBack={() => goBackCached('home')}
-              onAdd={() => { if (!requireAccount()) return; setAddMode('event'); setView('add') }}
+              onAdd={() => { if (requireAccount()) setQuickNewsOpen(true) }}
               onOpenPerson={(personId) => openPersonById(personId)}
             />
           </Suspense>
@@ -1546,6 +1553,8 @@ function App() {
               {profile?.is_primary_admin && <button type="button" role="tab" aria-selected={adminTab === 'users'} className={adminTab === 'users' ? 'active' : ''} onClick={() => setAdminTab('users')}>المستخدمون</button>}
             </div>
 
+            {profile?.is_primary_admin && <BackupReminder />}
+
             <div className="admin-console-panel">
               {adminTab === 'requests' && (
                 <>
@@ -1586,6 +1595,8 @@ function App() {
           </section>
         )}
       </main>
+
+      {quickNewsOpen && session && <Suspense fallback={null}><QuickNews isAdmin={isAdmin} onClose={() => setQuickNewsOpen(false)} onSaved={() => { void loadCommunityData(); if (isAdmin) setScreenEpochs((current) => ({ ...current, news: current.news + 1 })) }} onFullForm={() => { setQuickNewsOpen(false); window.dispatchEvent(new CustomEvent(ADD_EVENT, { detail: 'event' })) }} /></Suspense>}
 
       <footer><strong>صلة القرابة</strong><span>بيانات موثقة، خصوصية واضحة، ومراجعة إدارية قبل النشر.</span></footer>
     </div>

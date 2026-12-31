@@ -14,8 +14,8 @@ android {
         minSdk 24
         targetSdk 36
         // Google Play refuses a number it has already seen: raise it before every upload.
-        versionCode 11
-        versionName '2.0.1'
+        versionCode 12
+        versionName '2.0.2'
     }
 
     signingConfigs {

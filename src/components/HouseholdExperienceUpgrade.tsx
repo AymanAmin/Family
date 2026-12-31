@@ -7,7 +7,7 @@ import { HeritageIcon, Portrait } from './Heritage'
 import HouseCard from './HouseCard'
 import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
-import { childrenCount, descendantsCount, generationsCount, wivesCount, shortName } from '../lib/arabicText'
+import { childrenCount, shortName } from '../lib/arabicText'
 import { clearHouseholdShareParam, householdIdFromLocation, householdShareUrl } from '../lib/householdUrl'
 import '../household-experience.css'
 
@@ -228,6 +228,9 @@ function HouseholdProfile({ householdId, onClose }: { householdId: string; onClo
   const householdName = husband ? `أسرة ${husband.full_name}` : 'ملف الأسرة'
   const lineageName = context ? displayLineage(context.lineage_name) : ''
   const branchName = context?.branch_name || ''
+  const figures: Array<[string, number]> = [['الزوجات', spouseGroups.length], ['الأبناء', directChildrenCount]]
+  if (descendantCount > directChildrenCount) figures.push(['الذرية', descendantCount])
+  if (generationDepth > 1) figures.push(['الأجيال', generationDepth])
 
   return <div className="household-profile-layer" role="dialog" aria-modal="true" aria-label="ملف الأسرة">
     <div className="household-profile-page">
@@ -243,21 +246,19 @@ function HouseholdProfile({ householdId, onClose }: { householdId: string; onClo
         </section>}
         <div className="household-waiting" role="status" aria-label="جارٍ تحميل ملف الأسرة"><span /><span /><span /></div>
       </> : error || !husband ? <div className="household-profile-state error">{error || 'الأسرة غير موجودة.'}</div> : <>
-        <section className="household-profile-hero">
+        <section className="household-profile-hero" data-person-id={husband.id} data-person-name={husband.full_name}>
           <Portrait className="household-profile-avatar" gender={husband.gender ?? 'male'} name={husband.full_name} />
           <div className="household-profile-title">
-            <span>ملف الأسرة</span>
             <h1>{householdName}</h1>
-            <p>{context ? `${lineageName}${branchName ? ` · ${branchName}` : ''}` : 'يظهر النسب هنا عند إضافة الآباء.'}</p>
+            {lineageName && <p>{[lineageName, branchName].filter(Boolean).join(' · ')}</p>}
           </div>
-          <button className="household-open-husband" type="button" onClick={() => openPerson(husband.id)}><strong>فتح ملف {shortName(husband.full_name)}</strong><i aria-hidden="true">‹</i></button>
+          <dl className="household-figures">
+            {figures.map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}
+          </dl>
         </section>
 
-        <p className="household-summary">
-          {[wivesCount(spouseGroups.length), childrenCount(directChildrenCount), descendantCount > directChildrenCount ? descendantsCount(descendantCount) : '', generationDepth > 1 ? generationsCount(generationDepth) : ''].filter(Boolean).join(' · ')}
-        </p>
-
         <div className="household-share-actions">
+          <button type="button" className="household-share-image household-open-husband" aria-label={`فتح ملف ${shortName(husband.full_name)}`} onClick={() => openPerson(husband.id)}><HeritageIcon name="person" /><b>الملف الشخصي</b></button>
           <button type="button" className="household-share-image" onClick={() => openShare({
             title: householdName,
             text: [householdName, [lineageName, branchName].filter(Boolean).join(' · ')].filter(Boolean).join('\n'),

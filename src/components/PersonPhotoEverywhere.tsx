@@ -126,7 +126,7 @@ function collectBindings(): AvatarBinding[] {
   add('.lineage-family-spouses button > span:first-child', (avatar) => textFrom(avatar.closest('button'), 'b'))
 
   // Household profile and household cards.
-  add('.household-profile-hero .household-profile-avatar', (avatar) => textFrom(avatar.closest('.household-profile-hero'), '.household-open-husband strong'))
+  add('.household-profile-hero .household-profile-avatar', (avatar) => normalizedName(avatar.closest<HTMLElement>('.household-profile-hero')?.dataset.personName), datasetPersonId)
   add('.household-spouse-heading > button > span:first-child', (avatar) => textFrom(avatar.closest('button'), 'strong'), datasetPersonId)
   add('.household-child-grid > button > span:first-child', (avatar) => textFrom(avatar.closest('button'), 'strong'), datasetPersonId)
   add('.house-card .house-door', (avatar) => normalizedName(avatar.closest<HTMLElement>('.house-card')?.dataset.personName), datasetPersonId)

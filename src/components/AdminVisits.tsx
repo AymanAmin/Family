@@ -13,7 +13,7 @@ type Report = {
 const PERIODS = [{ days: 1, label: 'اليوم' }, { days: 7, label: '7 أيام' }, { days: 30, label: '30 يومًا' }]
 const devices: Record<string, string> = { android: 'هاتف أندرويد', ios: 'آيفون', tablet: 'جهاز لوحي', desktop: 'كمبيوتر', other: 'جهاز آخر' }
 const browsers: Record<string, string> = { chrome: 'كروم', safari: 'سفاري', samsung: 'متصفح سامسونج', firefox: 'فايرفوكس', edge: 'إيدج', opera: 'أوبرا', inapp: 'داخل تطبيق آخر', other: 'متصفح آخر' }
-const sources: Record<string, string> = { direct: 'مباشرة', share: 'رابط مشاركة من التطبيق', whatsapp: 'واتساب', facebook: 'فيسبوك', instagram: 'إنستغرام', x: 'إكس', telegram: 'تيليجرام', youtube: 'يوتيوب', tiktok: 'تيك توك', google: 'بحث جوجل', notification: 'إشعار', other: 'موقع آخر' }
+const sources: Record<string, string> = { direct: 'مباشرة', play: 'تطبيق Google Play', share: 'رابط مشاركة', whatsapp: 'واتساب', facebook: 'فيسبوك', instagram: 'إنستغرام', x: 'إكس', telegram: 'تيليجرام', youtube: 'يوتيوب', tiktok: 'تيك توك', google: 'بحث جوجل', notification: 'إشعار', other: 'موقع آخر' }
 
 const visitorsCount = (count: number) => count === 0 ? 'لا زوار' : arabicCount(count, { one: 'زائر واحد', two: 'زائران', few: 'زوار', many: 'زائرًا' })
 const visitsCount = (count: number) => count === 0 ? 'لا زيارات' : arabicCount(count, { one: 'زيارة واحدة', two: 'زيارتان', few: 'زيارات', many: 'زيارة' })
@@ -96,7 +96,7 @@ export default function AdminVisits({ active }: { active: boolean }) {
             {report.daily.length > 1 && <DailyChart key={report.days} days={report.daily} />}
             <Breakdown title="من أي دولة؟" rows={report.groups.country} name={(key) => countryName(key || null)} />
             <Breakdown title="بأي جهاز؟" rows={report.groups.device} name={(key) => devices[key] ?? devices.other} />
-            <Breakdown title="من أين وصلوا؟" note="«مباشرة» تعني فتح التطبيق أو كتابة العنوان، أو رابطًا لم يذكر التطبيق مصدره." rows={report.groups.source} name={(key) => sources[key] ?? sources.other} />
+            <Breakdown title="من أين وصلوا؟" note="«مباشرة» تعني كتابة العنوان أو فتح الموقع من أيقونته، أو رابطًا لم يُعرف مصدره." rows={report.groups.source} name={(key) => sources[key] ?? sources.other} />
             <Breakdown title="بأي متصفح؟" rows={report.groups.browser} name={(key) => browsers[key] ?? browsers.other} />
             <section className="visits-group"><h3>آخر الزيارات</h3><ul className="visits-recent">{report.recent.map((visit, i) => <li key={`${visit.last_at}-${i}`}>
               <span className={visit.is_new ? 'is-new' : 'is-back'}>{visit.is_new ? 'جديد' : 'عائد'}</span>

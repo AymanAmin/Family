@@ -19,6 +19,9 @@ const SITES: [RegExp, string][] = [
   [/telegram|t\.me/, 'telegram'], [/youtube|youtu\.be/, 'youtube'], [/tiktok/, 'tiktok'], [/google/, 'google'],
 ]
 
+/** Android names the Google Play app as the referrer when the app opens the site. */
+const PLAY_APP = /^android-app:\/\/com\.aymanamin\.family(\/|$)/
+
 /** Where this visit came from. Read once at start-up, before the app rewrites the address. */
 function readSource(): string {
   const url = new URL(window.location.href)
@@ -31,6 +34,7 @@ function readSource(): string {
   }
   const agent = navigator.userAgent
   const referrer = document.referrer.toLowerCase()
+  if (PLAY_APP.test(referrer)) return 'play'
   const outside = referrer && !referrer.startsWith(window.location.origin) ? referrer : ''
   const site = SITES.find(([pattern]) => pattern.test(outside))?.[1]
   if (site && site !== 'google') return site

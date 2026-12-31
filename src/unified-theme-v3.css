@@ -129,9 +129,6 @@ body,
 .household-marriage-card,
 .household-unassigned-section,
 .record-edit-sheet,
-.lineage-review-panel,
-.lineage-structure-panel,
-.scope-admin-panel,
 .admin-backup-card,
 .home-navigation-hub-item {
   border-color: var(--sila-line) !important;
@@ -744,27 +741,18 @@ body,
 }
 
 /* Record edit + management overlays */
-.record-edit-overlay,
-.lineage-review-overlay,
-.lineage-structure-overlay,
-.scope-admin-overlay {
+.record-edit-overlay {
   background: rgb(28 46 55 / 28%) !important;
   backdrop-filter: blur(8px) !important;
 }
 
-.record-edit-sheet,
-.lineage-review-panel,
-.lineage-structure-panel,
-.scope-admin-panel {
+.record-edit-sheet {
   border: 1px solid var(--sila-line) !important;
   border-radius: 25px !important;
   background: var(--sila-bg) !important;
 }
 
-.record-edit-heading,
-.lineage-review-header,
-.lineage-structure-header,
-.scope-admin-header {
+.record-edit-heading {
   border-bottom: 1px solid var(--sila-line) !important;
   background: #fffdf9 !important;
 }
@@ -1100,10 +1088,7 @@ body.home-navigation-hub-active .app-shell > main > .home-navigation-hub-screen 
     padding: 17px !important;
   }
 
-  .record-edit-sheet,
-  .lineage-review-panel,
-  .lineage-structure-panel,
-  .scope-admin-panel {
+  .record-edit-sheet {
     border-radius: 21px !important;
   }
 }

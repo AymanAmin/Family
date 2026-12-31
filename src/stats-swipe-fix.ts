@@ -106,7 +106,7 @@ const ADMIN_HUB_ITEMS: HubItem[] = [
   { action: 'admin-activity', label: 'النشاط والإحصائيات', description: 'نشاط المساهمين ومؤشرات المجتمع', icon: 'activity', permission: 'active-admin' },
   { action: 'admin-visits', label: 'الزوار', description: 'العدد اليومي والدول والأجهزة ومصدر الزيارة', icon: 'activity', permission: 'primary-admin' },
   { action: 'admin-users', label: 'المستخدمون', description: 'إدارة الأدوار وصلاحيات الحسابات', icon: 'users-admin', permission: 'primary-admin' },
-  { action: 'admin-lineage-review', label: 'مراجعة النسب', description: 'التعارضات والنواقص والتكرار المحتمل', icon: 'lineage-review', permission: 'active-admin' },
+  { action: 'admin-lineage-review', label: 'مراجعة النسب', description: 'حلول مقترحة للنواقص والتكرار', icon: 'lineage-review', permission: 'active-admin' },
   { action: 'admin-lineage-structure', label: 'الأصول والفروع', description: 'اعتماد الأصول وهيكلة الفروع الرئيسية', icon: 'lineage-structure', permission: 'active-admin' },
   { action: 'admin-scopes', label: 'نطاقات الإشراف', description: 'تحديد الأسر والأنساب والفروع للمشرفين', icon: 'scopes', permission: 'active-primary' },
   { action: 'admin-backup', label: 'النسخ والاستعادة', description: 'تنزيل النسخة الاحتياطية واستعادتها', icon: 'backup', permission: 'backup' },
@@ -143,7 +143,7 @@ const ADMIN_SCREEN_META: Record<AdminScreen, AdminScreenMeta> = {
     title: 'مراجعة النسب',
     description: 'معالجة التعارضات والنواقص في بيانات النسب.',
     selector: '.lineage-review-admin-tab',
-    overlaySelector: '.lineage-review-overlay',
+    overlaySelector: '.fix-screen',
   },
   'admin-lineage-structure': {
     title: 'الأصول والفروع',

@@ -18,7 +18,7 @@ const problems: Record<string, string> = {
 }
 const digits = (value: string) => value.replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))).replace(/\D/g, '').slice(0, 4)
 
-function Sheet({ me, waiting, isAdmin, onClose, onSaved }: { me: Me; waiting: Waiting | null; isAdmin: boolean; onClose: () => void; onSaved: (saved: Saved) => void }) {
+function Sheet({ me, waiting, isAdmin, publishes, onClose, onSaved }: { me: Me; waiting: Waiting | null; isAdmin: boolean; publishes: boolean; onClose: () => void; onSaved: (saved: Saved) => void }) {
   const [name, setName] = useState(waiting?.full_name ?? me.full_name)
   const [gender, setGender] = useState(waiting?.gender ?? me.gender ?? '')
   const [year, setYear] = useState(me.birth_year ? String(me.birth_year) : '')
@@ -95,7 +95,7 @@ function Sheet({ me, waiting, isAdmin, onClose, onSaved }: { me: Me; waiting: Wa
         <label><span>نبذة عنك</span><textarea rows={4} maxLength={1000} placeholder="عملك، دراستك، أين تسكن الآن" value={about} onChange={(event) => { setAbout(event.target.value); setError('') }} /></label>
         <label><span>الاسم الكامل</span><input maxLength={160} autoComplete="off" value={name} onChange={(event) => { setName(event.target.value); setError('') }} /></label>
         <fieldset className="my-person-gender"><legend>الجنس</legend>{([['male', 'ذكر'], ['female', 'أنثى']] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={gender === value} onClick={() => setGender(value)}>{label}</button>)}</fieldset>
-        <p className="my-person-hint">{isAdmin ? 'تظهر هذه البيانات في ملفك لكل زوار المنصة.' : 'تظهر هذه البيانات في ملفك لكل الزوار. الاسم والجنس والصورة تراجعها الإدارة أولًا، والباقي يُحفظ مباشرة.'}</p>
+        <p className="my-person-hint">{isAdmin ? 'تظهر هذه البيانات في ملفك لكل زوار المنصة.' : publishes ? 'تظهر هذه البيانات في ملفك لكل الزوار وتُحفظ مباشرة. الصورة وحدها تراجعها الإدارة أولًا.' : 'تظهر هذه البيانات في ملفك لكل الزوار. الاسم والجنس والصورة تراجعها الإدارة أولًا، والباقي يُحفظ مباشرة.'}</p>
         {error && <div className="context-sheet-error" role="alert">{error}</div>}
         <button className="primary context-sheet-submit" type="submit" disabled={busy}>{busy ? 'لحظة…' : 'احفظ'}</button>
       </form>
@@ -104,7 +104,7 @@ function Sheet({ me, waiting, isAdmin, onClose, onSaved }: { me: Me; waiting: Wa
 }
 
 /** The signed-in person's own record, shown and edited from the account page. */
-export default function MyPerson({ personId, sessionUserId, isAdmin, onOpenPerson, onSaved }: { personId: string; sessionUserId: string; isAdmin: boolean; onOpenPerson: () => void; onSaved: () => void | Promise<void> }) {
+export default function MyPerson({ personId, sessionUserId, isAdmin, publishes, onOpenPerson, onSaved }: { personId: string; sessionUserId: string; isAdmin: boolean; publishes: boolean; onOpenPerson: () => void; onSaved: () => void | Promise<void> }) {
   const [me, setMe] = useState<Me | null>(null)
   const [waiting, setWaiting] = useState<Waiting | null>(null)
   const [failed, setFailed] = useState(false)
@@ -137,7 +137,7 @@ export default function MyPerson({ personId, sessionUserId, isAdmin, onOpenPerso
       <div className="my-person-actions"><button className="primary" type="button" onClick={() => { setNotice(''); setOpen(true) }}>عدّل بياناتي</button><button type="button" onClick={onOpenPerson}>ملفي وأهلي</button></div>
     </section>
     <PersonArea personId={me.id} personName={me.full_name} sessionUserId={sessionUserId} />
-    {open && <Sheet me={me} waiting={waiting} isAdmin={isAdmin} onClose={() => setOpen(false)} onSaved={(saved) => {
+    {open && <Sheet me={me} waiting={waiting} isAdmin={isAdmin} publishes={publishes} onClose={() => setOpen(false)} onSaved={(saved) => {
       setOpen(false)
       setNotice(saved.photo ? 'حُفظت بياناتك. الصورة تظهر بعد موافقة الإدارة.' : saved.name ? 'حُفظت بياناتك، وأرسلنا الباقي للإدارة.' : 'حُفظت بياناتك.')
       void load()

@@ -30,6 +30,7 @@ const roleLabels: Record<string, string> = {
   member: 'عضو',
   verified_member: 'عضو موثّق',
   family_moderator: 'مسؤول عائلة',
+  trusted_contributor: 'مساهم مباشر',
   content_moderator: 'مشرف محتوى',
   admin: 'مدير',
   super_admin: 'مدير أعلى',
@@ -39,6 +40,7 @@ const roleDescriptions: Record<string, string> = {
   member: 'يرسل الإضافات والتعديلات للمراجعة قبل النشر.',
   verified_member: 'عضو مرتبط بسجل شخص معتمد؛ هذه الصفة تُمنح تلقائيًا.',
   family_moderator: 'يراجع فقط الطلبات التابعة للعائلات المحددة له، ولا يعتمد طلبه الشخصي.',
+  trusted_contributor: 'تُنشر إضافاته مباشرة، ويعدّل ما أضافه وملفه فقط. لا يراجع ولا يعدّل ولا يحذف ما أضافه غيره.',
   content_moderator: 'يراجع المناسبات والمحتوى العام، ولا يعتمد طلبه الشخصي.',
   admin: 'يضيف مباشرة ويعتمد جميع الطلبات، لكنه لا يدير صلاحيات المدراء.',
   super_admin: 'الصلاحيات الحساسة وإدارة الأدوار والنطاقات.',
@@ -136,7 +138,7 @@ export default function AdminUserRoles({ active, currentUserId }: Props) {
     if (next) void loadScopes(user.user_id)
   }
 
-  async function changeRole(user: ManagedUser, requestedRole: 'member' | 'content_moderator' | 'admin') {
+  async function changeRole(user: ManagedUser, requestedRole: 'member' | 'trusted_contributor' | 'content_moderator' | 'admin') {
     if (!supabase || user.is_primary_admin) return
     setBusyUserId(user.user_id)
     setMessage('')
@@ -163,7 +165,7 @@ export default function AdminUserRoles({ active, currentUserId }: Props) {
   async function addFamilyScope(user: ManagedUser) {
     if (!supabase || !scopeFamilyId || user.is_primary_admin) return
 
-    if (user.role === 'admin' || user.role === 'content_moderator') {
+    if (user.role === 'admin' || user.role === 'content_moderator' || user.role === 'trusted_contributor') {
       if (confirmFamilyScopeFor !== user.user_id) {
         setConfirmFamilyScopeFor(user.user_id)
         return
@@ -277,7 +279,7 @@ export default function AdminUserRoles({ active, currentUserId }: Props) {
                     </div>
 
                     <div className="rbac-role-options" aria-label="اختيار الدور">
-                      {(['member', 'content_moderator', 'admin'] as const).map((nextRole) => (
+                      {(['member', 'trusted_contributor', 'content_moderator', 'admin'] as const).map((nextRole) => (
                         <button
                           type="button"
                           key={nextRole}
@@ -296,7 +298,7 @@ export default function AdminUserRoles({ active, currentUserId }: Props) {
                           تغيير الدور إلى «{pendingRole === 'member' ? 'عضو' : roleLabels[pendingRole]}»؟
                           {role === 'family_moderator' && scopes.length > 0 ? ' سيتم أيضًا إزالة جميع نطاقات العائلات الحالية.' : ''}
                         </span>
-                        <button type="button" className="confirm" disabled={busyUserId === user.user_id} onClick={() => void changeRole(user, pendingRole as 'member' | 'content_moderator' | 'admin')}>{busyUserId === user.user_id ? '…' : 'تأكيد'}</button>
+                        <button type="button" className="confirm" disabled={busyUserId === user.user_id} onClick={() => void changeRole(user, pendingRole as 'member' | 'trusted_contributor' | 'content_moderator' | 'admin')}>{busyUserId === user.user_id ? '…' : 'تأكيد'}</button>
                         <button type="button" onClick={() => setPendingRole(null)}>إلغاء</button>
                       </div>
                     )}
@@ -325,7 +327,7 @@ export default function AdminUserRoles({ active, currentUserId }: Props) {
                           <div className="rbac-scope-warning">سيتم تغيير دور المستخدم من «{roleLabels[role]}» إلى «مسؤول عائلة» عند التأكيد.</div>
                         )}
 
-                        {(role === 'admin' || role === 'content_moderator') && scopeFamilyId && (
+                        {(role === 'admin' || role === 'content_moderator' || role === 'trusted_contributor') && scopeFamilyId && (
                           <div className="rbac-scope-warning danger">
                             تعيين هذه العائلة سيستبدل دور «{roleLabels[role]}» بدور «مسؤول عائلة»، وبالتالي سيفقد صلاحيات دوره الحالي.
                           </div>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ago, loadPublisher, STORY, type Publisher } from '../lib/comments'
 import { closeOverlay } from '../lib/overlayPage'
 import { supabase } from '../lib/supabase'
+import { publishesDirectly } from '../lib/roles'
 import { viewStory } from '../lib/views'
 import { eventBlessing, eventGlyphLabel } from '../lib/eventTypes'
 import { openReport } from '../lib/reports'
@@ -32,7 +33,7 @@ function openPerson(id: string) {
 export default function StoryScreen({ id }: { id: string }) {
   const [story, setStory] = useState<Story | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'failed'>('loading')
-  const [user, setUser] = useState<{ id: string; admin: boolean } | null>(null)
+  const [user, setUser] = useState<{ id: string; admin: boolean; publishes: boolean } | null>(null)
 
   const [publisher, setPublisher] = useState<Publisher | null>(null)
   const [views, setViews] = useState(0)
@@ -74,7 +75,7 @@ export default function StoryScreen({ id }: { id: string }) {
     const know = async (userId: string | undefined) => {
       if (!userId) { if (current) setUser(null); return }
       const { data } = await supabase!.from('profiles').select('role').eq('id', userId).maybeSingle()
-      if (current) setUser({ id: userId, admin: ['admin', 'super_admin'].includes((data as { role?: string } | null)?.role ?? '') })
+      if (current) setUser({ id: userId, admin: ['admin', 'super_admin'].includes((data as { role?: string } | null)?.role ?? ''), publishes: publishesDirectly((data as { role?: string } | null)?.role) })
     }
     void supabase!.auth.getSession().then(({ data }) => know(data.session?.user.id))
     const { data: { subscription } } = supabase!.auth.onAuthStateChange((_event, session) => { window.setTimeout(() => { void know(session?.user.id) }, 0) })
@@ -86,7 +87,7 @@ export default function StoryScreen({ id }: { id: string }) {
       <button type="button" onClick={() => closeOverlay(STORY)} aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
       <strong>{story ? eventGlyphLabel(story.event_type) : 'الخبر'}</strong>
       {story && <details ref={menu} className="story-menu"><summary aria-label="خيارات الخبر"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" /></svg></summary><div onClick={() => { if (menu.current) menu.current.open = false }}>
-        <RecordEditButton entityType="events" recordId={story.id} createdBy={story.created_by} sessionUserId={user?.id} isAdmin={user?.admin ?? false} onSaved={load}
+        <RecordEditButton entityType="events" recordId={story.id} createdBy={story.created_by} sessionUserId={user?.id} isAdmin={user?.admin ?? false} publishes={user?.publishes ?? false} onSaved={load}
           initialData={{ event_type: story.event_type, title: story.title, family_id: story.family_id, event_date: story.event_date, location_name: story.location_name, description: story.description }} />
         <button type="button" onClick={() => openReport({ kind: 'event', id: story.id, title: story.title })}>أبلغ عن مشكلة</button>
         {user && (user.admin || user.id === story.created_by) && <button className="is-danger" type="button" onClick={() => setDeleting(true)}>حذف الخبر</button>}

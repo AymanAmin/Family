@@ -1,4 +1,5 @@
 import { shortName } from './arabicText'
+import { publishesDirectly } from './roles'
 import { supabase } from './supabase'
 
 export type Someone = { id: string; name: string; gender: 'male' | 'female' | null }
@@ -8,7 +9,7 @@ export type Question =
   | { key: string; kind: 'fact'; fact: 'alive' | 'born'; about: Someone; relation: string }
   | { key: string; kind: 'more'; group: 'children' | 'siblings'; about: Someone; have: Someone[]; fatherName: string | null }
 /** Without an account the person is remembered on this device only, and answers wait here until sign-in. */
-export type Me = { person: Someone; approved: boolean; isAdmin: boolean; guest: boolean }
+export type Me = { person: Someone; approved: boolean; isAdmin: boolean; publishes: boolean; guest: boolean }
 
 const LINK_EVENT = 'sila:account-link'
 export const announceLink = () => window.dispatchEvent(new Event(LINK_EVENT))
@@ -20,7 +21,7 @@ export async function loadMe(): Promise<{ state: 'unknown' | 'known'; me: Me | n
   const userId = session.session?.user.id ?? null
   if (!userId) {
     const guest = readGuest()
-    return guest ? { state: 'known', userId, me: { person: guest, approved: false, isAdmin: false, guest: true } } : { state: 'unknown', me: null, userId }
+    return guest ? { state: 'known', userId, me: { person: guest, approved: false, isAdmin: false, publishes: false, guest: true } } : { state: 'unknown', me: null, userId }
   }
   const [profile, request] = await Promise.all([
     supabase!.from('profiles').select('role,linked_person_id').eq('id', userId).maybeSingle(),
@@ -34,7 +35,7 @@ export async function loadMe(): Promise<{ state: 'unknown' | 'known'; me: Me | n
   if (!person.data) return { state: 'unknown', me: null, userId }
   return {
     state: 'known', userId,
-    me: { person: { id: person.data.id, name: person.data.full_name, gender: person.data.gender }, approved: Boolean(profile.data?.linked_person_id), isAdmin: ['admin', 'super_admin'].includes(profile.data?.role ?? ''), guest: false },
+    me: { person: { id: person.data.id, name: person.data.full_name, gender: person.data.gender }, approved: Boolean(profile.data?.linked_person_id), isAdmin: ['admin', 'super_admin'].includes(profile.data?.role ?? ''), publishes: publishesDirectly(profile.data?.role), guest: false },
   }
 }
 

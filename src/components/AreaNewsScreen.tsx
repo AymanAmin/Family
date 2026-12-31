@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { AREA_PHOTOS_MAX, loadAreaNews, sendAreaNews } from '../lib/areaNews'
 import { closeOverlay, dropOverlay } from '../lib/overlayPage'
 import { supabase } from '../lib/supabase'
+import { publishesDirectly } from '../lib/roles'
 import { AREA_PARAM, NewsTabs } from './AreaNewsHost'
 import { HeritageIcon } from './Heritage'
 import { MemoryPhotoPicker } from './MemoryPhotos'
@@ -87,7 +88,7 @@ export default function AreaNewsScreen({ startWriting }: { startWriting: boolean
     const userId = data.session?.user.id
     if (!userId) { setAskLogin(true); return }
     const { data: profile } = await supabase!.from('profiles').select('role').eq('id', userId).maybeSingle()
-    setIsAdmin(['admin', 'super_admin'].includes((profile as { role?: string } | null)?.role ?? ''))
+    setIsAdmin(publishesDirectly((profile as { role?: string } | null)?.role))
     setWriting(true)
   }, [])
   useEffect(() => { if (startWriting) void add() }, [add, startWriting])

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js'
 import { getApplicationUrl, supabase, supabaseConfiguration } from './lib/supabase'
+import { publishesDirectly } from './lib/roles'
 import RecordEditButton from './components/RecordEditButton'
 import PersonFamilyMemberships from './components/PersonFamilyMemberships'
 import PeoplePicker from './components/PeoplePicker'
@@ -208,6 +209,7 @@ const roleLabels: Record<string, string> = {
   member: 'عضو',
   verified_member: 'عضو موثّق',
   family_moderator: 'مسؤول عائلة',
+  trusted_contributor: 'مساهم مباشر',
   content_moderator: 'مشرف محتوى',
   admin: 'مدير',
   super_admin: 'المدير الأعلى',
@@ -329,6 +331,7 @@ function App() {
   const [relationshipForm, setRelationshipForm] = useState({ source_person_id: '', relation_type: 'parent', target_person_id: '', notes: '' })
 
   const isAdmin = profile?.role === 'admin' || profile?.role === 'super_admin'
+  const publishes = publishesDirectly(profile?.role)
   const canModerate = profile?.role === 'family_moderator' || profile?.role === 'content_moderator' || isAdmin
 
   const showMessage = useCallback((text: string, tone: MessageTone = 'info') => {
@@ -951,18 +954,18 @@ function App() {
 
     if (relationType === 'child') {
       showMessage(
-        isAdmin
+        publishes
           ? 'تمت إضافة الشخص وصلة الابن/الابنة ونسخ عوائل الأب واعتمادها مباشرة.'
           : 'تم إرسال الشخص وصلة الابن/الابنة وعوائل جهة الأب للمراجعة في خطوة واحدة.',
         'success',
       )
     } else if (relationType) {
       showMessage(
-        isAdmin ? 'تمت إضافة الشخص وصلة القرابة واعتمادهما مباشرة.' : 'تم إرسال الشخص وصلة القرابة للمراجعة في خطوة واحدة.',
+        publishes ? 'تمت إضافة الشخص وصلة القرابة واعتمادهما مباشرة.' : 'تم إرسال الشخص وصلة القرابة للمراجعة في خطوة واحدة.',
         'success',
       )
     } else {
-      showMessage(isAdmin ? 'تمت إضافة الشخص واعتماده مباشرة.' : 'تم إرسال الشخص للمراجعة.', 'success')
+      showMessage(publishes ? 'تمت إضافة الشخص واعتماده مباشرة.' : 'تم إرسال الشخص للمراجعة.', 'success')
     }
     void loadCommunityData()
     void loadPending()
@@ -992,7 +995,7 @@ function App() {
     }
     setEventForm({ event_type: 'general', title: '', family_id: '', event_date: '', location_name: '', description: '' })
     setEventPeopleForm({ primary_person_id: '', secondary_person_id: '' })
-    showMessage(isAdmin ? 'تمت إضافة المناسبة والأشخاص المشار إليهم واعتمادها مباشرة.' : 'تم إرسال المناسبة والأشخاص المشار إليهم للمراجعة.', 'success')
+    showMessage(publishes ? 'تمت إضافة المناسبة والأشخاص المشار إليهم واعتمادها مباشرة.' : 'تم إرسال المناسبة والأشخاص المشار إليهم للمراجعة.', 'success')
     void loadCommunityData()
   }
 
@@ -1137,7 +1140,7 @@ function App() {
 
     setBusy(true)
     const directApproval = isAdmin
-    const { error } = await supabase.from('person_relationships').insert({
+    const { data: saved, error } = await supabase.from('person_relationships').insert({
       source_person_id: relationshipForm.source_person_id,
       target_person_id: relationshipForm.target_person_id,
       relation_type: relationshipForm.relation_type,
@@ -1146,12 +1149,12 @@ function App() {
       status: directApproval ? 'approved' : 'pending',
       approved_by: directApproval ? session.user.id : null,
       approved_at: directApproval ? new Date().toISOString() : null,
-    })
+    }).select('status').single()
     setBusy(false)
     if (error) return showMessage(friendlyError(error.message), 'error')
 
     setRelationshipForm({ source_person_id: '', relation_type: 'parent', target_person_id: '', notes: '' })
-    showMessage(isAdmin ? 'تمت إضافة صلة القرابة واعتمادها مباشرة.' : 'تم إرسال صلة القرابة للمراجعة.', 'success')
+    showMessage(saved?.status === 'approved' ? 'تمت إضافة صلة القرابة واعتمادها مباشرة.' : 'تم إرسال صلة القرابة للمراجعة.', 'success')
     await loadPending()
   }
 
@@ -1385,7 +1388,7 @@ function App() {
                 familyId={selectedFamily.id}
                 familyName={selectedFamily.name}
                 sessionUserId={session?.user.id}
-                isAdmin={isAdmin}
+                isAdmin={publishes}
                 onOpenPerson={(id) => void openPersonById(id)}
                 onChanged={async () => { setRelationshipRefresh((value) => value + 1); await loadCommunityData() }}
               />
@@ -1400,7 +1403,7 @@ function App() {
             <div className={`detail-hero${selectedPerson.is_deceased ? ' is-deceased' : ''}`}>
               <Portrait className="detail-avatar" gender={selectedPerson.gender} name={selectedPerson.full_name} />
               <div><span className="eyebrow">ملف شخص</span><div className="person-title-line"><h1>{selectedPerson.full_name}</h1><PersonVerifiedBadge personId={selectedPerson.id} /></div>{selectedPerson.is_deceased && <span className="detail-mercy">{selectedPerson.gender === 'female' ? 'رحمها الله' : 'رحمه الله'}</span>}{selectedPerson.description && <p>{selectedPerson.description}</p>}</div>
-              {!selectedPerson.partial && <RecordEditButton entityType="people" recordId={selectedPerson.id} createdBy={selectedPerson.created_by} sessionUserId={session?.user.id} isAdmin={isAdmin} initialData={{ full_name: selectedPerson.full_name, gender: selectedPerson.gender, birth_year: selectedPerson.birth_year, is_deceased: selectedPerson.is_deceased, death_date: selectedPerson.death_date, description: selectedPerson.description }} onSaved={loadCommunityData} />}
+              {!selectedPerson.partial && <RecordEditButton entityType="people" recordId={selectedPerson.id} createdBy={selectedPerson.created_by} sessionUserId={session?.user.id} isAdmin={isAdmin} publishes={publishes} initialData={{ full_name: selectedPerson.full_name, gender: selectedPerson.gender, birth_year: selectedPerson.birth_year, is_deceased: selectedPerson.is_deceased, death_date: selectedPerson.death_date, description: selectedPerson.description }} onSaved={loadCommunityData} />}
             </div>
             {session && !profile?.linked_person_id && (
               <div className="link-account-card">
@@ -1429,7 +1432,7 @@ function App() {
                   personGender={selectedPerson.gender}
                   primaryFamilyId={selectedPerson.family_id}
                   sessionUserId={session?.user.id}
-                  isAdmin={isAdmin}
+                  isAdmin={publishes}
                   onOpenPerson={(id) => void openPersonById(id)}
                   onChanged={() => setRelationshipRefresh((value) => value + 1)}
                 />
@@ -1479,7 +1482,7 @@ function App() {
           <section className="page-section narrow account-page">
             <button className="back-button" type="button" onClick={() => navigateFresh('home')}>→ العودة للرئيسية</button>
             <div className="detail-hero account-hero"><span className="detail-avatar">{userName[0]}</span><div><span className="eyebrow">حسابي</span><h1>{userName}</h1><p>{session.user.email}</p></div></div>
-            {profile?.linked_person_id ? <MyPerson personId={profile.linked_person_id} sessionUserId={session.user.id} isAdmin={isAdmin} onOpenPerson={() => void openPersonById(profile.linked_person_id!)} onSaved={loadCommunityData} /> : <div className="account-status-card">
+            {profile?.linked_person_id ? <MyPerson personId={profile.linked_person_id} sessionUserId={session.user.id} isAdmin={isAdmin} publishes={publishes} onOpenPerson={() => void openPersonById(profile.linked_person_id!)} onSaved={loadCommunityData} /> : <div className="account-status-card">
               <span className={`status ${ownLinkRequest?.status === 'pending' ? 'pending' : ''}`}>{ownLinkRequest?.status === 'pending' ? 'قيد المراجعة' : 'غير مرتبط'}</span>
               <h2>{ownLinkRequest?.status === 'pending' ? 'طلب الربط قيد المراجعة' : 'اربط حسابك بسجلك داخل الدليل'}</h2>
               <p>{ownLinkRequest?.status === 'pending' ? `السجل المطلوب: ${personName(ownLinkRequest.people)}` : 'ابحث عن اسمك في الدليل وافتح ملف الشخص ثم اضغط «هذا أنا».'}</p>
@@ -1501,7 +1504,7 @@ function App() {
 
         {schemaReady && view === 'add' && session && (
           <section className="page-section narrow">
-            <div className="page-heading"><span className="eyebrow">مساهمة جديدة</span><h1>أضف معلومة للمنصة</h1><p>{isAdmin ? 'أنت مدير؛ ستُنشر إضافاتك مباشرة دون انتظار اعتماد إضافي.' : 'تُحفظ الإضافة بحالة «بانتظار الاعتماد» ولا تظهر للعامة مباشرة.'}</p></div>
+            <div className="page-heading"><span className="eyebrow">مساهمة جديدة</span><h1>أضف معلومة للمنصة</h1><p>{isAdmin ? 'أنت مدير؛ ستُنشر إضافاتك مباشرة دون انتظار اعتماد إضافي.' : publishes ? 'تُنشر إضافاتك مباشرة. العائلة الجديدة، والصلة بين شخصين لم تضفهما، تراجعهما الإدارة.' : 'تُحفظ الإضافة بحالة «بانتظار الاعتماد» ولا تظهر للعامة مباشرة.'}</p></div>
             <div className="segmented-control">
               <button className={addMode === 'family' ? 'active' : ''} onClick={() => setAddMode('family')}>عائلة</button>
               <button className={addMode === 'person' ? 'active' : ''} onClick={() => setAddMode('person')}>شخص</button>
@@ -1539,7 +1542,7 @@ function App() {
               <div className={`life-status-card full ${personForm.is_deceased ? 'deceased' : 'alive'}`}><div className="life-status-copy"><span className="life-status-icon">{personForm.is_deceased ? '✦' : '●'}</span><div><strong>{personForm.is_deceased ? 'متوفى' : 'على قيد الحياة'}</strong><small>{personForm.is_deceased ? 'تاريخ الوفاة اختياري ويمكن استكماله لاحقًا' : 'فعّل الخيار فقط إذا كان الشخص متوفى'}</small></div></div><label className="life-status-switch"><input type="checkbox" checked={personForm.is_deceased} onChange={(e) => setPersonForm({ ...personForm, is_deceased: e.target.checked, death_date: e.target.checked ? personForm.death_date : '' })} /><span /></label></div>
               {personForm.is_deceased && <label className="full death-date-field"><span>تاريخ الوفاة <small>اختياري</small></span><input type="date" value={personForm.death_date} onChange={(e) => setPersonForm({ ...personForm, death_date: e.target.value })} /></label>}
               <label className="full"><span>وصف أو نبذة</span><textarea value={personForm.description} onChange={(e) => setPersonForm({ ...personForm, description: e.target.value })} rows={4} /></label>
-              <button className="primary full" disabled={busy}>{busy ? 'جارٍ الحفظ…' : personRelationForm.relation_type ? (isAdmin ? 'إضافة الشخص والصلة واعتمادهما' : 'إرسال الشخص والصلة للمراجعة') : (isAdmin ? 'إضافة واعتماد' : 'إرسال للمراجعة')}</button>
+              <button className="primary full" disabled={busy}>{busy ? 'جارٍ الحفظ…' : personRelationForm.relation_type ? (publishes ? 'إضافة الشخص والصلة واعتمادهما' : 'إرسال الشخص والصلة للمراجعة') : (isAdmin ? 'إضافة واعتماد' : 'إرسال للمراجعة')}</button>
             </form>}
 
             {addMode === 'event' && <form className="data-form" onSubmit={submitEvent}>
@@ -1550,7 +1553,7 @@ function App() {
               <EventPeopleFields eventType={eventForm.event_type} primaryPersonId={eventPeopleForm.primary_person_id} secondaryPersonId={eventPeopleForm.secondary_person_id} onPrimaryChange={(id) => setEventPeopleForm((current) => ({ ...current, primary_person_id: id }))} onSecondaryChange={(id) => setEventPeopleForm((current) => ({ ...current, secondary_person_id: id }))} />
               <label className="full"><span>المكان</span><input value={eventForm.location_name} onChange={(e) => setEventForm({ ...eventForm, location_name: e.target.value })} /></label>
               <label className="full"><span>التفاصيل</span><textarea value={eventForm.description} onChange={(e) => setEventForm({ ...eventForm, description: e.target.value })} rows={4} /></label>
-              <button className="primary full" disabled={busy}>{isAdmin ? 'إضافة واعتماد' : 'إرسال للمراجعة'}</button>
+              <button className="primary full" disabled={busy}>{publishes ? 'إضافة واعتماد' : 'إرسال للمراجعة'}</button>
             </form>}
 
 
@@ -1618,7 +1621,7 @@ function App() {
         )}
       </main>
 
-      {quickNewsOpen && session && <Suspense fallback={null}><QuickNews isAdmin={isAdmin} onClose={() => setQuickNewsOpen(false)} onSaved={() => { void loadCommunityData(); if (isAdmin) setScreenEpochs((current) => ({ ...current, news: current.news + 1 })) }} onFullForm={() => { setQuickNewsOpen(false); window.dispatchEvent(new CustomEvent(ADD_EVENT, { detail: 'event' })) }} /></Suspense>}
+      {quickNewsOpen && session && <Suspense fallback={null}><QuickNews isAdmin={publishes} onClose={() => setQuickNewsOpen(false)} onSaved={() => { void loadCommunityData(); if (publishes) setScreenEpochs((current) => ({ ...current, news: current.news + 1 })) }} onFullForm={() => { setQuickNewsOpen(false); window.dispatchEvent(new CustomEvent(ADD_EVENT, { detail: 'event' })) }} /></Suspense>}
 
       <footer><strong>صلة القرابة</strong><span>بيانات موثقة، خصوصية واضحة، ومراجعة إدارية قبل النشر.</span></footer>
     </div>

@@ -15,6 +15,7 @@
 .my-role-pill { flex: 0 0 auto; padding: 6px 9px; border-radius: 999px; color: #53646c; background: #edf3f0; font-size: .56rem; font-weight: 900; }
 .my-role-pill.role-verified_member { color: #144c68; background: #ddebf2; }
 .my-role-pill.role-family_moderator { color: #2d6c8c; background: #e5f2f9; }
+.my-role-pill.role-trusted_contributor { color: #1f5f45; background: #e0f1e8; }
 .my-role-pill.role-content_moderator { color: #763d17; background: #ffe8c3; }
 .my-role-pill.role-admin, .my-role-pill.role-super_admin { color: #7a4d36; background: #faece5; }
 

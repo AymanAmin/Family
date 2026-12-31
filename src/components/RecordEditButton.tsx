@@ -16,6 +16,8 @@ type Props = {
   createdBy: string | null | undefined
   sessionUserId: string | null | undefined
   isAdmin: boolean
+  /** His own additions are saved at once, though he is not an administrator. */
+  publishes?: boolean
   initialData: Record<string, string | number | boolean | null | undefined>
   onSaved?: () => void | Promise<void>
 }
@@ -36,6 +38,7 @@ export default function RecordEditButton({
   createdBy,
   sessionUserId,
   isAdmin,
+  publishes = isAdmin,
   initialData,
   onSaved,
 }: Props) {
@@ -158,7 +161,7 @@ export default function RecordEditButton({
     setMessage('')
 
     const payload = buildPayload(entityType, form)
-    const { error } = await supabase.rpc('request_content_edit', {
+    const { data: requestId, error } = await supabase.rpc('request_content_edit', {
       p_entity_type: entityType,
       p_record_id: recordId,
       p_proposed_data: payload,
@@ -170,8 +173,10 @@ export default function RecordEditButton({
       return
     }
 
-    setMessage(isAdmin ? 'تم حفظ التعديل مباشرة.' : 'تم إرسال التعديل للإدارة. ستبقى النسخة الحالية ظاهرة حتى الاعتماد.')
-    if (isAdmin) await onSaved?.()
+    // No request number means the change is already saved.
+    const saved = !requestId
+    setMessage(saved ? 'تم حفظ التعديل مباشرة.' : 'تم إرسال التعديل للإدارة. ستبقى النسخة الحالية ظاهرة حتى الاعتماد.')
+    if (saved) await onSaved?.()
     window.setTimeout(() => setOpen(false), 900)
   }
 
@@ -230,7 +235,7 @@ export default function RecordEditButton({
           <button type="button" onClick={() => !busy && setOpen(false)} aria-label="إغلاق">×</button>
         </div>
 
-        {!isAdmin && <p className="edit-review-note">أي تعديل ترسله سيبقى بانتظار اعتماد الإدارة، ولن تتغير النسخة المنشورة قبل الموافقة.</p>}
+        {!publishes && <p className="edit-review-note">أي تعديل ترسله سيبقى بانتظار اعتماد الإدارة، ولن تتغير النسخة المنشورة قبل الموافقة.</p>}
 
         <form className="record-edit-form" onSubmit={submit}>
           {entityType === 'families' && (
@@ -288,7 +293,7 @@ export default function RecordEditButton({
           )}
 
           {message && <div className="record-edit-message">{message}</div>}
-          <button className="primary" type="submit" disabled={busy}>{busy ? 'جارٍ الحفظ…' : isAdmin ? 'حفظ التعديل' : 'إرسال التعديل للمراجعة'}</button>
+          <button className="primary" type="submit" disabled={busy}>{busy ? 'جارٍ الحفظ…' : publishes ? 'حفظ التعديل' : 'إرسال التعديل للمراجعة'}</button>
         </form>
       </section>
     </div>,

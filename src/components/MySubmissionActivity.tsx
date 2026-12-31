@@ -145,6 +145,7 @@ export default function MySubmissionActivity({ active, role, onOpenPerson, onOpe
 function roleLabel(role: string) {
   if (role === 'verified_member') return 'عضو موثّق'
   if (role === 'family_moderator') return 'مسؤول عائلة'
+  if (role === 'trusted_contributor') return 'مساهم مباشر'
   if (role === 'content_moderator') return 'مشرف محتوى'
   if (role === 'admin') return 'مدير'
   if (role === 'super_admin') return 'مدير أعلى'

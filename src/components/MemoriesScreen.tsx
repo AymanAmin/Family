@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { shortName } from '../lib/arabicText'
+import { publishesDirectly } from '../lib/roles'
 import { loadMemories, sendMemory, type Memory, type Recording } from '../lib/memories'
 import { closeOverlay, dropOverlay } from '../lib/overlayPage'
 import { supabase } from '../lib/supabase'
@@ -100,6 +101,7 @@ function Compose({ onClose, onSent }: { onClose: () => void; onSent: () => void 
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
+  const [published, setPublished] = useState(false)
   const sheet = useRef<HTMLElement>(null)
   const title = ownTitle ?? (person ? `ذكرى عن ${shortName(person.full_name)}` : '')
 
@@ -121,6 +123,9 @@ function Compose({ onClose, onSent }: { onClose: () => void; onSent: () => void 
     try {
       await sendMemory({ title: title.trim(), text: text.trim(), personId: person?.id ?? null, place: place.trim(), recording, photos })
       setText('')
+      const { data: { session } } = await supabase!.auth.getSession()
+      const { data: profile } = await supabase!.from('profiles').select('role').eq('id', session?.user.id ?? '').maybeSingle()
+      setPublished(publishesDirectly((profile as { role?: string } | null)?.role))
       setSent(true)
       onSent()
     } catch (failure) { console.error('memory not saved', failure); setError('تعذر الإرسال. حكايتك المكتوبة محفوظة هنا، تأكد من الاتصال وحاول مرة أخرى.') }
@@ -130,7 +135,7 @@ function Compose({ onClose, onSent }: { onClose: () => void; onSent: () => void 
   return createPortal(<div className="record-edit-overlay" role="presentation">
     <section ref={sheet} tabIndex={-1} className="record-edit-sheet quick-news" role="dialog" aria-modal="true" aria-label="أضف ذكرى">
       <div className="record-edit-heading"><div><h2>{sent ? 'وصلت ذكراك' : 'أضف ذكرى'}</h2></div><button type="button" disabled={busy} onClick={onClose} aria-label="إغلاق">×</button></div>
-      {sent ? <div className="quick-news-sent" role="status"><HeritageIcon name="thanks" /><strong>{title}</strong><p>تظهر في ذكريات البلد بعد اعتماد الإدارة.</p><button className="primary" type="button" onClick={onClose}>تم</button></div>
+      {sent ? <div className="quick-news-sent" role="status"><HeritageIcon name="thanks" /><strong>{title}</strong><p>{published ? 'يراها الناس الآن في ذكريات البلد.' : 'تظهر في ذكريات البلد بعد اعتماد الإدارة.'}</p><button className="primary" type="button" onClick={onClose}>تم</button></div>
         : <form className="record-edit-form" onSubmit={submit}>
           <label><span>احكِ الحكاية</span><textarea rows={5} value={text} onChange={(event) => { setText(event.target.value); setError('') }} maxLength={6000} placeholder="ماذا تذكر؟ من كان هناك؟" /></label>
           <Recorder value={recording} onChange={(next) => { setRecording(next); setError('') }} />

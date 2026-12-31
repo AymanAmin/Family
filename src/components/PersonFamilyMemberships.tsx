@@ -96,7 +96,7 @@ export default function PersonFamilyMemberships({ personId, recordCreatedBy, ses
 
     const status = isAdmin ? 'approved' : 'pending'
     const now = isAdmin ? new Date().toISOString() : null
-    const { error } = await supabase.from('person_family_memberships').insert({
+    const { data: saved, error } = await supabase.from('person_family_memberships').insert({
       person_id: personId,
       family_id: form.family_id,
       membership_type: form.membership_type,
@@ -106,13 +106,13 @@ export default function PersonFamilyMemberships({ personId, recordCreatedBy, ses
       created_by: sessionUserId,
       approved_by: isAdmin ? sessionUserId : null,
       approved_at: now,
-    })
+    }).select('status').single()
     setBusy(false)
     if (error) {
       setMessage(membershipError(error.message))
       return
     }
-    setMessage(isAdmin ? 'تمت إضافة العائلة أو الفرع واعتمادها مباشرة.' : 'تم إرسال الانتماء العائلي للمراجعة.')
+    setMessage(saved?.status === 'approved' ? 'تمت إضافة العائلة أو الفرع واعتمادها مباشرة.' : 'تم إرسال الانتماء العائلي للمراجعة.')
     setForm({ family_id: '', membership_type: 'marriage', is_primary: false, notes: '' })
     await load()
     await onChanged?.()

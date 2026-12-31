@@ -7,6 +7,7 @@
 }
 .role-badge.verified_member { color: #144b67; background: #deecf3; }
 .role-badge.family_moderator { color: #316e8d; background: #e7f4fa; }
+.role-badge.trusted_contributor { color: #1f5f45; background: #e0f1e8; }
 .role-badge.content_moderator { color: #753a13; background: #ffe9c5; }
 .role-badge.admin { color: #7c4034; background: #faece5; }
 

@@ -237,12 +237,12 @@ export default function MyFamilyScreen() {
       <p className="family-status" role="status">{notice && <b>{notice} </b>}{question ? `بقي ${questionsLeft(queue.length)}.` : ''}</p>
       {question ? <div ref={card} tabIndex={-1} className="family-card" key={question.key}>
         {question.kind === 'parent'
-          ? <ParentQuestion question={question} recent={mine} submitLabel={me.isAdmin ? 'أضف الآن' : me.guest ? 'احفظ الجواب' : 'أرسل الجواب'} onSend={async (slot, choice) => { await send(question.about, slot, choice); settle(question.key, 3650); if (question.about.id === me.person.id && 'id' in choice) setMine((list) => [...list, { id: choice.id, name: choice.name, gender: slot === 'father' ? 'male' : 'female' }]); next(me.isAdmin ? 'أُضيف.' : me.guest ? 'حفظنا جوابك.' : 'شكرًا، وصل جوابك.') }} onSkip={() => { settle(question.key, 30); next('') }} />
+          ? <ParentQuestion question={question} recent={mine} submitLabel={me.publishes ? 'أضف الآن' : me.guest ? 'احفظ الجواب' : 'أرسل الجواب'} onSend={async (slot, choice) => { await send(question.about, slot, choice); settle(question.key, 3650); if (question.about.id === me.person.id && 'id' in choice) setMine((list) => [...list, { id: choice.id, name: choice.name, gender: slot === 'father' ? 'male' : 'female' }]); next(me.isAdmin ? 'أُضيف.' : me.guest ? 'حفظنا جوابك.' : 'شكرًا، وصل جوابك.') }} onSkip={() => { settle(question.key, 30); next('') }} />
           : question.kind === 'fact' ? <FactQuestion question={question} onSend={async (fact) => { await sendOneFact(question.about, fact); settle(question.key, 3650); next(me.isAdmin ? 'أُضيف.' : me.guest ? 'حفظنا جوابك.' : 'شكرًا، وصل جوابك.') }} onSkip={(days) => { settle(question.key, days); next('') }} />
-          : <MoreQuestion question={question} submitLabel={me.isAdmin ? 'أضف الآن' : me.guest ? 'احفظ الجواب' : 'أرسل الجواب'} onSend={(slot, choice) => send(question.about, slot, choice)} onDone={() => { settle(question.key, 180); next('') }} />}
+          : <MoreQuestion question={question} submitLabel={me.publishes ? 'أضف الآن' : me.guest ? 'احفظ الجواب' : 'أرسل الجواب'} onSend={(slot, choice) => send(question.about, slot, choice)} onDone={() => { settle(question.key, 180); next('') }} />}
       </div> : me.guest && waiting > 0 ? null : <div ref={card} tabIndex={-1} className="family-card family-done">
         <HeritageIcon name="thanks" /><h2>{answered ? 'شكرًا لك' : 'لا أسئلة الآن'}</h2>
-        <p>{answered && !me.isAdmin ? 'تراجع الإدارة أجوبتك ثم تظهر في السجل. تابعها من «حسابي» ثم «طلباتي».' : 'أكملت كل ما نسأل عنه الآن.'} أرسل الصفحة لإخوتك وأهلك ليكملوا ما يعرفونه.</p>
+        <p>{answered && !me.isAdmin ? `${me.publishes ? 'أُضيفت أجوبتك، وما يخص ملفات غيرك تراجعه الإدارة أولًا.' : 'تراجع الإدارة أجوبتك ثم تظهر في السجل.'} تابعها من «حسابي» ثم «طلباتي».` : 'أكملت كل ما نسأل عنه الآن.'} أرسل الصفحة لإخوتك وأهلك ليكملوا ما يعرفونه.</p>
         <button className="primary" type="button" onClick={inviteFamily}><HeritageIcon name="share" />أرسلها لأهلك</button>
       </div>}
       {waiting > 0 && (me.guest
@@ -250,7 +250,7 @@ export default function MyFamilyScreen() {
         : <div className="family-card family-waiting-answers"><h2>أجوبتك ({waiting}) لم تصل بعد</h2><p>حفظتها على هذا الهاتف قبل الدخول.</p><button className="primary" type="button" disabled={sending} onClick={() => void sendNow()}>{sending ? 'جارٍ الإرسال…' : 'أرسلها الآن'}</button></div>)}
       {me.guest && <p className="family-status">أنت «{shortName(me.person.name)}» على هذا الهاتف. <button className="family-not-me" type="button" onClick={notMe}>لست أنا</button></p>}
       {!me.guest && !me.approved && <p className="family-status">طلب ربط حسابك باسم «{shortName(me.person.name)}» قيد المراجعة، ويمكنك الإجابة من الآن.</p>}
-      {!me.isAdmin && !me.guest && question && <p className="family-status">كل جواب تراجعه الإدارة قبل أن يظهر.</p>}
+      {!me.publishes && !me.guest && question && <p className="family-status">كل جواب تراجعه الإدارة قبل أن يظهر.</p>}
     </>}
   </section>
 }

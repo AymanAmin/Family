@@ -7,6 +7,7 @@ import { roadLabel, type KinshipPathStep } from '../components/KinshipPathGraph'
 import { eventBlessing, eventGlyphLabel } from '../lib/eventTypes'
 import { childrenCount, descendantsCount, generationsCount, shortName, stepsCount, wivesCount } from '../lib/arabicText'
 import { loadMemoryPhoto } from '../lib/memories'
+import { isInvite } from './styles'
 import { cover, INK, loadImage, PAD, Sheet, WIDTH, markupOf, type SharePerson } from './sheet'
 
 const INNER = WIDTH - PAD * 2
@@ -257,9 +258,9 @@ export async function familyCard(id: string) {
   return sheet.finish()
 }
 
-export type EventShare = { id: string; event_type: string; title: string; description?: string | null; event_date?: string | null; location_name?: string | null; family_name?: string | null; people?: string[]; photos?: string[] }
+export type EventShare = { id: string; event_type: string; title: string; description?: string | null; event_date?: string | null; location_name?: string | null; family_name?: string | null; people?: { name: string; gender?: string | null }[]; photos?: string[] }
 
-const prayers: Record<string, string> = {
+export const prayers: Record<string, string> = {
   death: 'أحسن الله عزاءكم، وغفر لميتكم ورحمه رحمة واسعة، وأسكنه فسيح جناته.',
   wedding: 'نسأل الله أن يؤلف بين قلبيهما، ويرزقهما السعادة والمودة والذرية الصالحة.',
   birth: 'نسأل الله أن يجعله قرة عين لوالديه، وأن ينبته نباتًا حسنًا.',
@@ -269,7 +270,8 @@ const prayers: Record<string, string> = {
 const storyTone: Record<string, string> = { wedding: INK.clay, birth: INK.palm, naming: INK.palm, graduation: '#80570B', death: INK.pressMuted }
 
 /** One story as a page of the local paper, the way it looks inside the platform. */
-export async function eventCard(event: EventShare) {
+export async function eventCard(event: EventShare, style?: string) {
+  if (isInvite(event.event_type)) return (await import('./invites')).inviteOf(event, style)
   const tone = storyTone[event.event_type] ?? INK.nile
   const sheet = await Sheet.create(INK.paper)
   const { weekday, hijri, gregorian } = gazetteDates()
@@ -301,7 +303,7 @@ export async function eventCard(event: EventShare) {
   if (cut) sheet.gap(6).text('اقرأ الخبر كاملًا في صلة القرابة', { size: 32, weight: 800, color: tone }, 'right')
   const place = [event.location_name, event.family_name].filter(Boolean).join(' · ')
   sheet.gap(10).text(place, { size: 30, weight: 700, color: INK.pressMuted }, 'right')
-  const people = (event.people ?? []).filter(Boolean)
+  const people = (event.people ?? []).map((person) => person.name).filter(Boolean)
   if (people.length) sheet.text(people.join('  ·  '), { size: 30, weight: 700, color: INK.nile, line: 1.7 }, 'right')
   const blessing = eventBlessing(event.event_type, event.description ?? null)
   const prayer = prayers[event.event_type]

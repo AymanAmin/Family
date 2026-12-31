@@ -103,7 +103,7 @@ async function photoImage(url: string): Promise<HTMLImageElement | null> {
   return pending
 }
 
-function archPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+export function archPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
   const r = w / 2
   const b = Math.min(18, w / 8)
   ctx.beginPath()
@@ -231,6 +231,13 @@ export class Sheet {
     let ready: HTMLImageElement | null = null
     this.assets.push(pending.then((image) => { ready = image }))
     this.draw((ctx) => { if (ready) paint(ctx, ready) })
+  }
+
+  /** Art under everything already written: used once the height of the words is known. */
+  behind(markup: string, height: number) {
+    let ready: HTMLImageElement | null = null
+    this.assets.push(svgImage(markup, WIDTH, height).then((image) => { ready = image }))
+    this.paints.unshift((ctx) => { if (ready) ctx.drawImage(ready, 0, 0, WIDTH, height) })
   }
 
   svg(markup: string, x: number, y: number, w: number, h: number) {
@@ -436,8 +443,11 @@ export class Sheet {
     })
     this.textAt(line, { size: 28, weight: 700, color: '#FFFFFF' }, WIDTH / 2, top + 56, INNER, 'center')
     this.textAt(site, { size: 25, color: '#F3CF8B' }, WIDTH / 2, top + 106, INNER, 'center')
-    const height = Math.ceil(top + 178)
+    return this.paint(Math.ceil(top + 178))
+  }
 
+  /** The finished picture, exactly as tall as asked. */
+  async paint(height: number): Promise<Blob> {
     await Promise.all(this.assets)
     // iOS refuses canvases above about 16.7 million pixels.
     const scale = Math.min(1.25, Math.sqrt(16_000_000 / (WIDTH * height)), 16_000 / height)

@@ -8,7 +8,9 @@ export type ShareRequest = {
   text: string
   url: string
   fileName: string
-  render: () => Promise<Blob>
+  /** Designs to choose from, first one shown. */
+  styles?: { id: string; label: string }[]
+  render: (style?: string) => Promise<Blob>
 }
 
 let listener: ((request: ShareRequest) => void) | null = null
@@ -38,17 +40,16 @@ export default function ShareSheet() {
   const [request, setRequest] = useState<ShareRequest | null>(null)
   const [picture, setPicture] = useState<Picture | null>(null)
   const [message, setMessage] = useState('')
+  const [style, setStyle] = useState<string>()
   const dialogRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
-    listener = (next) => { setPicture(null); setMessage(''); setRequest(next) }
+    listener = (next) => { setPicture(null); setMessage(''); setStyle(next.styles?.[0]?.id); setRequest(next) }
     return () => { listener = null }
   }, [])
 
   useEffect(() => {
     if (!request) return
-    let active = true
-    let objectUrl = ''
     const opener = document.activeElement
     const overflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -63,7 +64,20 @@ export default function ShareSheet() {
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
     }
     document.addEventListener('keydown', onKey, true)
-    request.render().then((blob) => {
+    return () => {
+      document.body.style.overflow = overflow
+      document.removeEventListener('keydown', onKey, true)
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true })
+    }
+  }, [request])
+
+  useEffect(() => {
+    if (!request) return
+    let active = true
+    let objectUrl = ''
+    setPicture(null)
+    setMessage('')
+    request.render(style).then((blob) => {
       if (!active) return
       objectUrl = URL.createObjectURL(blob)
       setPicture({ blob, url: objectUrl })
@@ -74,11 +88,8 @@ export default function ShareSheet() {
     return () => {
       active = false
       if (objectUrl) URL.revokeObjectURL(objectUrl)
-      document.body.style.overflow = overflow
-      document.removeEventListener('keydown', onKey, true)
-      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true })
     }
-  }, [request])
+  }, [request, style])
 
   if (!request) return null
   const { title, text, url } = request
@@ -129,6 +140,7 @@ export default function ShareSheet() {
         <div className="share-sheet-picture" aria-busy={!picture && !message}>
           {picture ? <img src={picture.url} alt={title} /> : !message && <p><HeritageIcon name="home" />نرسم الصورة…</p>}
         </div>
+        {request.styles && request.styles.length > 1 && <div className="share-sheet-styles" role="group" aria-label="شكل البطاقة">{request.styles.map((item) => <button key={item.id} type="button" aria-pressed={style === item.id} onClick={() => setStyle(item.id)}>{item.label}</button>)}</div>}
         {message && <p className="share-sheet-message" role="status">{message}</p>}
         <footer>
           <button className="share-sheet-main" type="button" disabled={!picture} onClick={() => void share()}><HeritageIcon name="share" />إرسال الصورة</button>

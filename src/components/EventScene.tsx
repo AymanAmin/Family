@@ -2,7 +2,7 @@ import { House, Palm } from './NubianScene'
 
 const SKIN = '#7A4A2C'
 
-function Man({ x, groom = false, cap = false }: { x: number; groom?: boolean; cap?: boolean }) {
+export function Man({ x, groom = false, cap = false }: { x: number; groom?: boolean; cap?: boolean }) {
   return (
     <g transform={`translate(${x} 0)`}>
       <path d="M-15 146c1-26 4-40 7-46h16c3 6 6 20 7 46Z" fill="#FFFDF6" />
@@ -16,7 +16,7 @@ function Man({ x, groom = false, cap = false }: { x: number; groom?: boolean; ca
   )
 }
 
-function Woman({ x, toub, trim }: { x: number; toub: string; trim: string }) {
+export function Woman({ x, toub, trim }: { x: number; toub: string; trim: string }) {
   return (
     <g transform={`translate(${x} 0)`}>
       <path d="M-17 146c0-22 5-34 8-42 0-20 3-28 9-28s9 8 9 28c3 8 8 20 8 42Z" fill={toub} />
@@ -29,7 +29,7 @@ function Woman({ x, toub, trim }: { x: number; toub: string; trim: string }) {
 
 const Bunting = () => <g>{Array.from({ length: 12 }, (_, i) => <path key={i} d={`M${i * 28 - 4} ${14 + Math.sin(i / 1.9) * 5}h22l-11 15Z`} fill={['#E9B04A', '#C4602B', '#FFFAF0'][i % 3]} />)}<path d="M-6 14Q80 24 160 13T330 14" fill="none" stroke="#FFFAF0" strokeWidth="1.500" /></g>
 
-function Daluka({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+export function Daluka({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
       <path d="M-26 0c0 20 15 24 15 40v10c0 7 22 7 22 0V40C11 24 26 20 26 0Z" fill="#A1481A" />

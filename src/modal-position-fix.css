@@ -1,6 +1,5 @@
 @import './unified-theme-v3.css';
 
-/* Keep edit dialogs reachable at the top of the viewport, even when opened inside transformed cards. */
 .record-edit-overlay {
   position: fixed !important;
   z-index: 30000 !important;
@@ -127,8 +126,6 @@
   display: none !important;
 }
 
-/* Home shortcuts: families remain available from the dedicated screen/sections,
-   but the compact home statistics row now shows only top ancestors, people and news. */
 .app-services.unified-home-stats.home-icon-menu > .home-hub-tile[data-hub-action="families"] {
   display: none !important;
 }
@@ -137,31 +134,16 @@
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
 }
 
-/* Keep the family-relation total readable regardless of inherited text-fill rules. */
 .family-overview-count,
 .detail-page .family-overview-count,
 .page-section.detail-page .family-overview-count {
-  color: #fffdf8 !important;
-  -webkit-text-fill-color: #fffdf8 !important;
-  opacity: 1 !important;
   text-shadow: 0 1px 3px rgb(20 37 45 / 58%) !important;
 }
 
-.family-overview-count::before,
-.family-overview-count::after,
-.family-overview-count > * {
-  color: #fffdf8 !important;
-  -webkit-text-fill-color: #fffdf8 !important;
-}
-
-/* The manual photo action now lives inside the person edit experience. Keep the
-   old technical trigger mounted for the existing upload logic, but hide it from
-   the profile action row. Google-photo access remains unchanged. */
 .detail-page .person-photo-control-host .person-photo-admin-trigger:not(.person-google-photo-trigger) {
   display: none !important;
 }
 
-/* Warm person editor: cream paper, soft sand borders and amber accents. */
 .record-edit-overlay.person-edit-overlay {
   background: rgb(63 47 36 / 46%) !important;
   backdrop-filter: blur(7px) saturate(.92) !important;
@@ -181,14 +163,7 @@
 }
 
 .person-edit-sheet .record-edit-heading span {
-  color: #a46135 !important;
-  -webkit-text-fill-color: #a46135 !important;
   font-weight: 900 !important;
-}
-
-.person-edit-sheet .record-edit-heading h2 {
-  color: #5d4734 !important;
-  -webkit-text-fill-color: #5d4734 !important;
 }
 
 .person-edit-sheet .record-edit-heading > button {
@@ -202,8 +177,6 @@
 }
 
 .person-edit-sheet .record-edit-form label > span {
-  color: #664e3e !important;
-  -webkit-text-fill-color: #664e3e !important;
   font-weight: 850 !important;
 }
 
@@ -211,8 +184,6 @@
 .person-edit-sheet .record-edit-form select,
 .person-edit-sheet .record-edit-form textarea {
   border-color: #e8dbc7 !important;
-  color: #4f4138 !important;
-  -webkit-text-fill-color: #4f4138 !important;
   background: #fffefa !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 72%) !important;
 }
@@ -240,98 +211,14 @@
   background: #f4e7d2 !important;
 }
 
-.person-edit-sheet .life-status-copy strong {
-  color: #5c4637 !important;
-  -webkit-text-fill-color: #5c4637 !important;
-}
-
-.person-edit-sheet .life-status-copy small {
-  color: #8c7769 !important;
-  -webkit-text-fill-color: #8c7769 !important;
-}
-
-.person-edit-photo-launcher {
-  display: grid !important;
-  grid-template-columns: 46px minmax(0, 1fr) auto !important;
-  align-items: center !important;
-  gap: 11px !important;
-  width: 100% !important;
-  min-height: 68px !important;
-  padding: 10px 12px !important;
-  border: 1px solid #e5cfac !important;
-  border-radius: 17px !important;
-  color: #5d4636 !important;
-  background:
-    radial-gradient(circle at 92% 18%, rgb(255 255 255 / 84%), transparent 8rem),
-    linear-gradient(135deg, #fff7e8, #f7ead7) !important;
-  box-shadow: 0 8px 22px rgb(121 75 45 / 8%) !important;
-  text-align: right !important;
-  cursor: pointer !important;
-}
-
-.person-edit-photo-launcher:hover {
-  border-color: #cfa562 !important;
-  transform: translateY(-1px);
-  box-shadow: 0 11px 26px rgb(121 75 45 / 12%) !important;
-}
-
-.person-edit-photo-launcher-icon {
-  display: grid !important;
-  width: 46px !important;
-  height: 46px !important;
-  place-items: center !important;
-  border-radius: 14px !important;
-  color: #fffaf2 !important;
-  -webkit-text-fill-color: #fffaf2 !important;
-  background: linear-gradient(145deg, #9b6039, #c89c55) !important;
-  box-shadow: 0 8px 18px rgb(143 87 49 / 22%) !important;
-  font-size: 1rem !important;
-  font-weight: 900 !important;
-}
-
-.person-edit-photo-launcher-copy {
-  display: grid !important;
-  gap: 3px !important;
-  min-width: 0 !important;
-}
-
-.person-edit-photo-launcher-copy strong {
-  color: #5b4333 !important;
-  -webkit-text-fill-color: #5b4333 !important;
-  font-size: .76rem !important;
-  font-weight: 900 !important;
-}
-
-.person-edit-photo-launcher-copy small {
-  color: #8b7262 !important;
-  -webkit-text-fill-color: #8b7262 !important;
-  font-size: .61rem !important;
-  line-height: 1.5 !important;
-}
-
-.person-edit-photo-launcher > b {
-  padding: 7px 9px !important;
-  border: 1px solid #dfc69e !important;
-  border-radius: 11px !important;
-  color: #8c5530 !important;
-  -webkit-text-fill-color: #8c5530 !important;
-  background: #fffaf1 !important;
-  font-size: .61rem !important;
-  white-space: nowrap !important;
-}
-
 .person-edit-sheet .record-edit-form > .primary {
   border-color: #9e6138 !important;
-  color: #fffaf4 !important;
-  -webkit-text-fill-color: #fffaf4 !important;
   background: linear-gradient(135deg, #8c5632, #b98e49) !important;
   box-shadow: 0 10px 24px rgb(130 78 43 / 20%) !important;
 }
 
 .person-edit-sheet .record-edit-message {
   border-color: #e3cca7 !important;
-  color: #764b2f !important;
-  -webkit-text-fill-color: #764b2f !important;
   background: #fff6e9 !important;
 }
 
@@ -350,37 +237,7 @@
     gap: 10px !important;
     padding: 11px 12px 13px !important;
   }
-
-  .person-edit-photo-launcher {
-    grid-template-columns: 42px minmax(0, 1fr) auto !important;
-    min-height: 62px !important;
-    padding: 9px 10px !important;
-    border-radius: 15px !important;
-  }
-
-  .person-edit-photo-launcher-icon {
-    width: 42px !important;
-    height: 42px !important;
-    border-radius: 13px !important;
-  }
-
-  .person-edit-photo-launcher-copy strong {
-    font-size: .7rem !important;
-  }
-
-  .person-edit-photo-launcher-copy small,
-  .person-edit-photo-launcher > b {
-    font-size: .56rem !important;
-  }
 }
 
 @media (max-width: 370px) {
-  .person-edit-photo-launcher {
-    grid-template-columns: 40px minmax(0, 1fr) !important;
-  }
-
-  .person-edit-photo-launcher > b {
-    grid-column: 2 !important;
-    justify-self: start !important;
-  }
 }

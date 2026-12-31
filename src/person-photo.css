@@ -191,8 +191,7 @@
     grid-column: 1 / -1;
   }
 
-  /* Five person-profile actions fit in exactly two compact rows:
-     3 actions on the first row, 2 balanced actions on the second row. */
+  
   .detail-page .detail-hero > .record-action-group {
     display: grid !important;
     grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
@@ -266,7 +265,6 @@
   }
 }
 
-/* Warm photo editor: match the person edit dialog instead of the cool teal palette. */
 .record-edit-overlay.person-photo-admin-overlay {
   background: rgb(63 47 36 / 48%) !important;
   backdrop-filter: blur(7px) saturate(.92) !important;
@@ -286,20 +284,11 @@
 }
 
 .person-photo-admin-sheet .record-edit-heading span {
-  color: #a46135 !important;
-  -webkit-text-fill-color: #a46135 !important;
   font-weight: 900 !important;
-}
-
-.person-photo-admin-sheet .record-edit-heading h2 {
-  color: #5d4734 !important;
-  -webkit-text-fill-color: #5d4734 !important;
 }
 
 .person-photo-admin-sheet .record-edit-heading > button {
   border-color: #e7d1ad !important;
-  color: #8c5530 !important;
-  -webkit-text-fill-color: #8c5530 !important;
   background: #fffaf2 !important;
 }
 
@@ -309,15 +298,11 @@
 
 .person-photo-admin-sheet .person-photo-admin-note {
   border-color: #e3cda9 !important;
-  color: #80634f !important;
-  -webkit-text-fill-color: #80634f !important;
   background: #fff6e7 !important;
 }
 
 .person-photo-admin-sheet .person-photo-upload-picker {
   border-color: #d8bb8d !important;
-  color: #5c4637 !important;
-  -webkit-text-fill-color: #5c4637 !important;
   background: linear-gradient(135deg, #fffaf1, #f8eddd) !important;
 }
 
@@ -329,20 +314,8 @@
 }
 
 .person-photo-admin-sheet .person-photo-upload-icon {
-  color: #fffaf2 !important;
-  -webkit-text-fill-color: #fffaf2 !important;
   background: linear-gradient(145deg, #965d37, #c59850) !important;
   box-shadow: 0 8px 18px rgb(143 87 49 / 20%) !important;
-}
-
-.person-photo-admin-sheet .person-photo-upload-picker strong {
-  color: #5b4333 !important;
-  -webkit-text-fill-color: #5b4333 !important;
-}
-
-.person-photo-admin-sheet .person-photo-upload-picker small {
-  color: #8b7262 !important;
-  -webkit-text-fill-color: #8b7262 !important;
 }
 
 .person-photo-admin-sheet .person-photo-admin-preview {
@@ -356,51 +329,30 @@
   box-shadow: 0 7px 17px rgb(109 69 43 / 12%) !important;
 }
 
-.person-photo-admin-sheet .person-photo-admin-preview strong {
-  color: #5b4333 !important;
-  -webkit-text-fill-color: #5b4333 !important;
-}
-
-.person-photo-admin-sheet .person-photo-admin-preview small {
-  color: #8b7262 !important;
-  -webkit-text-fill-color: #8b7262 !important;
-}
-
 .person-photo-admin-sheet .record-edit-message {
   border-color: #e3cca7 !important;
-  color: #764b2f !important;
-  -webkit-text-fill-color: #764b2f !important;
   background: #fff6e9 !important;
 }
 
 .person-photo-admin-sheet .person-photo-admin-actions .secondary {
   border-color: #e2d5bf !important;
-  color: #664e3e !important;
-  -webkit-text-fill-color: #664e3e !important;
   background: #fffaf2 !important;
 }
 
 .person-photo-admin-sheet .person-photo-remove {
   border-color: #dfbead !important;
-  color: #96594e !important;
-  -webkit-text-fill-color: #96594e !important;
   background: #fff4ee !important;
 }
 
 .person-photo-admin-sheet .person-photo-admin-actions .primary {
   border-color: #9e6138 !important;
-  color: #fffaf4 !important;
-  -webkit-text-fill-color: #fffaf4 !important;
   background: linear-gradient(135deg, #8c5632, #b98e49) !important;
   box-shadow: 0 10px 24px rgb(130 78 43 / 20%) !important;
 }
 
 .person-photo-admin-sheet .person-photo-admin-actions .primary:disabled {
   border-color: #d3bb95 !important;
-  color: #fffaf4 !important;
-  -webkit-text-fill-color: #fffaf4 !important;
   background: linear-gradient(135deg, #bda378, #cdb48d) !important;
-  opacity: .72 !important;
 }
 
 @media (max-width: 760px) {

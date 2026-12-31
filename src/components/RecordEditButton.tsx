@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
+import { Portrait } from './Heritage'
 import RecordShareButton from './RecordShareButton'
 import '../modal-position-fix.css'
 import '../record-archive.css'
@@ -225,7 +226,7 @@ export default function RecordEditButton({
     <div className={`record-edit-overlay${entityType === 'people' ? ' person-edit-overlay' : ''}`} role="presentation" onMouseDown={(e) => e.target === e.currentTarget && !busy && setOpen(false)}>
       <section className={`record-edit-sheet${entityType === 'people' ? ' person-edit-sheet' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <div className="record-edit-heading">
-          <div><span>{entityType === 'people' ? 'بيانات الشخص' : 'تحرير السجل'}</span><h2>{title}</h2></div>
+          <div><h2>{title}</h2></div>
           <button type="button" onClick={() => !busy && setOpen(false)} aria-label="إغلاق">×</button>
         </div>
 
@@ -242,14 +243,7 @@ export default function RecordEditButton({
 
           {entityType === 'people' && (
             <>
-              {isAdmin && <button className="person-edit-photo-launcher" type="button" onClick={openPersonPhotoEditor}>
-                <span className="person-edit-photo-launcher-icon" aria-hidden="true">▣</span>
-                <span className="person-edit-photo-launcher-copy">
-                  <strong>الصورة الشخصية</strong>
-                  <small>إضافة صورة جديدة أو استبدال الصورة الحالية</small>
-                </span>
-                <b>إدارة الصورة</b>
-              </button>}
+              {isAdmin && <button className="edit-photo" type="button" onClick={openPersonPhotoEditor}><Portrait className="edit-photo-face" gender={String(form.gender ?? '') || null} name={String(initialData.full_name ?? '')} /><strong>الصورة الشخصية</strong><b>تغيير</b></button>}
 
               <label><span>الاسم الكامل</span><input required value={String(form.full_name ?? '')} onChange={(e) => setValue('full_name', e.target.value)} /></label>
               <div className="edit-form-grid">

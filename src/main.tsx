@@ -24,7 +24,6 @@ import AdminVisitorStat from './components/AdminVisitorStat'
 import AdminPendingDashboard from './components/AdminPendingDashboard'
 import AdminLineageReview from './components/AdminLineageReview'
 import AdminLineageStructure from './components/AdminLineageStructure'
-import AdminLineageSyncStatus from './components/AdminLineageSyncStatus'
 import AdminActivityAccess from './components/AdminActivityAccess'
 import AdminBackupAccess from './components/AdminBackupAccess'
 import TreeImageShare from './components/TreeImageShare'
@@ -335,7 +334,6 @@ createRoot(rootElement).render(
     <AdminPendingDashboard />
     <AdminLineageReview />
     <AdminLineageStructure />
-    <AdminLineageSyncStatus />
     <AdminActivityAccess />
     <AdminBackupAccess />
     <TreeImageShare />

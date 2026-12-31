@@ -107,7 +107,7 @@ const ADMIN_HUB_ITEMS: HubItem[] = [
   { action: 'admin-visits', label: 'الزوار', description: 'العدد اليومي والدول والأجهزة ومصدر الزيارة', icon: 'activity', permission: 'primary-admin' },
   { action: 'admin-users', label: 'المستخدمون', description: 'إدارة الأدوار وصلاحيات الحسابات', icon: 'users-admin', permission: 'primary-admin' },
   { action: 'admin-lineage-review', label: 'مراجعة النسب', description: 'حلول مقترحة للنواقص والتكرار', icon: 'lineage-review', permission: 'active-admin' },
-  { action: 'admin-lineage-structure', label: 'الأصول والفروع', description: 'اعتماد الأصول وهيكلة الفروع الرئيسية', icon: 'lineage-structure', permission: 'active-admin' },
+  { action: 'admin-lineage-structure', label: 'أصول العائلات', description: 'اعتماد الأصول وهيكلة الفروع الرئيسية', icon: 'lineage-structure', permission: 'active-admin' },
   { action: 'admin-scopes', label: 'نطاقات الإشراف', description: 'تحديد الأسر والأنساب والفروع للمشرفين', icon: 'scopes', permission: 'active-primary' },
   { action: 'admin-backup', label: 'النسخ والاستعادة', description: 'تنزيل النسخة الاحتياطية واستعادتها', icon: 'backup', permission: 'backup' },
 ]
@@ -143,13 +143,13 @@ const ADMIN_SCREEN_META: Record<AdminScreen, AdminScreenMeta> = {
     title: 'مراجعة النسب',
     description: 'معالجة التعارضات والنواقص في بيانات النسب.',
     selector: '.lineage-review-admin-tab',
-    overlaySelector: '.fix-screen',
+    overlaySelector: '.lineage-fix-screen',
   },
   'admin-lineage-structure': {
-    title: 'الأصول والفروع',
-    description: 'اعتماد الأصول الأعلى والفروع المباشرة.',
+    title: 'أصول العائلات',
+    description: 'العائلات منسوبة إلى أعلى جد مسجل.',
     selector: '.lineage-structure-admin-tab',
-    overlaySelector: '.lineage-structure-overlay',
+    overlaySelector: '.family-roots-screen',
   },
   'admin-scopes': {
     title: 'نطاقات الإشراف',

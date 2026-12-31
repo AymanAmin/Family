@@ -3,12 +3,9 @@ import { createPortal } from 'react-dom'
 import { normalizeArabicSearch } from '../lib/arabicSearch'
 import { arabicCount, shortName } from '../lib/arabicText'
 import { supabase } from '../lib/supabase'
-import { Portrait } from './Heritage'
+import { Face, FixScreen, link, linked, Pick, readSkipped, saveSkipped, SolutionCard, useAdmin, useAdminTabs, Who, type Act, type Notice, type Person, type Slot, type Solution } from './FixCards'
 import PeoplePicker from './PeoplePicker'
 
-type Person = { id: string; name: string; gender: 'male' | 'female' | null; photo: string | null }
-type Slot = 'father' | 'mother'
-type Solution = { slot: Slot; parent: Person; score: number; why: string[]; children: Person[] }
 type Choice = { slot: Slot; child: Person; options: Person[] }
 type Twin = Person & { children: number; links: number }
 type Report = {
@@ -18,78 +15,8 @@ type Report = {
 }
 type Tab = 'solutions' | 'choices' | 'missing' | 'twins' | 'conflicts'
 
-const SKIPPED = 'sila:lineage-skipped'
 const PAGE = 12
-const readSkipped = () => { try { return new Set(JSON.parse(localStorage.getItem(SKIPPED) ?? '[]') as string[]) } catch { return new Set<string>() } }
 const kids = (count: number) => arabicCount(count, { one: 'شخص واحد', two: 'شخصان', few: 'أشخاص', many: 'شخصًا' })
-const linked = (count: number, slot: Slot, name: string) => `ربطنا ${arabicCount(count, { one: 'شخصًا واحدًا', two: 'شخصين', few: 'أشخاص', many: 'شخصًا' })} ${slot === 'father' ? 'بأبيهم' : 'بأمهم'} ${shortName(name)}.`
-
-function reason({ slot, why, children }: Solution) {
-  const many = children.length > 1
-  const said: Record<string, string> = {
-    name: many ? 'أسماؤهم تكتمل باسمه' : 'الاسم يكتمل باسمه',
-    sibling: slot === 'father' ? (many ? 'إخوتهم مسجلون أبناءً له' : 'له إخوة مسجلون أبناءً له') : (many ? 'إخوتهم مسجلون أبناءً لها' : 'له إخوة مسجلون أبناءً لها'),
-    brothers: 'بقية أبناء الأب مسجلون أبناءً لها',
-    spouse: slot === 'father' ? 'زوج الأم المسجل' : 'زوجة الأب المسجلة',
-  }
-  return why.map((item) => said[item]).filter(Boolean).join('، و')
-}
-const strength = (score: number) => score >= 40 ? { word: 'قوي', tone: 'is-strong' } : score >= 25 ? { word: 'مرجّح', tone: 'is-likely' } : { word: 'محتمل', tone: 'is-maybe' }
-
-function openPerson(id: string) {
-  const url = new URL(window.location.href)
-  url.search = ''
-  url.hash = `/person/${id}`
-  window.location.assign(url.toString())
-}
-
-function Face({ person, small }: { person: Person; small?: boolean }) {
-  const name = small ? 'fix-face is-small' : 'fix-face'
-  return person.photo ? <span className={name}><img src={person.photo} alt="" loading="lazy" referrerPolicy="no-referrer" /></span> : <Portrait className={name} gender={person.gender} name={person.name} />
-}
-function Who({ person, note, children }: { person: Person; note: string; children?: ReactNode }) {
-  return <button className="fix-who" type="button" onClick={() => openPerson(person.id)}><Face person={person} /><span><strong>{person.name}</strong><small>{note}</small></span>{children}</button>
-}
-function Pick({ people, chosen, onChange }: { people: Person[]; chosen: Set<string>; onChange: (next: Set<string>) => void }) {
-  return <div className="fix-pick">{people.map((person) => <label key={person.id}><input type="checkbox" checked={chosen.has(person.id)} onChange={() => { const next = new Set(chosen); if (!next.delete(person.id)) next.add(person.id); onChange(next) }} /><i aria-hidden="true" /><span>{person.name}</span></label>)}</div>
-}
-
-/** One relation at a time, so a refused one does not lose the others. Returns who was linked. */
-async function link(children: string[], parent: string, slot: Slot) {
-  const done: string[] = []
-  for (const child of children) {
-    const { error } = await supabase!.rpc('link_person_in_context', { p_anchor_person_id: child, p_existing_person_id: parent, p_relation_slot: slot })
-    if (error) console.error('parent not linked', child, error)
-    else done.push(child)
-  }
-  return done
-}
-
-type Act = { onDone: (keys: string[], words: string) => void; onSkip: (keys: string[]) => void; onFail: (words: string) => void }
-
-function SolutionCard({ item, onDone, onSkip, onFail }: Act & { item: Solution }) {
-  const [chosen, setChosen] = useState(() => new Set(item.children.map((child) => child.id)))
-  const [busy, setBusy] = useState(false)
-  const level = strength(item.score)
-  const father = item.slot === 'father'
-  const key = (id: string) => `${item.slot}:${item.parent.id}:${id}`
-  async function approve() {
-    setBusy(true)
-    const picked = item.children.filter((child) => chosen.has(child.id))
-    const done = await link(picked.map((child) => child.id), item.parent.id, item.slot)
-    setBusy(false)
-    if (done.length) onDone(done.map(key), linked(done.length, item.slot, item.parent.name))
-    if (done.length < picked.length) onFail(`لم يُربط: ${picked.filter((child) => !done.includes(child.id)).map((child) => child.name).join('، ')}. راجع ملفاتهم.`)
-  }
-  return <li className="fix-card">
-    <Who person={item.parent} note={`${father ? 'أب' : 'أم'} مقترح${father ? '' : 'ة'}`}><b className={`fix-level ${level.tone}`}>{level.word}</b></Who>
-    <p className="fix-why">{reason(item)}.</p>
-    <h3>{father ? 'أبناؤه' : 'أبناؤها'}</h3>
-    <Pick people={item.children} chosen={chosen} onChange={setChosen} />
-    <div className="fix-actions"><button className="is-main" type="button" disabled={busy || !chosen.size} onClick={() => void approve()}>{busy ? 'جارٍ الربط…' : chosen.size > 1 ? `اربطهم (${chosen.size})` : 'اربطه'}</button><button type="button" disabled={busy} onClick={() => onSkip(item.children.map((child) => key(child.id)))}>{father ? (item.children.length > 1 ? 'ليس أباهم' : 'ليس أباه') : item.children.length > 1 ? 'ليست أمهم' : 'ليست أمه'}</button></div>
-  </li>
-}
-
 function GenderCard({ item, onDone, onFail }: Act & { item: Report['genders'][number] }) {
   const [busy, setBusy] = useState(false)
   async function set(gender: 'male' | 'female') {
@@ -171,26 +98,10 @@ function TwinCard({ item, onSkip }: Act & { item: { a: Twin; b: Twin } }) {
   </li>
 }
 
-function useAdmin() {
-  const [admin, setAdmin] = useState(false)
-  useEffect(() => {
-    if (!supabase) return
-    let current = true
-    const know = async (id: string | undefined) => {
-      const { data } = id ? await supabase!.from('profiles').select('role,account_status').eq('id', id).maybeSingle() : { data: null }
-      if (current) setAdmin(data?.account_status === 'active' && ['admin', 'super_admin'].includes(data?.role ?? ''))
-    }
-    void supabase.auth.getSession().then(({ data }) => know(data.session?.user.id))
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => { window.setTimeout(() => { void know(session?.user.id) }, 0) })
-    return () => { current = false; subscription.unsubscribe() }
-  }, [])
-  return admin
-}
-
 export default function AdminLineageReview() {
   const admin = useAdmin()
   const [open, setOpen] = useState(false)
-  const [tabs, setTabs] = useState<HTMLElement | null>(null)
+  const tabs = useAdminTabs(admin)
   const [report, setReport] = useState<Report | null>(null)
   const [failed, setFailed] = useState(false)
   const [gone, setGone] = useState(() => new Set<string>())
@@ -198,7 +109,7 @@ export default function AdminLineageReview() {
   const [tab, setTab] = useState<Tab>('solutions')
   const [search, setSearch] = useState('')
   const [shown, setShown] = useState(PAGE)
-  const [notice, setNotice] = useState<{ words: string; bad: boolean } | null>(null)
+  const [notice, setNotice] = useState<Notice | null>(null)
 
   const load = useCallback(async () => {
     setFailed(false)
@@ -209,32 +120,12 @@ export default function AdminLineageReview() {
     setGone(new Set())
   }, [])
 
-  useEffect(() => {
-    if (!admin) { setTabs(null); return }
-    const locate = () => setTabs(document.querySelector<HTMLElement>('.admin-console-tabs'))
-    locate()
-    const observer = new MutationObserver(locate)
-    observer.observe(document.body, { childList: true, subtree: true })
-    return () => observer.disconnect()
-  }, [admin])
   useEffect(() => { if (admin && (tabs || open) && !report && !failed) void load() }, [admin, tabs, open, report, failed, load])
   useEffect(() => { setShown(PAGE) }, [tab, search])
-  useEffect(() => {
-    if (!open) return
-    const overflow = document.body.style.overflow
-    const leave = () => setOpen(false)
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('popstate', leave)
-    return () => { document.body.style.overflow = overflow; window.removeEventListener('popstate', leave) }
-  }, [open])
-
-  // The sections menu leaves its own address first; closed before that, it would open this again.
-  const close = () => window.setTimeout(() => setOpen(false), 40)
-
   const act: Act = {
     onDone: (keys, words) => { setGone((current) => new Set([...current, ...keys])); setNotice({ words, bad: false }) },
     onFail: (words) => setNotice({ words, bad: true }),
-    onSkip: (keys) => setSkipped((current) => { const next = new Set([...current, ...keys]); try { localStorage.setItem(SKIPPED, JSON.stringify([...next])) } catch { /* only on this device */ } return next }),
+    onSkip: (keys) => setSkipped((current) => { const next = new Set([...current, ...keys]); saveSkipped(next); return next }),
   }
 
   const lists = useMemo(() => {
@@ -270,9 +161,7 @@ export default function AdminLineageReview() {
 
   return <>
     {tabs && createPortal(<button type="button" className="lineage-review-admin-tab" onClick={() => setOpen(true)}>مراجعة النسب{report && all > 0 && <span>{all}</span>}</button>, tabs)}
-    {open && createPortal(<section className="fix-screen" role="dialog" aria-modal="true" aria-label="مراجعة النسب">
-      <header className="fix-head"><button type="button" className="lineage-review-close" onClick={close} aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button><strong>مراجعة النسب</strong></header>
-      <div className="fix-body">
+    <FixScreen title="مراجعة النسب" name="lineage-fix-screen" closeClass="lineage-review-close" open={open} onClose={() => setOpen(false)} notice={notice} onNotice={setNotice}>
         {!report ? failed ? <div className="kin-none"><p>تعذر فحص السجل. تأكد من الاتصال.</p><button type="button" onClick={() => void load()}>أعد المحاولة</button></div> : <div className="fix-wait" role="status" aria-label="جارٍ فحص السجل"><span /><span /><span /></div> : <>
           <p className="fix-intro">{lists.solutions.length ? 'هذه حلول وجدناها من الأسماء والصلات المسجلة. لا يُربط أحد إلا بموافقتك.' : 'لا توجد حلول جاهزة الآن. كلما اكتملت البيانات ظهر غيرها.'}</p>
           <div className="fix-tabs" role="tablist" aria-label="نوع المراجعة">{names.filter(([key]) => key === 'solutions' || lists[key].length > 0 || key === tab).map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>{label}<span>{lists[key].length}</span></button>)}</div>
@@ -281,8 +170,6 @@ export default function AdminLineageReview() {
           {list.length > shown && <button className="fix-more" type="button" onClick={() => setShown(shown + PAGE)}>اعرض المزيد ({list.length - shown})</button>}
           {gone.size > 0 && <button className="fix-more" type="button" onClick={() => { setNotice(null); void load() }}>ابحث عن حلول جديدة</button>}
         </>}
-      </div>
-      {notice && <div className={`fix-notice${notice.bad ? ' is-bad' : ''}`} role="status"><span>{notice.words}</span><button type="button" onClick={() => setNotice(null)} aria-label="إغلاق">×</button></div>}
-    </section>, document.body)}
+    </FixScreen>
   </>
 }

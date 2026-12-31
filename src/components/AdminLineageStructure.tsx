@@ -1,297 +1,156 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { supabase } from '../lib/supabase'
 import { normalizeArabicSearch } from '../lib/arabicSearch'
-import '../lineage-structure.css'
+import { descendantsCount, generationsCount, shortName } from '../lib/arabicText'
+import { supabase } from '../lib/supabase'
+import { FixScreen, readSkipped, saveSkipped, SolutionCard, useAdmin, useAdminTabs, Who, type Act, type Notice, type Person, type Solution } from './FixCards'
 
-type Gender = 'male' | 'female' | null
-type Confidence = 'high' | 'medium' | 'review' | 'overlap'
-type ViewFilter = 'ready' | 'review' | 'all'
+type Family = { id: string; name: string; root: Person }
+type Root = { top: Person; people: number; generations: number; children: string[]; families?: Family[] }
+type Report = { decisions: Root[]; unnamed: Root[]; families: Root[] }
+type Tab = 'decisions' | 'unnamed' | 'families'
 
-type PersonRef = {
-  person_id: string
-  full_name: string
-  gender: Gender
+const PAGE = 12
+const size = (root: Root) => `${descendantsCount(root.people)}، ${generationsCount(root.generations)}`
+const own = (root: Root) => `عائلة ${root.top.name}`
+const names = (list: string[]) => list.slice(0, 4).map(shortName).join('، ') + (list.length > 4 ? ` و${list.length - 4} غيرهم` : '')
+type Settle = (root: Root, name: string, words: string) => Promise<boolean>
+
+function NameField({ value, choices, onChange }: { value: string; choices: string[]; onChange: (value: string) => void }) {
+  return <>
+    <label className="fix-name"><span>اسم العائلة</span><input value={value} maxLength={120} autoComplete="off" onChange={(event) => onChange(event.target.value)} /></label>
+    {choices.length > 1 && <div className="area-known fix-names-known" aria-label="أسماء مقترحة">{choices.map((choice) => <button key={choice} type="button" aria-pressed={value.trim() === choice} onClick={() => onChange(choice)}>{choice}</button>)}</div>}
+  </>
 }
 
-type Candidate = {
-  root_person_id: string
-  root_name: string
-  root_gender: Gender
-  descendant_count: number
-  max_depth: number
-  direct_children_count: number
-  overlap_count: number
-  confidence: Confidence
-  can_approve: boolean
-  suggested_lineage_name: string
-  spouses: PersonRef[] | null
-  branches: PersonRef[] | null
+function DecisionCard({ root, settle }: { root: Root; settle: Settle }) {
+  const families = root.families ?? []
+  const many = families.length > 1
+  const [name, setName] = useState(own(root))
+  const [busy, setBusy] = useState(false)
+  async function save() { setBusy(true); if (!await settle(root, name, many ? `صارت كلها ${name.trim()}.` : `ارتفعت العائلة إلى ${shortName(root.top.name)}.`)) setBusy(false) }
+  return <li className="fix-card">
+    <Who person={root.top} note={size(root)} />
+    <p className="fix-why">{many ? `هو الجد الأعلى لـ${families.length === 2 ? 'عائلتين مسجلتين' : `${families.length} عائلات مسجلة`}، فالأصح أن تكون عائلة واحدة:` : 'هو الجد الأعلى الآن، والعائلة ما زالت مسجلة على من تحته:'}</p>
+    <ul className="fix-under">{families.map((family) => <li key={family.id}><strong>{family.name}</strong><span>مسجلة على {family.root.name}</span></li>)}</ul>
+    <NameField value={name} choices={[...new Set([own(root), ...families.map((family) => family.name)])]} onChange={setName} />
+    <p className="fix-names">من ينتمي إلى فرع من فروعها يبقى فيه.</p>
+    <div className="fix-actions"><button className="is-main" type="button" disabled={busy || name.trim().length < 3} onClick={() => void save()}>{busy ? 'جارٍ الحفظ…' : many ? 'اجمعها في عائلة واحدة' : 'ارفعها إليه'}</button></div>
+  </li>
 }
 
-const confidenceLabel: Record<Confidence, string> = {
-  high: 'مرشح قوي',
-  medium: 'مرشح مناسب',
-  review: 'يحتاج مراجعة',
-  overlap: 'يتقاطع مع نسب قائم',
+function UnnamedCard({ root, settle, onSkip }: { root: Root; settle: Settle; onSkip: () => void }) {
+  const [name, setName] = useState(own(root))
+  const [busy, setBusy] = useState(false)
+  async function save() { setBusy(true); if (!await settle(root, name, `سُجلت ${name.trim()}.`)) setBusy(false) }
+  return <li className="fix-card">
+    <Who person={root.top} note={size(root)} />
+    <p className="fix-names">أبناؤه: {names(root.children)}</p>
+    <NameField value={name} choices={[]} onChange={setName} />
+    <div className="fix-actions"><button className="is-main" type="button" disabled={busy || name.trim().length < 3} onClick={() => void save()}>{busy ? 'جارٍ الحفظ…' : 'سجّل العائلة'}</button><button type="button" disabled={busy} onClick={onSkip}>ليس الآن</button></div>
+  </li>
 }
 
-function safePeople(value: PersonRef[] | null | undefined): PersonRef[] {
-  return Array.isArray(value) ? value : []
+function FamilyCard({ root, settle }: { root: Root; settle: Settle }) {
+  const current = root.families?.[0]?.name ?? ''
+  const [editing, setEditing] = useState(false)
+  const [name, setName] = useState(current)
+  const [busy, setBusy] = useState(false)
+  async function save() { setBusy(true); if (!await settle(root, name, `صار الاسم ${name.trim()}.`)) setBusy(false) }
+  return <li className="fix-card">
+    <Who person={{ ...root.top, name: current }} note={`${current === own(root) ? '' : `الجد ${root.top.name}، `}${size(root)}`} />
+    {editing ? <><NameField value={name} choices={[...new Set([current, own(root)])]} onChange={setName} /><div className="fix-actions"><button className="is-main" type="button" disabled={busy || name.trim().length < 3 || name.trim() === current} onClick={() => void save()}>{busy ? 'جارٍ الحفظ…' : 'احفظ'}</button><button type="button" disabled={busy} onClick={() => { setEditing(false); setName(current) }}>إلغاء</button></div></>
+      : <button className="fix-swap" type="button" onClick={() => setEditing(true)}>غيّر الاسم</button>}
+  </li>
 }
 
-function navigateToPerson(personId: string) {
-  const url = new URL(window.location.href)
-  url.hash = `/person/${personId}`
-  window.location.assign(url.toString())
-}
-
+/** Each family under its highest recorded forefather, with the few that need a decision first. */
 export default function AdminLineageStructure() {
-  const [isAdmin, setIsAdmin] = useState(false)
-  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null)
+  const admin = useAdmin()
+  const tabs = useAdminTabs(admin)
   const [open, setOpen] = useState(false)
-  const [loaded, setLoaded] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [candidates, setCandidates] = useState<Candidate[]>([])
-  const [filter, setFilter] = useState<ViewFilter>('ready')
+  const [report, setReport] = useState<Report | null>(null)
+  const [fathers, setFathers] = useState<Solution[]>([])
+  const [failed, setFailed] = useState(false)
+  const [tab, setTab] = useState<Tab>('decisions')
   const [search, setSearch] = useState('')
-  const [confirmId, setConfirmId] = useState('')
-  const [busyId, setBusyId] = useState('')
-  const [message, setMessage] = useState('')
+  const [shown, setShown] = useState(PAGE)
+  const [skipped, setSkipped] = useState(readSkipped)
+  const [notice, setNotice] = useState<Notice | null>(null)
 
-  const loadCandidates = useCallback(async () => {
-    if (!supabase || !isAdmin) return
-    setLoading(true)
-    setMessage('')
-    const { data, error } = await supabase.rpc('get_lineage_structure_candidates')
-    setLoading(false)
-    setLoaded(true)
-    if (error) {
-      setCandidates([])
-      setMessage('تعذر تحليل الأصول والفروع الآن. أعد المحاولة بعد تحديث الصفحة.')
-      return
-    }
-    setCandidates((data ?? []) as Candidate[])
-  }, [isAdmin])
-
-  useEffect(() => {
-    if (!supabase) return
-    let active = true
-
-    async function resolveAdmin() {
-      const { data: sessionData } = await supabase!.auth.getSession()
-      const userId = sessionData.session?.user.id
-      if (!userId) {
-        if (active) setIsAdmin(false)
-        return
-      }
-      const { data } = await supabase!
-        .from('profiles')
-        .select('role,account_status')
-        .eq('id', userId)
-        .maybeSingle()
-      if (!active) return
-      setIsAdmin(Boolean(data?.account_status === 'active' && ['admin', 'super_admin'].includes(data?.role ?? '')))
-    }
-
-    void resolveAdmin()
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => { void resolveAdmin() })
-    return () => {
-      active = false
-      subscription.unsubscribe()
-    }
+  const load = useCallback(async () => {
+    setFailed(false)
+    const { data, error } = await supabase!.rpc('get_family_roots_v1')
+    const found = data as Report | null
+    if (error || !Array.isArray(found?.decisions) || !Array.isArray(found?.unnamed) || !Array.isArray(found?.families)) { console.error('family roots not loaded', error); setFailed(true); return }
+    setReport(found)
+  }, [])
+  // A father proposed for one of these men may join two families, so it belongs here as well.
+  const loadFathers = useCallback(async () => {
+    const { data, error } = await supabase!.rpc('get_lineage_solutions_v1')
+    if (error) { console.error('proposed fathers not loaded', error); return }
+    const all = (data as { solutions?: Solution[] } | null)?.solutions
+    setFathers(Array.isArray(all) ? all.filter((item) => item.slot === 'father') : [])
   }, [])
 
-  useEffect(() => {
-    if (!isAdmin) {
-      setPortalTarget(null)
-      setOpen(false)
-      return
-    }
+  useEffect(() => { if (admin && (tabs || open) && !report && !failed) void load() }, [admin, tabs, open, report, failed, load])
+  useEffect(() => { if (admin && open) void loadFathers() }, [admin, open, loadFathers])
+  useEffect(() => { setShown(PAGE) }, [tab, search])
 
-    function locateAdminTabs() {
-      setPortalTarget(document.querySelector<HTMLElement>('.admin-console-tabs'))
-    }
-
-    locateAdminTabs()
-    const observer = new MutationObserver(locateAdminTabs)
-    observer.observe(document.body, { childList: true, subtree: true })
-    return () => observer.disconnect()
-  }, [isAdmin])
-
-  useEffect(() => {
-    if (!isAdmin || !portalTarget || loaded || loading) return
-    void loadCandidates()
-  }, [isAdmin, portalTarget, loaded, loading, loadCandidates])
-
-  useEffect(() => {
-    if (!open) return
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = previous }
-  }, [open])
-
-  const counts = useMemo(() => ({
-    ready: candidates.filter((candidate) => candidate.can_approve).length,
-    high: candidates.filter((candidate) => candidate.confidence === 'high').length,
-    review: candidates.filter((candidate) => !candidate.can_approve).length,
-    overlap: candidates.filter((candidate) => candidate.overlap_count > 0).length,
-  }), [candidates])
-
-  const visibleCandidates = useMemo(() => {
-    const term = normalizeArabicSearch(search)
-    return candidates.filter((candidate) => {
-      if (filter === 'ready' && !candidate.can_approve) return false
-      if (filter === 'review' && candidate.can_approve) return false
-      if (!term) return true
-      const names = [
-        candidate.root_name,
-        ...safePeople(candidate.spouses).map((person) => person.full_name),
-        ...safePeople(candidate.branches).map((person) => person.full_name),
-      ].join(' ')
-      return normalizeArabicSearch(names).includes(term)
-    })
-  }, [candidates, filter, search])
-
-  async function approveCandidate(candidate: Candidate) {
-    if (!supabase || !candidate.can_approve) return
-    setBusyId(candidate.root_person_id)
-    setMessage('')
-    const { error } = await supabase.rpc('approve_lineage_structure_candidate', {
-      p_root_person_id: candidate.root_person_id,
-      p_display_name: candidate.suggested_lineage_name,
-    })
-    setBusyId('')
-    setConfirmId('')
+  const skip = (keys: string[]) => setSkipped((current) => { const next = new Set([...current, ...keys]); saveSkipped(next); return next })
+  const settle: Settle = async (root, name, words) => {
+    const { error } = await supabase!.rpc('settle_family_root_v1', { p_root_person_id: root.top.id, p_name: name.trim() })
     if (error) {
-      const text = error.message.toLowerCase()
-      setMessage(text.includes('overlap')
-        ? 'تغيرت الشجرة وأصبح هذا المرشح متداخلًا مع نسب معتمد. أعد الفحص قبل الاعتماد.'
-        : 'تعذر اعتماد الأصل والفروع. راجع بيانات الشخص ثم أعد المحاولة.')
-      await loadCandidates()
-      return
+      console.error('family not settled', error)
+      setNotice({ words: error.message.includes('NOT_TOP') ? 'أُضيف له أب قبل قليل، فلم يعد الجد الأعلى. حدّثنا القائمة.' : 'تعذر الحفظ. تأكد من الاتصال وحاول مرة أخرى.', bad: true })
+      if (error.message.includes('NOT_TOP')) await load()
+      return false
     }
-    setMessage(`تم اعتماد ${candidate.suggested_lineage_name} وإنشاء الفروع المباشرة تلقائيًا.`)
-    await loadCandidates()
+    setNotice({ words, bad: false })
+    await load()
+    return true
+  }
+  const act: Act = {
+    onDone: (_keys, words) => { setNotice({ words, bad: false }); void load(); void loadFathers() },
+    onFail: (words) => setNotice({ words, bad: true }),
+    onSkip: skip,
   }
 
-  if (!isAdmin) return null
+  const lists = useMemo(() => {
+    const term = normalizeArabicSearch(search)
+    const fits = (root: Root) => !term || normalizeArabicSearch([root.top.name, ...root.children, ...(root.families ?? []).map((family) => family.name)].join(' ')).includes(term)
+    const tops = new Set([...(report?.decisions ?? []), ...(report?.families ?? []), ...(report?.unnamed ?? [])].map((root) => root.top.id))
+    return {
+      fathers: fathers.map((item) => ({ ...item, children: item.children.filter((child) => tops.has(child.id) && !skipped.has(`father:${item.parent.id}:${child.id}`)) }))
+        .filter((item) => item.children.length && (!term || normalizeArabicSearch([item.parent, ...item.children].map((person) => person.name).join(' ')).includes(term))),
+      decisions: (report?.decisions ?? []).filter(fits), unnamed: (report?.unnamed ?? []).filter((root) => fits(root) && !skipped.has(`unnamed:${root.top.id}`)), families: (report?.families ?? []).filter(fits),
+    }
+  }, [report, fathers, skipped, search])
 
-  const launcher = portalTarget ? createPortal(
-    <button
-      type="button"
-      role="tab"
-      className={`lineage-structure-admin-tab ${open ? 'active' : ''}`}
-      aria-selected={open}
-      onClick={() => { setOpen(true); if (!loaded) void loadCandidates() }}
-    >
-      الأصول والفروع <span>{loaded ? counts.ready : '…'}</span>
-    </button>,
-    portalTarget,
-  ) : null
+  if (!admin) return null
+  const counts: Record<Tab, number> = { decisions: lists.decisions.length + lists.fathers.length, unnamed: lists.unnamed.length, families: lists.families.length }
+  const cards = tab === 'decisions' ? [
+    // Fathers first: one more generation up can change which name a family should carry.
+    ...lists.fathers.map((item) => <SolutionCard key={item.parent.id + item.children.map((child) => child.id).join()} item={item} {...act} />),
+    ...lists.decisions.map((root) => <DecisionCard key={root.top.id + (root.families ?? []).length} root={root} settle={settle} />),
+  ] : tab === 'unnamed' ? lists.unnamed.map((root) => <UnnamedCard key={root.top.id} root={root} settle={settle} onSkip={() => skip([`unnamed:${root.top.id}`])} />)
+    : lists.families.map((root) => <FamilyCard key={root.top.id + (root.families?.[0]?.name ?? '')} root={root} settle={settle} />)
+  const says: Record<Tab, string> = {
+    decisions: counts.decisions ? 'كل عائلة تُنسب إلى أعلى جد مسجل لها من جهة الرجال. هذه تحتاج موافقتك.' : 'كل العائلات منسوبة إلى أعلى جد مسجل.',
+    unnamed: 'أجداد لهم ذرية مسجلة، ولم تُسمَّ عائلاتهم بعد. الأكبر أولًا.',
+    families: 'العائلات المسجلة. اضغط على العائلة لتفتح ملف جدها.',
+  }
 
-  return (
-    <>
-      {launcher}
-      {open && createPortal(
-        <div className="lineage-structure-overlay" role="dialog" aria-modal="true" aria-label="الأصول والفروع">
-          <section className="lineage-structure-screen">
-            <header className="lineage-structure-header">
-              <div>
-                <span className="eyebrow">هيكلة شجرة العائلة</span>
-                <h1>الأصول والفروع</h1>
-                <p>النظام يكتشف الجد الأعلى المحتمل والفروع المباشرة. الاعتماد يتم فقط بقرار منك.</p>
-              </div>
-              <button type="button" className="lineage-structure-close" onClick={() => setOpen(false)} aria-label="إغلاق">×</button>
-            </header>
-
-            <div className="lineage-structure-body">
-              <section className="lineage-structure-stats" aria-label="ملخص الأصول المرشحة">
-                <article className="ready"><small>جاهز للاعتماد</small><strong>{counts.ready}</strong><span>بدون تداخل مع نسب قائم</span></article>
-                <article><small>مرشح قوي</small><strong>{counts.high}</strong><span>ذرية ممتدة لأكثر من جيل</span></article>
-                <article><small>يحتاج مراجعة</small><strong>{counts.review}</strong><span>لا يعتمد تلقائيًا</span></article>
-                <article className={counts.overlap ? 'warning' : 'safe'}><small>تداخل</small><strong>{counts.overlap}</strong><span>{counts.overlap ? 'مرتبط بنسب قائم' : 'لا يوجد'}</span></article>
-              </section>
-
-              <section className="lineage-structure-tools">
-                <div className="lineage-structure-filters" role="tablist" aria-label="تصفية الأصول">
-                  <button type="button" className={filter === 'ready' ? 'active' : ''} onClick={() => setFilter('ready')}>جاهز <span>{counts.ready}</span></button>
-                  <button type="button" className={filter === 'review' ? 'active' : ''} onClick={() => setFilter('review')}>مراجعة <span>{counts.review}</span></button>
-                  <button type="button" className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>الكل <span>{candidates.length}</span></button>
-                </div>
-                <label className="lineage-structure-search"><span>بحث</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="اسم الجد أو أحد الفروع" /></label>
-                <button type="button" className="lineage-structure-refresh" disabled={loading} onClick={() => void loadCandidates()}>{loading ? 'جارٍ التحليل…' : '↻ إعادة التحليل'}</button>
-              </section>
-
-              {message && <div className="lineage-structure-message" role="status">{message}</div>}
-
-              {loading && !loaded ? <div className="lineage-structure-loading">جارٍ تحليل مسارات النسب…</div> : visibleCandidates.length ? (
-                <div className="lineage-structure-list">
-                  {visibleCandidates.map((candidate) => {
-                    const spouses = safePeople(candidate.spouses)
-                    const branches = safePeople(candidate.branches)
-                    const confirming = confirmId === candidate.root_person_id
-                    return (
-                      <article className={`lineage-structure-card ${candidate.confidence}`} key={candidate.root_person_id}>
-                        <header>
-                          <div>
-                            <span className={`lineage-structure-badge ${candidate.confidence}`}>{confidenceLabel[candidate.confidence]}</span>
-                            <h2>{candidate.root_name}</h2>
-                            <small>{candidate.suggested_lineage_name}</small>
-                          </div>
-                          <button type="button" className="lineage-structure-open-person" onClick={() => navigateToPerson(candidate.root_person_id)}>فتح الملف</button>
-                        </header>
-
-                        <div className="lineage-structure-metrics">
-                          <span><small>الذرية</small><strong>{candidate.descendant_count}</strong></span>
-                          <span><small>عمق الأجيال</small><strong>{candidate.max_depth}</strong></span>
-                          <span><small>الفروع المباشرة</small><strong>{candidate.direct_children_count}</strong></span>
-                        </div>
-
-                        {spouses.length > 0 && (
-                          <div className="lineage-structure-spouses"><small>{candidate.root_gender === 'male' ? 'الزوجة' : 'الزوج'}</small><div>{spouses.map((person) => <button type="button" key={person.person_id} onClick={() => navigateToPerson(person.person_id)}>{person.full_name}</button>)}</div></div>
-                        )}
-
-                        {branches.length > 0 && (
-                          <div className="lineage-structure-branches">
-                            <small>الفروع المقترحة من الأبناء المباشرين</small>
-                            <div>{branches.map((branch) => <button type="button" key={branch.person_id} onClick={() => navigateToPerson(branch.person_id)}>{branch.full_name}</button>)}</div>
-                          </div>
-                        )}
-
-                        {candidate.overlap_count > 0 && (
-                          <div className="lineage-structure-warning">يتقاطع هذا المسار مع نسب قائم في {candidate.overlap_count} من الأشخاص، لذلك تم إيقاف الاعتماد السريع حتى لا تتكرر الأنساب.</div>
-                        )}
-
-                        {!candidate.can_approve && candidate.overlap_count === 0 && (
-                          <div className="lineage-structure-note">هذا مرشح غير محسوم حاليًا. راجع الوالدين أو ملف الشخص قبل اعتباره جدًّا أعلى.</div>
-                        )}
-
-                        {candidate.can_approve && !confirming && (
-                          <button className="lineage-structure-approve" type="button" onClick={() => setConfirmId(candidate.root_person_id)}>اعتماد الأصل والفروع</button>
-                        )}
-
-                        {candidate.can_approve && confirming && (
-                          <div className="lineage-structure-confirm">
-                            <span>سيتم اعتماد <strong>{candidate.suggested_lineage_name}</strong> وإنشاء {branches.length} فرع مباشر. لا يتم حذف أي بيانات.</span>
-                            <div>
-                              <button className="primary" type="button" disabled={busyId === candidate.root_person_id} onClick={() => void approveCandidate(candidate)}>{busyId === candidate.root_person_id ? 'جارٍ الاعتماد…' : 'تأكيد الاعتماد'}</button>
-                              <button type="button" disabled={busyId === candidate.root_person_id} onClick={() => setConfirmId('')}>إلغاء</button>
-                            </div>
-                          </div>
-                        )}
-                      </article>
-                    )
-                  })}
-                </div>
-              ) : (
-                <div className="lineage-structure-empty"><strong>لا توجد أصول ضمن هذا التصنيف.</strong><span>أعد التحليل بعد استكمال المزيد من علاقات الوالدين.</span></div>
-              )}
-            </div>
-          </section>
-        </div>,
-        document.body,
-      )}
-    </>
-  )
+  return <>
+    {tabs && createPortal(<button type="button" className="lineage-structure-admin-tab" onClick={() => setOpen(true)}>أصول العائلات{counts.decisions > 0 && <span>{counts.decisions}</span>}</button>, tabs)}
+    <FixScreen title="أصول العائلات" name="family-roots-screen" closeClass="lineage-structure-close" open={open} onClose={() => setOpen(false)} notice={notice} onNotice={setNotice}>
+      {!report ? failed ? <div className="kin-none"><p>تعذر تحميل العائلات. تأكد من الاتصال.</p><button type="button" onClick={() => void load()}>أعد المحاولة</button></div> : <div className="fix-wait" role="status" aria-label="جارٍ التحميل"><span /><span /><span /></div> : <>
+        <div className="fix-tabs" role="tablist" aria-label="العائلات">{([['decisions', 'تحتاج قرارك'], ['unnamed', 'بلا اسم'], ['families', 'المسجلة']] as const).map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>{label}<span>{counts[key]}</span></button>)}</div>
+        <p className="fix-intro">{says[tab]}</p>
+        <input className="elders-search" type="search" value={search} aria-label="ابحث عن عائلة" placeholder="اسم العائلة أو الجد أو أحد أبنائه" onChange={(event) => setSearch(event.target.value)} />
+        {cards.length ? <ul className="fix-list">{cards.slice(0, shown)}</ul> : <div className="kin-none"><p>{search ? `لا توجد هنا نتيجة لـ«${search.trim()}».` : 'لا شيء هنا.'}</p></div>}
+        {cards.length > shown && <button className="fix-more" type="button" onClick={() => setShown(shown + PAGE)}>اعرض المزيد ({cards.length - shown})</button>}
+      </>}
+    </FixScreen>
+  </>
 }

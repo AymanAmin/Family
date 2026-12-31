@@ -8,6 +8,7 @@ import EventPeopleFields, { eventParticipantPayload, eventParticipantsRequired }
 import { PersonVerifiedBadge } from './components/VerifiedBadge'
 import NubianScene from './components/NubianScene'
 import PersonArea from './components/PersonArea'
+import MyPerson from './components/MyPerson'
 import PersonEvents from './components/PersonEvents'
 import AppearanceSetting from './components/AppearanceSetting'
 import { readSaved, save } from './lib/savedData'
@@ -1478,12 +1479,12 @@ function App() {
           <section className="page-section narrow account-page">
             <button className="back-button" type="button" onClick={() => navigateFresh('home')}>→ العودة للرئيسية</button>
             <div className="detail-hero account-hero"><span className="detail-avatar">{userName[0]}</span><div><span className="eyebrow">حسابي</span><h1>{userName}</h1><p>{session.user.email}</p></div></div>
-            <div className="account-status-card">
-              <span className={`status ${profile?.linked_person_id ? 'approved' : ownLinkRequest?.status === 'pending' ? 'pending' : ''}`}>{profile?.linked_person_id ? 'مرتبط' : ownLinkRequest?.status === 'pending' ? 'قيد المراجعة' : 'غير مرتبط'}</span>
-              <h2>{profile?.linked_person_id ? 'الحساب مرتبط بسجل شخص' : ownLinkRequest?.status === 'pending' ? 'طلب الربط قيد المراجعة' : 'اربط حسابك بسجلك داخل الدليل'}</h2>
-              <p>{profile?.linked_person_id ? people.find((item) => item.id === profile.linked_person_id)?.full_name || 'تم اعتماد الربط.' : ownLinkRequest?.status === 'pending' ? `السجل المطلوب: ${personName(ownLinkRequest.people)}` : 'ابحث عن اسمك في الدليل وافتح ملف الشخص ثم اضغط «هذا أنا».'}</p>
-              {!profile?.linked_person_id && ownLinkRequest?.status !== 'pending' && <button className="primary" type="button" onClick={() => navigateFresh('search', { directoryTerm: '', directoryTab: 'people' })}>البحث عن سجلي</button>}
-            </div>
+            {profile?.linked_person_id ? <MyPerson personId={profile.linked_person_id} sessionUserId={session.user.id} isAdmin={isAdmin} onOpenPerson={() => void openPersonById(profile.linked_person_id!)} onSaved={loadCommunityData} /> : <div className="account-status-card">
+              <span className={`status ${ownLinkRequest?.status === 'pending' ? 'pending' : ''}`}>{ownLinkRequest?.status === 'pending' ? 'قيد المراجعة' : 'غير مرتبط'}</span>
+              <h2>{ownLinkRequest?.status === 'pending' ? 'طلب الربط قيد المراجعة' : 'اربط حسابك بسجلك داخل الدليل'}</h2>
+              <p>{ownLinkRequest?.status === 'pending' ? `السجل المطلوب: ${personName(ownLinkRequest.people)}` : 'ابحث عن اسمك في الدليل وافتح ملف الشخص ثم اضغط «هذا أنا».'}</p>
+              {ownLinkRequest?.status !== 'pending' && <button className="primary" type="button" onClick={() => navigateFresh('search', { directoryTerm: '', directoryTab: 'people' })}>البحث عن سجلي</button>}
+            </div>}
             <AppearanceSetting />
             <div className="account-logout-card"><div><strong>تسجيل الخروج</strong><small>إنهاء الجلسة الحالية على هذا الجهاز.</small></div><button type="button" disabled={busy} onClick={() => void signOut()}>{busy ? 'جارٍ الخروج…' : 'تسجيل الخروج'}</button></div>
             <Suspense fallback={<LazyPanelFallback />}>

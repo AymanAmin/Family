@@ -420,12 +420,11 @@ export default function PersonPhotoAdminControl() {
   const action = createPortal(
     <>
       {isMember && <button className="person-photo-admin-trigger" type="button" onClick={openEditor} disabled={loadingPhoto}>
-        <span aria-hidden="true">▣</span>
-        {loadingPhoto ? 'جارٍ التحميل…' : photoUrl ? (isAdmin ? 'تعديل الصورة' : 'اقترح صورة أخرى') : 'إضافة صورة'}
+        {photoUrl ? 'غيّر الصورة' : 'أضف صورة'}
       </button>}
       {canImportGoogle && <button className="person-photo-admin-trigger person-google-photo-trigger" type="button" onClick={openGoogleImporter} disabled={loadingPhoto || googleBusy}>
         <span className="person-google-g" aria-hidden="true">G</span>
-        {photoUrl === googlePhotoUrl ? 'صورة Google مستخدمة' : 'استخدام صورة Google'}
+        صورة Google
       </button>}
     </>,
     context.host,

@@ -23,3 +23,11 @@ export const shortName = (fullName: string) => {
   const compound = ['عبد', 'أبو', 'ابو', 'أم', 'ام', 'سراج', 'نور', 'صلاح', 'علاء'].includes(words[0] ?? '') && /^ال/u.test(words[1] ?? '')
   return words.slice(0, compound ? 3 : 2).join(' ')
 }
+
+const joined = new Set(['عبد', 'أبو', 'ابو', 'أم', 'ام', 'ست', 'بنت', 'بت', 'حاج', 'الحاج'])
+/** The person's own name apart from his fathers', so that a list of brothers can be read at a glance. */
+export function splitName(fullName: string): [string, string] {
+  const words = fullName.trim().split(/\s+/)
+  const own = words.length > 2 && (joined.has(words[0]) || words[1] === 'الدين') ? 2 : 1
+  return [words.slice(0, own).join(' '), words.slice(own).join(' ')]
+}

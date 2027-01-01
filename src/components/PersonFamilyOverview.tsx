@@ -1,4 +1,5 @@
 import { usePending } from '../lib/pending'
+import { splitName } from '../lib/arabicText'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { keep, known, loadKinship, rememberPeople } from '../lib/profileData'
 import { HeritageIcon, Portrait } from './Heritage'
@@ -203,18 +204,24 @@ export default function PersonFamilyOverview({ personId, personName, personGende
     await finish(isAdmin ? 'approved' : 'pending')
   }
 
-  function PersonChip({ row }: { row: KinshipRow }) {
+  const tile = (row: KinshipRow) => {
     const waits = ties.some(([a, b]) => (a === personId && b === row.related_person_id) || (b === personId && a === row.related_person_id))
-    return <button className={`family-overview-person${waits ? ' is-pending' : ''}`} type="button" data-person-id={row.related_person_id} onClick={() => onOpenPerson(row.related_person_id)}>
-      <Portrait className="family-overview-avatar" gender={row.gender} name={row.full_name} />
-      <strong>{row.full_name}</strong>
-      {row.is_inferred && <small title="مستنتجة من النسب">✦</small>}
+    const [own, rest] = splitName(row.full_name)
+    return <button key={row.related_person_id} className={`family-tile${waits ? ' is-pending' : ''}`} type="button" data-person-id={row.related_person_id} title={row.full_name} aria-label={row.full_name} onClick={() => onOpenPerson(row.related_person_id)}>
+      <Portrait className="family-tile-face" gender={row.gender} name={row.full_name} />
+      <span><strong>{own}</strong><small>{rest}</small></span>
     </button>
   }
 
-  function AddButton({ slot }: { slot: RelationSlot }) {
-    if (!sessionUserId) return null
-    return <button className="family-overview-add" type="button" onClick={() => openAdd(slot)}>＋ {slotConfig[slot].label.replace('إضافة ', '')}</button>
+  const group = (title: string, people: KinshipRow[], slots: RelationSlot[]) => {
+    if (!people.length && !sessionUserId) return null
+    return <section className="family-group">
+      <header>
+        <h3>{title}{people.length > 1 && <b>{people.length}</b>}</h3>
+        {sessionUserId && slots.map((slot) => <button key={slot} className="family-overview-add" type="button" aria-label={slotConfig[slot].label} onClick={() => openAdd(slot)}>{slotConfig[slot].label.replace('إضافة ', '')}</button>)}
+      </header>
+      {people.length > 0 && <div className="family-tiles">{people.map(tile)}</div>}
+    </section>
   }
 
   const addModal = activeSlot && typeof document !== 'undefined' ? createPortal(
@@ -245,40 +252,15 @@ export default function PersonFamilyOverview({ personId, personName, personGende
   ) : null
 
   return <section className="family-overview-card detail-section" aria-label={`الأسرة المباشرة لـ ${personName}`}>
-    <header className="family-overview-heading">
-      <div><span className="eyebrow">الأسرة والنسب</span><h2>الأسرة المباشرة</h2><p>الوالدان والزواج والأبناء والإخوة.</p></div>
-      <span className="family-overview-count">{rows.length}</span>
-    </header>
-
-    {sessionUserId && <button className="family-overview-help" type="button" onClick={() => openHelp('profile')}><HeritageIcon name="help" />كيف أضيف أبًا أو ابنًا أو زوجة؟</button>}
-
     {message && <div className="family-overview-message" role="status">{message}</div>}
 
-    {loading ? <div className="family-overview-loading">جارٍ تجهيز العلاقات…</div> : <div className="family-overview-sections">
-      <section className="family-overview-row">
-        <div className="family-overview-row-title"><span>الوالدان</span><small>{parents.length || '—'}</small></div>
-        <div className="family-overview-people">{parents.map((row) => <PersonChip row={row} key={`parent-${row.related_person_id}`} />)}</div>
-        <div className="family-overview-adds">{!hasFather && <AddButton slot="father" />}{!hasMother && <AddButton slot="mother" />}</div>
-      </section>
-
-      <section className="family-overview-row">
-        <div className="family-overview-row-title"><span>الزوج / الزوجة</span><small>{spouses.length || '—'}</small></div>
-        <div className="family-overview-people">{spouses.map((row) => <PersonChip row={row} key={`spouse-${row.related_person_id}`} />)}</div>
-        <div className="family-overview-adds"><AddButton slot={personGender === 'female' ? 'husband' : 'wife'} /></div>
-      </section>
-
-      <section className="family-overview-row">
-        <div className="family-overview-row-title"><span>الأبناء</span><small>{children.length || '—'}</small></div>
-        <div className="family-overview-people">{children.map((row) => <PersonChip row={row} key={`child-${row.related_person_id}`} />)}</div>
-        <div className="family-overview-adds"><AddButton slot="son" /><AddButton slot="daughter" /></div>
-      </section>
-
-      <section className="family-overview-row">
-        <div className="family-overview-row-title"><span>الإخوة والأخوات</span><small>{siblings.length || '—'}</small></div>
-        <div className="family-overview-people">{siblings.map((row) => <PersonChip row={row} key={`sibling-${row.related_person_id}`} />)}</div>
-        <div className="family-overview-adds"><AddButton slot="brother" /><AddButton slot="sister" /></div>
-      </section>
-    </div>}
+    {loading ? <div className="family-overview-loading">جارٍ تجهيز العلاقات…</div> : rows.length || sessionUserId ? <div className="family-groups">
+      {group('الوالدان', parents, [...(hasFather ? [] : ['father' as const]), ...(hasMother ? [] : ['mother' as const])])}
+      {group(personGender === 'female' ? 'الزوج' : spouses.length > 1 ? 'الزوجات' : 'الزوجة', spouses, [personGender === 'female' ? 'husband' : 'wife'])}
+      {group('الأبناء والبنات', children, ['son', 'daughter'])}
+      {group('الإخوة والأخوات', siblings, ['brother', 'sister'])}
+    </div> : <p className="family-empty">لم تُسجّل أسرته بعد. سجّل دخولك لتضيف من تعرفه.</p>}
+    {sessionUserId && !loading && <button className="family-overview-help" type="button" onClick={() => openHelp('profile')}><HeritageIcon name="help" />كيف أضيف أبًا أو ابنًا أو زوجة؟</button>}
 
     {addModal}
   </section>

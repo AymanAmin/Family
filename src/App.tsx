@@ -1414,7 +1414,15 @@ function App() {
             <button className="back-button" type="button" onClick={() => goBackCached('search')}>→ العودة للدليل</button>
             <div className={`detail-hero${selectedPerson.is_deceased ? ' is-deceased' : ''}`}>
               <Portrait className="detail-avatar" gender={selectedPerson.gender} name={selectedPerson.full_name} />
-              <div><span className="eyebrow">ملف شخص</span><div className="person-title-line"><h1>{selectedPerson.full_name}</h1><PersonVerifiedBadge personId={selectedPerson.id} /></div>{selectedPerson.is_deceased && <span className="detail-mercy">{selectedPerson.gender === 'female' ? 'رحمها الله' : 'رحمه الله'}</span>}{selectedPerson.description && <p>{selectedPerson.description}</p>}</div>
+              <div>
+                <div className="person-title-line"><h1>{selectedPerson.full_name}</h1><PersonVerifiedBadge personId={selectedPerson.id} /></div>
+                {(selectedPerson.is_deceased || selectedPerson.birth_year) && <p className="detail-meta">
+                  {selectedPerson.is_deceased && <b>{selectedPerson.gender === 'female' ? 'رحمها الله' : 'رحمه الله'}</b>}
+                  {selectedPerson.birth_year && <span>مواليد {selectedPerson.birth_year}</span>}
+                  {selectedPerson.is_deceased && selectedPerson.death_date && <span>{selectedPerson.gender === 'female' ? 'توفيت' : 'توفي'} {formatDate(selectedPerson.death_date)}</span>}
+                </p>}
+                {selectedPerson.description && <p className="detail-about">{selectedPerson.description}</p>}
+              </div>
               {!selectedPerson.partial && <RecordEditButton entityType="people" recordId={selectedPerson.id} createdBy={selectedPerson.created_by} sessionUserId={session?.user.id} isAdmin={isAdmin} publishes={publishes} initialData={{ full_name: selectedPerson.full_name, gender: selectedPerson.gender, birth_year: selectedPerson.birth_year, is_deceased: selectedPerson.is_deceased, death_date: selectedPerson.death_date, description: selectedPerson.description }} onSaved={loadCommunityData} />}
             </div>
             <PendingNotice type="people" id={selectedPerson.id} />
@@ -1431,11 +1439,6 @@ function App() {
             </div>
 
             {personTab === 'family' && <div className="person-tab-panel" role="tabpanel">
-              <div className={`detail-facts${selectedPerson.partial ? ' is-waiting' : ''}`}>
-                <article><span>العائلة الأساسية</span><strong>{familyName(selectedPerson.families) || 'غير محددة'}</strong></article>
-                <article><span>سنة الميلاد</span><strong>{selectedPerson.birth_year || 'غير محددة'}</strong></article>
-                <article className={selectedPerson.is_deceased ? 'deceased-fact' : 'alive-fact'}><span>الحالة</span><strong>{selectedPerson.is_deceased ? (selectedPerson.gender === 'female' ? 'متوفاة' : 'متوفى') : 'على قيد الحياة'}</strong>{selectedPerson.is_deceased && selectedPerson.death_date && <small>{formatDate(selectedPerson.death_date)}</small>}</article>
-              </div>
               <PersonArea key={`area-${selectedPerson.id}-${relationshipRefresh}`} personId={selectedPerson.id} personName={selectedPerson.full_name} sessionUserId={session?.user.id} />
               <Suspense fallback={<LazyPanelFallback />}>
                 <PersonFamilyOverview

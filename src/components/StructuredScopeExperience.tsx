@@ -68,10 +68,11 @@ function PersonScopePanel({ personId }: { personId: string }) {
     return result
   }, [rows])
 
+  if (!loading && !rows.length) return null
   return (
     <section className="structured-person-context" aria-label="النسب والأسر المرتبطة">
       <header>
-        <div><span className="eyebrow">العائلة</span><h2>النسب والأسر</h2><p>الأسر والفروع التي ينتمي إليها هذا الشخص.</p></div>
+        <div><span className="eyebrow">العائلة</span><h2>النسب والأسر</h2></div>
         <span className="structured-context-count">{rows.length}</span>
       </header>
 
@@ -92,7 +93,7 @@ function PersonScopePanel({ personId }: { personId: string }) {
             </div>
           ) : null)}
         </div>
-      ) : <div className="structured-context-empty">لا يوجد نسب أو أسرة يمكن إثباتها من البيانات الحالية بعد.</div>}
+      ) : <div className="structured-context-empty">لم يُحدد نسبه بعد.</div>}
     </section>
   )
 }

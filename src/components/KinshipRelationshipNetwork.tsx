@@ -230,10 +230,10 @@ export default function KinshipRelationshipNetwork({ personId, personName, perso
         <div className="kin-self" ref={selfRef} data-person-id={current.id}>
           <Portrait className="kin-self-ring" gender={current.gender} name={current.name} />
           <strong>{current.name}</strong>
-          <div className="kin-self-actions">
+          {current.id !== personId && <div className="kin-self-actions">
             <button type="button" onClick={() => onOpenPerson(current.id)}>فتح الملف</button>
-            {current.id !== personId && <button type="button" onClick={() => select({ id: personId, name: personName, gender: personGender })}>رجوع إلى {shortName(personName)}</button>}
-          </div>
+            <button type="button" onClick={() => select({ id: personId, name: personName, gender: personGender })}>رجوع إلى {shortName(personName)}</button>
+          </div>}
         </div>
 
         {siblings.length > 0 && <div className={`kin-siblings${siblingsOpen ? ' open' : ''}`}>

@@ -24,7 +24,7 @@ export default function RecordShareButton({ entityType, recordId, name }: Props)
   return (
     <div className="record-share-wrap">
       <button className="record-share-trigger" type="button" onClick={share}>
-        <HeritageIcon name="share" /><span>{person ? 'مشاركة الشخص' : 'مشاركة العائلة'}</span>
+        <HeritageIcon name="share" /><span>{person ? 'مشاركة' : 'مشاركة العائلة'}</span>
       </button>
     </div>
   )

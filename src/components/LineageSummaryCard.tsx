@@ -1,3 +1,4 @@
+import { shown } from '../lib/pending'
 import { useEffect, useMemo, useState } from 'react'
 import { Portrait } from './Heritage'
 import { supabase } from '../lib/supabase'
@@ -140,7 +141,7 @@ export default function LineageSummaryCard({ personId, personName, onOpenPerson,
             .from('people')
             .select('id,full_name,gender')
             .in('id', spouseIds)
-            .eq('status', 'approved')
+            .or(shown())
 
           if (cancelled) return
           if (!peopleResult.error) {

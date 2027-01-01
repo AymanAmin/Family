@@ -25,7 +25,7 @@ function projectRefFromUrl(url: string): string {
   }
 }
 
-const authStorageKey = `sb-${projectRefFromUrl(projectUrl)}-auth-token`
+export const authStorageKey = `sb-${projectRefFromUrl(projectUrl)}-auth-token`
 const SESSION_REFRESH_MARGIN_SECONDS = 90
 let refreshInFlight: Promise<Session | null> | null = null
 
@@ -122,6 +122,14 @@ function protectSession(client: SupabaseClient): SupabaseClient {
   return client
 }
 
+/** Says when something was sent, so that the member's waiting records are read again wherever it was sent from. */
+const sending = /\/rest\/v1\/(rpc\/(create|link|request|submit|suggest|update|delete|review|archive)_|(people|person_relationships|events)(\?|$))/
+async function announceSent(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const answer = await fetch(input, init)
+  if (answer.ok && init?.method && init.method !== 'GET' && init.method !== 'HEAD' && sending.test(String(input instanceof Request ? input.url : input))) window.dispatchEvent(new Event('sila:sent'))
+  return answer
+}
+
 export const supabase: SupabaseClient | null = supabaseConfiguration.isComplete
   ? protectSession(createClient(supabaseConfiguration.url, supabaseConfiguration.publishableKey, {
       auth: {
@@ -130,6 +138,7 @@ export const supabase: SupabaseClient | null = supabaseConfiguration.isComplete
         detectSessionInUrl: true,
         storageKey: authStorageKey,
       },
+      global: { fetch: announceSent },
     }))
   : null
 

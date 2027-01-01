@@ -1,3 +1,4 @@
+import { usePending } from '../lib/pending'
 import EventShareButton from './EventShareButton'
 import EventScene from './EventScene'
 import Reaction from './Reaction'
@@ -36,7 +37,8 @@ export function storyDate(value: string | null): string {
 }
 
 export default function NewsStory({ story, variant }: Props) {
-  const kicker = <span className="story-kicker"><HeritageIcon name={eventIcon(story.event_type)} /><b>{eventGlyphLabel(story.event_type)}</b><time>{storyDate(story.event_date)}</time><ViewCount eventId={story.id} /></span>
+  const hidden = usePending().events.includes(story.id)
+  const kicker = <span className="story-kicker"><HeritageIcon name={eventIcon(story.event_type)} /><b>{eventGlyphLabel(story.event_type)}</b><time>{storyDate(story.event_date)}</time>{hidden ? <em className="pending-tag">قيد المراجعة</em> : <ViewCount eventId={story.id} />}</span>
 
   if (variant === 'brief') {
     return <button className={`story story-brief tone-${story.event_type}`} type="button" onClick={() => openStory(story.id)}>
@@ -56,11 +58,11 @@ export default function NewsStory({ story, variant }: Props) {
       </div>
       {/* The title is the same link for keyboards and screen readers. */}
       <button className="story-picture" type="button" tabIndex={-1} aria-hidden="true" onClick={() => openStory(story.id)}>{story.photos?.length ? <CoverPhoto path={story.photos[0]} /> : <EventScene type={story.event_type} />}</button>
-      <div className="story-bar">
+      {!hidden && <div className="story-bar">
         <Reaction eventId={story.id} type={story.event_type} />
         <CommentCount eventId={story.id} />
         <EventShareButton event={{ id: story.id, event_type: story.event_type, title: story.title, description: story.description, event_date: story.event_date, location_name: story.location_name, family_name: story.family_name, people: story.people, photos: story.photos }} />
-      </div>
+      </div>}
     </article>
   )
 }

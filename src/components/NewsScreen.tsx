@@ -1,3 +1,4 @@
+import { PENDING_CHANGED, shown, withEdits } from '../lib/pending'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import NewsStory from './NewsStory'
@@ -102,7 +103,7 @@ export default function NewsScreen({ onBack, onAdd }: Props) {
     let eventsQuery = supabase
       .from('events')
       .select('id,event_type,title,description,event_date,location_name,family_id,created_by,created_at,families(name)')
-      .eq('status', 'approved')
+      .or(shown())
       .not('event_type', 'in', '(memory,community)')
 
     const filterTypes = eventFilters.find((item) => item.id === filterId)?.types ?? []
@@ -112,7 +113,7 @@ export default function NewsScreen({ onBack, onAdd }: Props) {
     if (safeSearch) {
       const [familiesResult, peopleResult] = await Promise.all([
         supabase.from('families').select('id').eq('status', 'approved').ilike('name', `%${safeSearch}%`).limit(30),
-        supabase.from('people').select('id').eq('status', 'approved').ilike('full_name', `%${safeSearch}%`).limit(50),
+        supabase.from('people').select('id').or(shown()).ilike('full_name', `%${safeSearch}%`).limit(50),
       ])
 
       const familyIds = (familiesResult.data ?? []).map((row) => row.id).filter(Boolean)
@@ -158,7 +159,7 @@ export default function NewsScreen({ onBack, onAdd }: Props) {
       return
     }
 
-    const fetched = (result.data ?? []) as NewsItem[]
+    const fetched = ((result.data ?? []) as NewsItem[]).map((item) => withEdits('events', item))
     const page = fetched.slice(0, PAGE_SIZE)
     const eventIds = page.map((item) => item.id)
     let hydrated = page
@@ -195,6 +196,9 @@ export default function NewsScreen({ onBack, onAdd }: Props) {
 
   useEffect(() => {
     void loadPage(0, false)
+    const again = () => { void loadPage(0, false) }
+    window.addEventListener(PENDING_CHANGED, again)
+    return () => window.removeEventListener(PENDING_CHANGED, again)
   }, [loadPage])
 
   return (

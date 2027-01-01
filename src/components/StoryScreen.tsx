@@ -1,3 +1,5 @@
+import { shown, usePending, withEdits } from '../lib/pending'
+import PendingNotice from './PendingNotice'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ago, loadPublisher, STORY, type Publisher } from '../lib/comments'
 import { closeOverlay } from '../lib/overlayPage'
@@ -39,6 +41,7 @@ export default function StoryScreen({ id }: { id: string }) {
   const [views, setViews] = useState(0)
   const [deleting, setDeleting] = useState(false)
   const menu = useRef<HTMLDetailsElement>(null)
+  const hidden = usePending().events.includes(id)
   const facts = story ? [storyDate(story.event_date), story.location_name || story.family_name].filter(Boolean).join(' · ') : ''
   const blessing = story ? eventBlessing(story.event_type, story.description, story.people.length === 1 ? story.people[0].gender : null) : ''
   function write() {
@@ -50,10 +53,10 @@ export default function StoryScreen({ id }: { id: string }) {
     if (!/^[0-9a-f-]{36}$/i.test(id)) { setState('missing'); return }
     const { data, error } = await supabase!.from('events')
       .select('id,event_type,title,description,event_date,location_name,family_id,created_by,photo_paths,families(name),event_people(people(id,full_name,gender,photo_url))')
-      .eq('id', id).eq('status', 'approved').maybeSingle()
+      .eq('id', id).or(shown()).maybeSingle()
     if (error) { console.error('story not loaded', error); setState('failed'); return }
     if (!data) { setState('missing'); return }
-    const row = data as unknown as Row
+    const row = withEdits('events', data as unknown as Row)
     setStory({ ...row, photos: row.photo_paths ?? [], family_name: one(row.families)?.name ?? null, people: (row.event_people ?? []).map((item) => one(item.people)).filter((person): person is Person => Boolean(person)).map((person) => ({ id: person.id, name: person.full_name, gender: person.gender, photo: person.photo_url })) })
     setState('ready')
   }, [id])
@@ -107,11 +110,12 @@ export default function StoryScreen({ id }: { id: string }) {
               {blessing && <p className="story-wish">{blessing}</p>}
               {story.people.length > 0 && <div className="story-faces">{story.people.map((person) => <button key={person.id} type="button" onClick={() => openPerson(person.id)}><Face photo={person.photo} gender={person.gender} name={person.name} /><span>{person.name}</span></button>)}</div>}
             </div>
-            <div className="story-bar">
+            <PendingNotice type="events" id={story.id} />
+            {!hidden && <div className="story-bar">
               <Reaction eventId={story.id} type={story.event_type} />
               <button className="story-write" type="button" onClick={write}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" /></svg>علّق</button>
               <EventShareButton event={{ id: story.id, event_type: story.event_type, title: story.title, description: story.description, event_date: story.event_date, location_name: story.location_name, family_name: story.family_name, people: story.people, photos: story.photos }} />
-            </div>
-          </article><Comments eventId={story.id} grief={story.event_type === 'death'} user={user} /></>}
+            </div>}
+          </article>{!hidden && <Comments eventId={story.id} grief={story.event_type === 'death'} user={user} />}</>}
   </section>
 }

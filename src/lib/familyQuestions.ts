@@ -1,3 +1,4 @@
+import { shown } from './pending'
 import { shortName } from './arabicText'
 import { publishesDirectly } from './roles'
 import { supabase } from './supabase'
@@ -30,7 +31,7 @@ export async function loadMe(): Promise<{ state: 'unknown' | 'known'; me: Me | n
   if (profile.error) throw profile.error
   const personId = profile.data?.linked_person_id ?? request.data?.person_id
   if (!personId) return { state: 'unknown', me: null, userId }
-  const person = await supabase!.from('people').select('id,full_name,gender').eq('id', personId).eq('status', 'approved').maybeSingle()
+  const person = await supabase!.from('people').select('id,full_name,gender').eq('id', personId).or(shown()).maybeSingle()
   if (person.error) throw person.error
   if (!person.data) return { state: 'unknown', me: null, userId }
   return {

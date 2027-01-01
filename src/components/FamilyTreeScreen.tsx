@@ -1,3 +1,4 @@
+import { shown, withEdits } from '../lib/pending'
 import { useEffect, useRef, useState } from 'react'
 import { Portrait } from './Heritage'
 import { supabase } from '../lib/supabase'
@@ -67,10 +68,10 @@ export default function FamilyTreeScreen({ initialPersonId, onOpenPerson, onAddP
         .from('people')
         .select('id,full_name,gender,birth_year,family_id,families(name)')
         .eq('id', focusId)
-        .eq('status', 'approved')
+        .or(shown())
         .maybeSingle()
       if (cancelled) return
-      setFocus((data as PersonSummary | null) ?? null)
+      setFocus(withEdits('people', (data as PersonSummary | null) ?? null))
       setFocusLoading(false)
     }
     void loadFocus()

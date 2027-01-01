@@ -29,8 +29,10 @@ import AdminBackupAccess from './components/AdminBackupAccess'
 import TreeImageShare from './components/TreeImageShare'
 import ShareSheet from './share/ShareSheet'
 import { installTouchPrefetch } from './lib/profileData'
+import { installPending } from './lib/pending'
 
 installTouchPrefetch()
+installPending()
 import HouseholdExperienceUpgrade from './components/HouseholdExperienceUpgrade'
 import HouseholdPortalLifecycleFix from './components/HouseholdPortalLifecycleFix'
 import StructuredScopeExperience from './components/StructuredScopeExperience'

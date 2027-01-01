@@ -1,3 +1,4 @@
+import { shown, withEdits } from './pending'
 import type { Story } from '../components/NewsStory'
 import { uploadPictures } from './memories'
 import { supabase } from './supabase'
@@ -10,10 +11,10 @@ export const AREA_PAGE = 8
 export async function loadAreaNews(offset: number, size = AREA_PAGE): Promise<{ rows: Story[]; more: boolean }> {
   const { data, error } = await supabase!.from('events')
     .select('id,event_type,title,description,event_date,location_name,family_id,created_by,photo_paths')
-    .eq('event_type', AREA).eq('status', 'approved')
+    .eq('event_type', AREA).or(shown())
     .order('event_date', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).order('id').range(offset, offset + size)
   if (error) throw error
-  const rows = ((data ?? []) as (Omit<Story, 'family_name' | 'people' | 'photos'> & { photo_paths: string[] | null })[]).map((row): Story => ({ ...row, family_name: null, people: [], photos: row.photo_paths ?? [] }))
+  const rows = ((data ?? []) as (Omit<Story, 'family_name' | 'people' | 'photos'> & { photo_paths: string[] | null })[]).map((row): Story => ({ ...row, family_name: null, people: [], photos: row.photo_paths ?? [] })).map((row) => withEdits('events', row))
   return { rows: rows.slice(0, size), more: rows.length > size }
 }
 

@@ -1,3 +1,4 @@
+import { shown, withEdits } from '../lib/pending'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { eventGlyphLabel } from '../lib/eventTypes'
@@ -23,9 +24,9 @@ export default function PersonEvents({ personId, onOpenNews }: { personId: strin
     setFailed(false)
     void supabase
       .from('event_people')
-      .select('event_id,events!inner(id,event_type,title,event_date,location_name,status)')
+      .select('event_id,events!inner(id,event_type,title,event_date,location_name,status,created_by)')
       .eq('person_id', personId)
-      .eq('events.status', 'approved')
+      .or(shown(), { referencedTable: 'events' })
       .limit(60)
       .then(({ data, error }) => {
         if (cancelled) return
@@ -33,7 +34,7 @@ export default function PersonEvents({ personId, onOpenNews }: { personId: strin
         const unique = new Map<string, EventRow>()
         for (const item of data ?? []) {
           const event = (Array.isArray(item.events) ? item.events[0] : item.events) as EventRow | undefined
-          if (event) unique.set(event.id, event)
+          if (event) unique.set(event.id, withEdits('events', event))
         }
         setRows([...unique.values()].sort((a, b) => (b.event_date ?? '').localeCompare(a.event_date ?? '')))
       })

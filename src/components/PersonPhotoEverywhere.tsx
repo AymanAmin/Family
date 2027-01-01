@@ -1,3 +1,4 @@
+import { PENDING_CHANGED, pendingPhoto } from '../lib/pending'
 import { useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import '../person-photo.css'
@@ -286,7 +287,7 @@ async function scanAndApply(force = false) {
 
   bindings.forEach((binding) => {
     const url = binding.personId
-      ? photoById.get(binding.personId)?.url ?? null
+      ? pendingPhoto(binding.personId) ?? photoById.get(binding.personId)?.url ?? null
       : photoByName.get(binding.name)?.url ?? null
     applyPhoto(binding, url)
   })
@@ -326,6 +327,8 @@ export default function PersonPhotoEverywhere(): null {
     }
 
     const observer = new MutationObserver(onDomChanged)
+    const onPending = () => scheduleScan()
+    window.addEventListener(PENDING_CHANGED, onPending)
     observer.observe(document.body, {
       childList: true,
       subtree: true,
@@ -355,6 +358,7 @@ export default function PersonPhotoEverywhere(): null {
 
     return () => {
       observer.disconnect()
+      window.removeEventListener(PENDING_CHANGED, onPending)
       window.removeEventListener('sila:person-photo-updated', onPhotoUpdated)
       window.removeEventListener('hashchange', onRouteChange)
       window.removeEventListener('popstate', onRouteChange)

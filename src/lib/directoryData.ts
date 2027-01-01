@@ -1,3 +1,4 @@
+import { shown } from './pending'
 import { supabase } from './supabase'
 import { rememberPeople } from './profileData'
 import { readSaved, save } from './savedData'
@@ -124,7 +125,7 @@ async function requestPeoplePage(key: string, page: number, queryTerm: string, p
   let query = supabase
     .from('people')
     .select('id,full_name,gender,birth_year,is_deceased,death_date,is_verified,description,status,family_id,created_by,created_at,families(name)', { count: 'planned' })
-    .eq('status', 'approved')
+    .or(shown())
   if (photoOnly) query = query.not('photo_url', 'is', null)
   if (normalizedTerm) query = query.ilike('full_name', `%${normalizedTerm}%`)
   const result = await query.order(normalizedTerm ? 'full_name' : 'created_at', { ascending: Boolean(normalizedTerm) }).range(from, to)
@@ -133,7 +134,7 @@ async function requestPeoplePage(key: string, page: number, queryTerm: string, p
     let fallback = supabase
       .from('people')
       .select('id,full_name,gender,birth_year,is_deceased,death_date,description,status,family_id,created_by,created_at', { count: 'planned' })
-      .eq('status', 'approved')
+      .or(shown())
     if (photoOnly) fallback = fallback.not('photo_url', 'is', null)
     if (normalizedTerm) fallback = fallback.ilike('full_name', `%${normalizedTerm}%`)
     const fallbackResult = await fallback.order(normalizedTerm ? 'full_name' : 'created_at', { ascending: Boolean(normalizedTerm) }).range(from, to)

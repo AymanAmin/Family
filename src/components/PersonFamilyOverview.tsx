@@ -1,3 +1,4 @@
+import { usePending } from '../lib/pending'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { keep, known, loadKinship, rememberPeople } from '../lib/profileData'
 import { HeritageIcon, Portrait } from './Heritage'
@@ -55,6 +56,7 @@ export default function PersonFamilyOverview({ personId, personName, personGende
   const [name, setName] = useState('')
   const [existingId, setExistingId] = useState('')
   const [busy, setBusy] = useState(false)
+  const { ties } = usePending()
 
   const wantedRef = useRef(personId)
   wantedRef.current = personId
@@ -165,7 +167,7 @@ export default function PersonFamilyOverview({ personId, personName, personGende
     setName('')
     setExistingId('')
     const pending = result === 'pending'
-    setMessage(result === 'exists' ? 'هذه الصلة مسجلة بالفعل.' : pending ? 'تم إرسال الإضافة للمراجعة. ستظهر بعد الاعتماد.' : 'تمت الإضافة في مكانها داخل الملف.')
+    setMessage(result === 'exists' ? 'هذه الصلة مسجلة بالفعل.' : pending ? 'أضفناه هنا، وتراه أنت فقط حتى توافق الإدارة.' : 'تمت الإضافة في مكانها داخل الملف.')
     await load()
     await onChanged?.()
   }
@@ -202,7 +204,8 @@ export default function PersonFamilyOverview({ personId, personName, personGende
   }
 
   function PersonChip({ row }: { row: KinshipRow }) {
-    return <button className="family-overview-person" type="button" data-person-id={row.related_person_id} onClick={() => onOpenPerson(row.related_person_id)}>
+    const waits = ties.some(([a, b]) => (a === personId && b === row.related_person_id) || (b === personId && a === row.related_person_id))
+    return <button className={`family-overview-person${waits ? ' is-pending' : ''}`} type="button" data-person-id={row.related_person_id} onClick={() => onOpenPerson(row.related_person_id)}>
       <Portrait className="family-overview-avatar" gender={row.gender} name={row.full_name} />
       <strong>{row.full_name}</strong>
       {row.is_inferred && <small title="مستنتجة من النسب">✦</small>}

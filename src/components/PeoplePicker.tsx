@@ -1,3 +1,4 @@
+import { shown } from '../lib/pending'
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type TouchEvent as ReactTouchEvent } from 'react'
 import { Portrait } from './Heritage'
 import { supabase } from '../lib/supabase'
@@ -60,7 +61,7 @@ export default function PeoplePicker({ label, value, onChange, excludeId, requir
       .from('people')
       .select('id,full_name,gender,birth_year,is_verified')
       .eq('id', value)
-      .eq('status', 'approved')
+      .or(shown())
     if (genderFilter) selectedQuery = selectedQuery.eq('gender', genderFilter)
     void selectedQuery
       .maybeSingle()

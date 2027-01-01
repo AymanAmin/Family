@@ -1,3 +1,5 @@
+import { isMine, PENDING_CHANGED, usePending, withEdits } from './lib/pending'
+import PendingNotice from './components/PendingNotice'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js'
 import { getApplicationUrl, supabase, supabaseConfiguration } from './lib/supabase'
@@ -311,6 +313,8 @@ function App() {
   const [relationships, setRelationships] = useState<PersonRelationship[]>([])
   const [relationsLoading, setRelationsLoading] = useState(false)
   const [relationshipRefresh, setRelationshipRefresh] = useState(0)
+  const openPersonRef = useRef('')
+  openPersonRef.current = selectedPerson?.id ?? ''
   const [relationshipSyncBusy, setRelationshipSyncBusy] = useState(false)
   const [linkVersion, setLinkVersion] = useState(0)
   const [ownLinkRequest, setOwnLinkRequest] = useState<AccountLinkRequest | null>(null)
@@ -417,6 +421,13 @@ function App() {
     } satisfies SavedHome)
     setDataLoading(false)
   }, [])
+
+  // Something he sent was added, accepted or rejected: what is on screen follows.
+  useEffect(() => {
+    const again = () => { void loadCommunityData(); setRelationshipRefresh((value) => value + 1); const id = openPersonRef.current; if (id) void loadPerson(id).then(({ data }) => { if (data) setSelectedPerson((current) => current?.id === id ? data as Person : current) }) }
+    window.addEventListener(PENDING_CHANGED, again)
+    return () => window.removeEventListener(PENDING_CHANGED, again)
+  }, [loadCommunityData])
 
   // Fetch the other screens' code and first page while the reader is still on the first one.
   useEffect(() => {
@@ -701,8 +712,9 @@ function App() {
   }, [routeReady, view, directoryLaunchTerm, directoryInitialTab, treeLaunchPersonId, profile?.linked_person_id, selectedPerson?.id])
 
   const visibleFamilies = useMemo(() => families.filter((item) => item.status === 'approved' || item.status === 'pending'), [families])
-  const approvedPeople = useMemo(() => people.filter((item) => item.status === 'approved'), [people])
-  const approvedEvents = useMemo(() => events.filter((item) => item.status === 'approved'), [events])
+  const waiting = usePending()
+  const approvedPeople = useMemo(() => people.filter(isMine).map((item) => withEdits('people', item)), [people, waiting])
+  const approvedEvents = useMemo(() => events.filter(isMine).map((item) => withEdits('events', item)), [events, waiting])
 
   async function handleAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -956,16 +968,16 @@ function App() {
       showMessage(
         publishes
           ? 'تمت إضافة الشخص وصلة الابن/الابنة ونسخ عوائل الأب واعتمادها مباشرة.'
-          : 'تم إرسال الشخص وصلة الابن/الابنة وعوائل جهة الأب للمراجعة في خطوة واحدة.',
+          : 'أضفناه في مكانه، وتراه أنت فقط حتى توافق الإدارة.',
         'success',
       )
     } else if (relationType) {
       showMessage(
-        publishes ? 'تمت إضافة الشخص وصلة القرابة واعتمادهما مباشرة.' : 'تم إرسال الشخص وصلة القرابة للمراجعة في خطوة واحدة.',
+        publishes ? 'تمت إضافة الشخص وصلة القرابة واعتمادهما مباشرة.' : 'أضفناه في مكانه، وتراه أنت فقط حتى توافق الإدارة.',
         'success',
       )
     } else {
-      showMessage(publishes ? 'تمت إضافة الشخص واعتماده مباشرة.' : 'تم إرسال الشخص للمراجعة.', 'success')
+      showMessage(publishes ? 'تمت إضافة الشخص واعتماده مباشرة.' : 'أضفنا الشخص، وتراه أنت فقط حتى توافق الإدارة.', 'success')
     }
     void loadCommunityData()
     void loadPending()
@@ -995,7 +1007,7 @@ function App() {
     }
     setEventForm({ event_type: 'general', title: '', family_id: '', event_date: '', location_name: '', description: '' })
     setEventPeopleForm({ primary_person_id: '', secondary_person_id: '' })
-    showMessage(publishes ? 'تمت إضافة المناسبة والأشخاص المشار إليهم واعتمادها مباشرة.' : 'تم إرسال المناسبة والأشخاص المشار إليهم للمراجعة.', 'success')
+    showMessage(publishes ? 'تمت إضافة المناسبة والأشخاص المشار إليهم واعتمادها مباشرة.' : 'أضفنا المناسبة، وتراها أنت فقط حتى توافق الإدارة.', 'success')
     void loadCommunityData()
   }
 
@@ -1154,7 +1166,7 @@ function App() {
     if (error) return showMessage(friendlyError(error.message), 'error')
 
     setRelationshipForm({ source_person_id: '', relation_type: 'parent', target_person_id: '', notes: '' })
-    showMessage(saved?.status === 'approved' ? 'تمت إضافة صلة القرابة واعتمادها مباشرة.' : 'تم إرسال صلة القرابة للمراجعة.', 'success')
+    showMessage(saved?.status === 'approved' ? 'تمت إضافة صلة القرابة واعتمادها مباشرة.' : 'أضفنا الصلة، وتراها أنت فقط حتى توافق الإدارة.', 'success')
     await loadPending()
   }
 
@@ -1405,7 +1417,8 @@ function App() {
               <div><span className="eyebrow">ملف شخص</span><div className="person-title-line"><h1>{selectedPerson.full_name}</h1><PersonVerifiedBadge personId={selectedPerson.id} /></div>{selectedPerson.is_deceased && <span className="detail-mercy">{selectedPerson.gender === 'female' ? 'رحمها الله' : 'رحمه الله'}</span>}{selectedPerson.description && <p>{selectedPerson.description}</p>}</div>
               {!selectedPerson.partial && <RecordEditButton entityType="people" recordId={selectedPerson.id} createdBy={selectedPerson.created_by} sessionUserId={session?.user.id} isAdmin={isAdmin} publishes={publishes} initialData={{ full_name: selectedPerson.full_name, gender: selectedPerson.gender, birth_year: selectedPerson.birth_year, is_deceased: selectedPerson.is_deceased, death_date: selectedPerson.death_date, description: selectedPerson.description }} onSaved={loadCommunityData} />}
             </div>
-            {session && !profile?.linked_person_id && (
+            <PendingNotice type="people" id={selectedPerson.id} />
+            {session && !profile?.linked_person_id && selectedPerson.status !== 'pending' && (
               <div className="link-account-card">
                 <div><strong>هل هذا سجلك؟</strong><p>قدّم طلب ربط حسابك بهذا الشخص للوصول إلى ميزات الملف الشخصي لاحقًا.</p></div>
                 <button className="primary" type="button" disabled={busy || ownLinkRequest?.status === 'pending'} onClick={() => void requestAccountLink(selectedPerson)}>{ownLinkRequest?.status === 'pending' ? 'الطلب قيد المراجعة' : 'هذا أنا — ربط الحساب'}</button>

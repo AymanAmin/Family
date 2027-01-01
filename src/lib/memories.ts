@@ -1,3 +1,4 @@
+import { shown } from './pending'
 import { supabase } from './supabase'
 
 export type Memory = { id: string; title: string; text: string | null; place: string | null; audio: string | null; photos: string[]; createdAt: string; people: { id: string; name: string }[] }
@@ -6,7 +7,7 @@ const PAGE = 10
 export async function loadMemories(offset: number): Promise<{ rows: Memory[]; more: boolean }> {
   const { data, error } = await supabase!.from('events')
     .select('id,title,description,location_name,audio_path,photo_paths,created_at,event_people(people(id,full_name))')
-    .eq('event_type', 'memory').eq('status', 'approved').order('created_at', { ascending: false }).order('id').range(offset, offset + PAGE)
+    .eq('event_type', 'memory').or(shown()).order('created_at', { ascending: false }).order('id').range(offset, offset + PAGE)
   if (error) throw error
   type Row = { id: string; title: string; description: string | null; location_name: string | null; audio_path: string | null; photo_paths: string[] | null; created_at: string; event_people: { people: { id: string; full_name: string } | { id: string; full_name: string }[] | null }[] | null }
   const rows = ((data ?? []) as unknown as Row[]).map((row) => ({

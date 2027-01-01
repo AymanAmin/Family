@@ -34,10 +34,11 @@ const typeLabels: Record<string, string> = {
   membership: 'انتماء عائلي',
   edit: 'تعديل',
   account_link: 'ربط الحساب',
+  photo: 'صورة',
 }
 
 const statusLabels: Record<string, string> = {
-  pending: 'بانتظار المراجعة',
+  pending: 'قيد المراجعة',
   approved: 'معتمد',
   rejected: 'مرفوض',
 }
@@ -96,7 +97,7 @@ export default function MySubmissionActivity({ active, role, onOpenPerson, onOpe
   }
 
   function canOpen(item: ActivityRow) {
-    if (item.item_type === 'event') return Boolean(item.record_id) && item.status === 'approved'
+    if (item.item_type === 'event') return Boolean(item.record_id) && item.status !== 'rejected'
     return Boolean(item.record_id && item.status !== 'rejected' && (item.entity_type === 'people' || item.entity_type === 'families' || item.entity_type === 'person_family_memberships' || item.entity_type === 'person_relationships'))
   }
 
@@ -105,7 +106,7 @@ export default function MySubmissionActivity({ active, role, onOpenPerson, onOpe
   return (
     <section className="my-activity-panel">
       <header className="my-activity-heading">
-        <div><span className="eyebrow">متابعة المساهمات</span><h2>طلباتي</h2><p>كل ما أضفته أو صححته، وحالة مراجعته.</p></div>
+        <div><span className="eyebrow">متابعة المساهمات</span><h2>طلباتي</h2><p>ما أرسلته يظهر في مكانه لك وحدك حتى توافق الإدارة. والمرفوض تجده هنا فقط.</p></div>
         <span className={`my-role-pill role-${role}`}>{roleLabel(role)}</span>
       </header>
 

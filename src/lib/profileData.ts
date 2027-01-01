@@ -1,3 +1,4 @@
+import { withEdits } from './pending'
 import { supabase } from './supabase'
 
 /**
@@ -69,9 +70,9 @@ function begin(key: string, request: () => Promise<unknown>) {
   early.set(key, { at: Date.now(), answer })
 }
 
-const requestPerson = async (id: string) => supabase!.from('people')
+const requestPerson = async (id: string) => { const answer = await supabase!.from('people')
   .select('id,full_name,gender,birth_year,is_deceased,death_date,description,status,family_id,created_by,created_at,families(name)')
-  .eq('id', id).maybeSingle()
+  .eq('id', id).maybeSingle(); return { ...answer, data: withEdits('people', answer.data) } }
 
 const requestKinship = async (id: string) => supabase!.rpc('get_person_kinship', { p_person_id: id })
 
@@ -82,7 +83,7 @@ const requestHousehold = async (id: string) => {
     supabase!.rpc('get_person_lineage_context', { p_person_id: id }),
     supabase!.rpc('get_lineage_descendants', { p_ancestor_person_id: id, p_max_depth: 8 }),
   ])
-  return { person, households, context, descendants }
+  return { person: { ...person, data: withEdits('people', person.data) }, households, context, descendants }
 }
 
 export const loadPerson = (id: string) => take(`person:${id}`, () => requestPerson(id))

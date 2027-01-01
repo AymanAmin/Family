@@ -1353,6 +1353,7 @@ function App() {
               key={`search-${screenEpochs.search}`}
               initialTerm={directoryLaunchTerm}
               initialTab={directoryInitialTab}
+              isAdmin={isAdmin}
               onOpenPerson={(item) => void openPersonById(item.id)}
             />
           </Suspense>

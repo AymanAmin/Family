@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { fetchHouseholdPage, fetchPeoplePage, knownHouseholds, knownPeople, type DirectoryHousehold, type DirectoryPerson } from '../lib/directoryData'
+import { fetchHouseholdPage, fetchPeoplePage, knownHouseholds, knownPeople, type AreaCount, type DirectoryFilters, type DirectoryHousehold, type DirectoryPerson, type PeoplePage } from '../lib/directoryData'
 export type { DirectoryPerson } from '../lib/directoryData'
 import { HeritageIcon, Portrait } from './Heritage'
 import HouseCard from './HouseCard'
+import DirectoryFilterBar, { filterWords } from './DirectoryFilterBar'
 import { supabase } from '../lib/supabase'
 import { childrenCount, wivesCount } from '../lib/arabicText'
 import VerifiedBadge from './VerifiedBadge'
@@ -11,21 +12,13 @@ import VerifiedBadge from './VerifiedBadge'
 type Props = {
   initialTerm?: string
   initialTab?: 'all' | 'people' | 'families'
+  isAdmin?: boolean
   onOpenPerson: (person: DirectoryPerson) => void
 }
 
 type Tab = 'all' | 'people' | 'families'
-function PhotoFilterIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h2l1.2-1.7h4.6L15.5 6h2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" />
-      <circle cx="12" cy="12.5" r="3.2" />
-    </svg>
-  )
-}
-
-function PersonCard({ item, onOpen }: { item: DirectoryPerson; onOpen: (item: DirectoryPerson) => void }) {
-  const meta = item.is_deceased ? (item.gender === 'female' ? 'رحمها الله' : 'رحمه الله') : item.birth_year ? `مواليد ${item.birth_year}` : ''
+function PersonCard({ item, withArea, onOpen }: { item: DirectoryPerson; withArea: boolean; onOpen: (item: DirectoryPerson) => void }) {
+  const meta = item.is_deceased ? (item.gender === 'female' ? 'رحمها الله' : 'رحمه الله') : item.birth_year ? `مواليد ${item.birth_year}` : withArea ? item.area_name ?? '' : ''
   return (
     <button className="directory-person-card" type="button" data-person-id={item.id} onClick={() => onOpen(item)}>
       <Portrait className="directory-avatar" gender={item.gender} name={item.full_name} />
@@ -52,11 +45,12 @@ function dedicatedTab(): Tab | null {
   return screen === 'directory-people' ? 'people' : screen === 'directory-families' ? 'families' : null
 }
 
-export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', onOpenPerson }: Props) {
+export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', isAdmin = false, onOpenPerson }: Props) {
   const [term, setTerm] = useState(initialTerm)
   const [submittedTerm, setSubmittedTerm] = useState(initialTerm.trim())
   const [tab, setTab] = useState<Tab>(() => dedicatedTab() ?? initialTab)
-  const [photoOnly, setPhotoOnly] = useState(false)
+  const [filters, setFilters] = useState<DirectoryFilters>({})
+  const [areas, setAreas] = useState<{ list: AreaCount[]; none: number }>({ list: [], none: 0 })
   const [people, setPeople] = useState<DirectoryPerson[]>([])
   const [households, setHouseholds] = useState<DirectoryHousehold[]>([])
   const [peoplePage, setPeoplePage] = useState(0)
@@ -78,18 +72,19 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
   householdPageRef.current = householdPage
   const debounceRef = useRef<number | null>(null)
 
-  const loadPeople = useCallback(async (queryTerm: string, photoOnlyFilter: boolean, fresh = false) => {
+  const loadPeople = useCallback(async (queryTerm: string, chosen: DirectoryFilters, fresh = false) => {
     if (!supabase) return
     const requestId = ++requestRef.current
-    const known = knownPeople(queryTerm, photoOnlyFilter)
-    const show = (page: { rows: DirectoryPerson[]; count: number | null; hasMore: boolean }) => {
-      setPeople(page.rows); setPeopleCount(page.count); setPeopleHasMore(page.hasMore); setPeoplePage(0)
+    const known = knownPeople(queryTerm, chosen)
+    const show = (page: PeoplePage | null) => {
+      if (page) setAreas({ list: page.areas, none: page.noArea })
+      setPeople(page?.rows ?? []); setPeopleCount(page?.count ?? null); setPeopleHasMore(page?.hasMore ?? false); setPeoplePage(0)
     }
-    show(known ?? { rows: [], count: null, hasMore: false })
+    show(known)
     setLoading(!known)
     setError('')
     try {
-      const result = await fetchPeoplePage(0, queryTerm, photoOnlyFilter, fresh)
+      const result = await fetchPeoplePage(0, queryTerm, chosen, fresh)
       // Keep the list as it is when the reader has already asked for more of it.
       if (requestId === requestRef.current && peoplePageRef.current === 0) show(result)
     } catch (err) {
@@ -122,20 +117,20 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
     const value = initialTerm.trim()
     setTerm(initialTerm)
     setSubmittedTerm(value)
-    setPhotoOnly(false)
+    setFilters({})
   }, [initialTerm])
 
   // Each list loads by itself, and only when it is on screen: families must not hold people back.
   const showPeople = tab === 'all' || tab === 'people'
   const showHouseholds = tab === 'all' || tab === 'families'
-  useEffect(() => { if (showPeople) void loadPeople(submittedTerm, photoOnly, true) }, [showPeople, submittedTerm, photoOnly, loadPeople])
+  useEffect(() => { if (showPeople) void loadPeople(submittedTerm, filters, true) }, [showPeople, submittedTerm, filters, loadPeople])
   useEffect(() => { if (showHouseholds) void loadHouseholds(submittedTerm) }, [showHouseholds, submittedTerm, loadHouseholds])
 
   // Have the next part ready before it is asked for.
   useEffect(() => {
     if (!showPeople || !peopleHasMore) return
-    void fetchPeoplePage(peoplePage + 1, submittedTerm, photoOnly).catch((): void => undefined)
-  }, [showPeople, peopleHasMore, peoplePage, submittedTerm, photoOnly])
+    void fetchPeoplePage(peoplePage + 1, submittedTerm, filters).catch((): void => undefined)
+  }, [showPeople, peopleHasMore, peoplePage, submittedTerm, filters])
   useEffect(() => setShownHouseholds(HOUSEHOLD_STEP), [submittedTerm])
   useEffect(() => {
     if (!showHouseholds || !householdHasMore || shownHouseholds + HOUSEHOLD_STEP < households.length) return
@@ -184,11 +179,6 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
     setSubmittedTerm('')
   }
 
-  function togglePhotoFilter() {
-    const next = !photoOnly
-    setPhotoOnly(next)
-  }
-
   function openHousehold(item: DirectoryHousehold) {
     window.dispatchEvent(new CustomEvent('sila:open-household', { detail: { householdId: item.household_id } }))
   }
@@ -202,7 +192,7 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
     try {
       if (kind === 'people') {
         const nextPage = peoplePage + 1
-        const result = await fetchPeoplePage(nextPage, submittedTerm, photoOnly)
+        const result = await fetchPeoplePage(nextPage, submittedTerm, filters)
         if (outdated()) return
         setPeople((current) => [...current, ...result.rows.filter((row) => !current.some((old) => old.id === row.id))])
         setPeopleCount(result.count)
@@ -225,9 +215,9 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
   }
 
   const waitingForSecondCharacter = term.trim().length === 1
-  const peopleHeading = submittedTerm
-    ? `نتائج «${submittedTerm}»${photoOnly ? ' بصورة' : ''}`
-    : photoOnly ? 'أفراد لديهم صورة' : 'أُضيفوا حديثًا'
+  const words = filterWords(filters)
+  const peopleHeading = filters.area ? `أهل ${filters.area}` : submittedTerm ? `نتائج «${submittedTerm}»` : words.length ? 'نتيجة التصفية' : filters.sort ? 'كل الأهالي' : 'أُضيفوا حديثًا'
+  const under = [filters.area && submittedTerm ? `«${submittedTerm}»` : '', ...words].filter(Boolean).join('، ')
 
   return (
     <section className="directory-v2-page">
@@ -244,15 +234,7 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
           <button className="directory-search-submit" type="submit" disabled={waitingForSecondCharacter}>بحث</button>
         </form>
         {waitingForSecondCharacter && <div className="directory-search-tip">اكتب حرفًا ثانيًا لبدء البحث السريع.</div>}
-        {tab !== 'families' && (
-          <div className="directory-photo-filter-row" aria-label="فلتر الأفراد">
-            <button className={`directory-photo-filter${photoOnly ? ' active' : ''}`} type="button" aria-pressed={photoOnly} onClick={togglePhotoFilter}>
-              <PhotoFilterIcon />
-              <span>من لديهم صورة</span>
-              {photoOnly && <span className="directory-photo-filter-check" aria-hidden="true">✓</span>}
-            </button>
-          </div>
-        )}
+        {tab !== 'families' && <DirectoryFilterBar term={submittedTerm} filters={filters} areas={areas.list} noArea={isAdmin ? areas.none : 0} onChange={setFilters} />}
         <div className="directory-tabs" role="tablist" aria-label="نوع النتائج">
           <button className={tab === 'all' ? 'active' : ''} type="button" onClick={() => setTab('all')}>الكل</button>
           <button className={tab === 'people' ? 'active' : ''} type="button" onClick={() => setTab('people')}>الأشخاص {peopleCount != null && <b>{peopleCount}</b>}</button>
@@ -264,8 +246,8 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
       <div className="directory-result-stack" aria-live="polite">
           {showPeople && (
             <section className="directory-result-section">
-              <header><div><span>الأفراد</span><h2>{peopleHeading}</h2></div>{peopleCount != null && <strong>{peopleCount}</strong>}</header>
-              {loading && !people.length ? <div className="directory-person-list arch-skeleton" aria-label="جارٍ التحميل">{Array.from({ length: 9 }, (_, index) => <span key={index} />)}</div> : people.length ? <div className="directory-person-list">{people.map((item) => <PersonCard key={item.id} item={item} onOpen={onOpenPerson} />)}</div> : <div className="directory-empty">{photoOnly ? 'لا توجد نتائج لأشخاص لديهم صورة.' : 'لا توجد نتائج أشخاص مطابقة.'}</div>}
+              <header><div><span>الأفراد</span><h2>{peopleHeading}</h2>{under && <p>{under}</p>}</div>{peopleCount != null && <strong>{peopleCount}</strong>}</header>
+              {loading && !people.length ? <div className="directory-person-list arch-skeleton" aria-label="جارٍ التحميل">{Array.from({ length: 9 }, (_, index) => <span key={index} />)}</div> : people.length ? <div className="directory-person-list">{people.map((item) => <PersonCard key={item.id} item={item} withArea={!filters.area} onOpen={onOpenPerson} />)}</div> : <div className="directory-empty">لا يوجد أحد بهذه الشروط.{Object.values(filters).some(Boolean) && <button type="button" onClick={() => setFilters({})}>امسح التصفية</button>}</div>}
               {peopleHasMore && <button ref={tab === 'people' ? moreRef : undefined} className="directory-more" type="button" disabled={loadingMore === 'people'} onClick={() => void loadMore('people')}>{loadingMore === 'people' ? 'جارٍ التحميل…' : 'عرض المزيد من الأشخاص'}</button>}
             </section>
           )}

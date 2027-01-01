@@ -1,4 +1,3 @@
-import { shown } from './pending'
 import { supabase } from './supabase'
 import { rememberPeople } from './profileData'
 import { readSaved, save } from './savedData'
@@ -20,6 +19,7 @@ export type DirectoryPerson = {
   families?: RelatedFamily
   created_by: string
   created_at: string
+  area_name?: string | null
 }
 
 export type DirectoryHousehold = {
@@ -35,7 +35,9 @@ export type DirectoryHousehold = {
   total_count: number
 }
 
-export type PeoplePage = { rows: DirectoryPerson[]; count: number | null; hasMore: boolean }
+export type DirectoryFilters = { area?: string; no_area?: boolean; gender?: 'male' | 'female'; life?: 'alive' | 'dead'; photo?: boolean; verified?: boolean; sort?: 'name' }
+export type AreaCount = { name: string; count: number }
+export type PeoplePage = { rows: DirectoryPerson[]; count: number | null; hasMore: boolean; areas: AreaCount[]; noArea: number }
 export type HouseholdPage = { rows: DirectoryHousehold[]; count: number | null; hasMore: boolean }
 
 const PEOPLE_PAGE = 12
@@ -66,6 +68,7 @@ function normalizePerson(item: Record<string, unknown>): DirectoryPerson {
     families: (item.families as RelatedFamily | undefined) ?? null,
     created_by: String(item.created_by ?? ''),
     created_at: String(item.created_at ?? ''),
+    area_name: typeof item.area_name === 'string' ? item.area_name : null,
   }
 }
 
@@ -84,69 +87,32 @@ function normalizeHousehold(item: Record<string, unknown>): DirectoryHousehold {
   }
 }
 
-function hasNextPage(receivedLength: number, count: number | null, from: number) {
-  return receivedLength > PEOPLE_PAGE || (count != null && from + PEOPLE_PAGE < count)
-}
+/** Same filters, same text, whatever order they were chosen in. */
+const scopeOf = (filters: DirectoryFilters) => JSON.stringify(Object.entries(filters).filter(([, value]) => value).sort(([a], [b]) => a.localeCompare(b)))
+const NOTHING: PeoplePage = { rows: [], count: null, hasMore: false, areas: [], noArea: 0 }
 
-export async function fetchPeoplePage(page: number, queryTerm: string, photoOnly = false, forceFresh = false): Promise<PeoplePage> {
-  if (!supabase) return { rows: [], count: null, hasMore: false }
-  const key = cacheKey(queryTerm, page, photoOnly ? 'photo' : 'all')
+export async function fetchPeoplePage(page: number, queryTerm: string, filters: DirectoryFilters = {}, forceFresh = false): Promise<PeoplePage> {
+  if (!supabase) return NOTHING
+  const key = cacheKey(queryTerm, page, scopeOf(filters))
   const cached = peopleCache.get(key)
   if (!forceFresh && cached && Date.now() - cached.savedAt < (page ? LATER_PAGES_TTL : CACHE_TTL)) return cached
 
   const pending = pendingPeople.get(key)
   if (pending) return pending
-  const request = requestPeoplePage(key, page, queryTerm, photoOnly).finally(() => pendingPeople.delete(key))
+  const request = requestPeoplePage(key, page, queryTerm, filters).finally(() => pendingPeople.delete(key))
   pendingPeople.set(key, request)
   return request
 }
 
 const pendingPeople = new Map<string, Promise<PeoplePage>>()
 
-async function requestPeoplePage(key: string, page: number, queryTerm: string, photoOnly: boolean): Promise<PeoplePage> {
-  if (!supabase) return { rows: [], count: null, hasMore: false }
+async function requestPeoplePage(key: string, page: number, queryTerm: string, filters: DirectoryFilters): Promise<PeoplePage> {
   const from = page * PEOPLE_PAGE
-  const normalizedTerm = queryTerm.trim()
-
-  // Preserve the smart Arabic-name RPC for the normal directory. When the
-  // photo filter is active we query people directly so pagination/counts are
-  // calculated by the database against photo_url rather than filtered in UI.
-  if (normalizedTerm && !photoOnly) {
-    const smart = await supabase.rpc('search_directory_people', { p_query: normalizedTerm, p_limit: PEOPLE_PAGE + 1, p_offset: from })
-    if (!smart.error) {
-      const received = (smart.data ?? []).map((item: unknown) => normalizePerson(item as Record<string, unknown>))
-      const value: PeoplePage = { rows: received.slice(0, PEOPLE_PAGE), count: null, hasMore: received.length > PEOPLE_PAGE }
-      keepPeople(key, value)
-      return value
-    }
-  }
-
-  const to = from + PEOPLE_PAGE
-  let query = supabase
-    .from('people')
-    .select('id,full_name,gender,birth_year,is_deceased,death_date,is_verified,description,status,family_id,created_by,created_at,families(name)', { count: 'planned' })
-    .or(shown())
-  if (photoOnly) query = query.not('photo_url', 'is', null)
-  if (normalizedTerm) query = query.ilike('full_name', `%${normalizedTerm}%`)
-  const result = await query.order(normalizedTerm ? 'full_name' : 'created_at', { ascending: Boolean(normalizedTerm) }).range(from, to)
-
-  if (result.error) {
-    let fallback = supabase
-      .from('people')
-      .select('id,full_name,gender,birth_year,is_deceased,death_date,description,status,family_id,created_by,created_at', { count: 'planned' })
-      .or(shown())
-    if (photoOnly) fallback = fallback.not('photo_url', 'is', null)
-    if (normalizedTerm) fallback = fallback.ilike('full_name', `%${normalizedTerm}%`)
-    const fallbackResult = await fallback.order(normalizedTerm ? 'full_name' : 'created_at', { ascending: Boolean(normalizedTerm) }).range(from, to)
-    if (fallbackResult.error) throw fallbackResult.error
-    const received = (fallbackResult.data ?? []).map((item) => normalizePerson(item as unknown as Record<string, unknown>))
-    const value: PeoplePage = { rows: received.slice(0, PEOPLE_PAGE), count: fallbackResult.count ?? null, hasMore: hasNextPage(received.length, fallbackResult.count ?? null, from) }
-    keepPeople(key, value)
-    return value
-  }
-
-  const received = (result.data ?? []).map((item) => normalizePerson(item as unknown as Record<string, unknown>))
-  const value: PeoplePage = { rows: received.slice(0, PEOPLE_PAGE), count: result.count ?? null, hasMore: hasNextPage(received.length, result.count ?? null, from) }
+  const { data, error } = await supabase!.rpc('get_directory_v1', { p_query: queryTerm.trim() || null, p_filters: filters, p_limit: PEOPLE_PAGE, p_offset: from })
+  const answer = data as { total?: number; rows?: Record<string, unknown>[]; areas?: AreaCount[]; no_area?: number } | null
+  if (error || !answer || !Array.isArray(answer.rows)) { console.error('directory not loaded', error); throw new Error('تعذر تحميل الدليل. تأكد من الاتصال وحاول مرة أخرى.') }
+  const count = Number(answer.total ?? 0)
+  const value: PeoplePage = { rows: answer.rows.map(normalizePerson), count, hasMore: from + PEOPLE_PAGE < count, areas: Array.isArray(answer.areas) ? answer.areas : [], noArea: Number(answer.no_area ?? 0) }
   keepPeople(key, value)
   return value
 }
@@ -187,13 +153,13 @@ async function requestHouseholdPage(key: string, page: number, queryTerm: string
   return value
 }
 
-const FIRST_PEOPLE = cacheKey('', 0, 'all')
+const FIRST_PEOPLE = cacheKey('', 0, scopeOf({}))
 const FIRST_HOUSEHOLDS = cacheKey('', 0)
 
 function keepPeople(key: string, value: PeoplePage) {
   peopleCache.set(key, { ...value, savedAt: Date.now() })
   rememberPeople(value.rows.map((row) => ({ id: row.id, name: row.full_name, gender: row.gender })))
-  if (key === FIRST_PEOPLE) save('people', value)
+  if (key === FIRST_PEOPLE) save('people-2', value)
 }
 
 function keepHouseholds(key: string, value: HouseholdPage) {
@@ -203,9 +169,9 @@ function keepHouseholds(key: string, value: HouseholdPage) {
 }
 
 /** First page already known on this device, whatever its age. */
-export function knownPeople(term: string, photoOnly: boolean): PeoplePage | null {
-  const key = cacheKey(term, 0, photoOnly ? 'photo' : 'all')
-  return peopleCache.get(key) ?? (key === FIRST_PEOPLE ? readSaved<PeoplePage>('people') : null)
+export function knownPeople(term: string, filters: DirectoryFilters): PeoplePage | null {
+  const key = cacheKey(term, 0, scopeOf(filters))
+  return peopleCache.get(key) ?? (key === FIRST_PEOPLE ? readSaved<PeoplePage>('people-2') : null)
 }
 
 export function knownHouseholds(term: string): HouseholdPage | null {

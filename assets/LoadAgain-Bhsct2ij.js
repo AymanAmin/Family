@@ -1,0 +1,2 @@
+import{n as e,t}from"./jsx-runtime-CBYkxpZ6.js";var n=e(),r=t(),i=0;function a({onAgain:e}){let t=(0,n.useRef)(e);return t.current=e,(0,n.useEffect)(()=>{if(Date.now()-i<3e4)return;let e=window.setTimeout(()=>{i=Date.now(),t.current()},4e3);return()=>window.clearTimeout(e)},[]),(0,r.jsxs)(`div`,{className:`load-again`,role:`alert`,children:[(0,r.jsx)(`p`,{children:`الخدمة مشغولة الآن، ولم تصل البيانات.`}),(0,r.jsx)(`button`,{type:`button`,onClick:e,children:`حاول مرة أخرى`})]})}export{a as t};
+//# sourceMappingURL=LoadAgain-Bhsct2ij.js.map

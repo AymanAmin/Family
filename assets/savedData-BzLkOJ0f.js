@@ -1,0 +1,2 @@
+var e=`sila-data:1:`;function t(t){try{let n=window.localStorage.getItem(e+t);if(!n)return null;let r=JSON.parse(n);return Date.now()-r.at<6048e5?r.value:null}catch{return null}}function n(t,n){try{window.localStorage.setItem(e+t,JSON.stringify({at:Date.now(),value:n}))}catch{}}export{n,t};
+//# sourceMappingURL=savedData-BzLkOJ0f.js.map

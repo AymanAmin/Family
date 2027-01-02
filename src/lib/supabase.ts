@@ -1,3 +1,4 @@
+import { appFetch } from './requests'
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
 
 const configuredUrl = import.meta.env.VITE_SUPABASE_URL?.trim()
@@ -125,7 +126,7 @@ function protectSession(client: SupabaseClient): SupabaseClient {
 /** Says when something was sent, so that the member's waiting records are read again wherever it was sent from. */
 const sending = /\/rest\/v1\/(rpc\/(create|link|request|submit|suggest|update|delete|review|archive)_|(people|person_relationships|events)(\?|$))/
 async function announceSent(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-  const answer = await fetch(input, init)
+  const answer = await appFetch(input, init)
   if (answer.ok && init?.method && init.method !== 'GET' && init.method !== 'HEAD' && sending.test(String(input instanceof Request ? input.url : input))) window.dispatchEvent(new Event('sila:sent'))
   return answer
 }

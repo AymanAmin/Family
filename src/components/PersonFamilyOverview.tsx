@@ -1,3 +1,4 @@
+import LoadAgain from './LoadAgain'
 import { usePending } from '../lib/pending'
 import { splitName } from '../lib/arabicText'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
@@ -42,15 +43,11 @@ const slotConfig: Record<RelationSlot, { label: string; gender: Exclude<Gender, 
   sister: { label: 'إضافة أخت', gender: 'female', relationLabel: 'الأخت' },
 }
 
-function fallbackRelationType(type: string, currentIsSource: boolean) {
-  if (type === 'parent') return currentIsSource ? 'child' : 'parent'
-  if (type === 'child') return currentIsSource ? 'parent' : 'child'
-  return type
-}
 
 export default function PersonFamilyOverview({ personId, personName, personGender, sessionUserId, isAdmin = false, onOpenPerson, onChanged }: Props) {
   const [rows, setRows] = useState<KinshipRow[]>([])
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
   const [message, setMessage] = useState('')
   const [activeSlot, setActiveSlot] = useState<RelationSlot | null>(null)
   const [mode, setMode] = useState<'new' | 'existing'>('new')
@@ -66,6 +63,7 @@ export default function PersonFamilyOverview({ personId, personName, personGende
     const seen = known<KinshipRow[]>(`kin:${personId}`)
     setRows(seen ?? [])
     setLoading(!seen)
+    setFailed(false)
     const kinship = await loadKinship(personId)
     if (wantedRef.current !== personId) return
 
@@ -84,26 +82,10 @@ export default function PersonFamilyOverview({ personId, personName, personGende
       return
     }
 
-    const fallback = await supabase.from('person_relationships')
-      .select('source_person_id,target_person_id,relation_type,source:people!person_relationships_source_person_id_fkey(id,full_name,gender),target:people!person_relationships_target_person_id_fkey(id,full_name,gender)')
-      .eq('status', 'approved')
-      .or(`source_person_id.eq.${personId},target_person_id.eq.${personId}`)
-
-    const mapped: KinshipRow[] = (fallback.data ?? []).flatMap((item: any) => {
-      const currentIsSource = item.source_person_id === personId
-      const value = currentIsSource ? item.target : item.source
-      const other = Array.isArray(value) ? value[0] : value
-      if (!other?.id || !other?.full_name) return []
-      return [{
-        related_person_id: other.id,
-        full_name: other.full_name,
-        gender: other.gender ?? null,
-        relation_type: fallbackRelationType(item.relation_type, currentIsSource),
-        is_inferred: false,
-      }]
-    })
-    setRows(mapped)
+    // No answer. Saying so is better than an empty family, which would invite him to add people who are already there.
+    console.error('relatives not loaded', kinship.error)
     setLoading(false)
+    setFailed(!seen)
   }, [personId])
 
   useEffect(() => { void load() }, [load])
@@ -254,13 +236,13 @@ export default function PersonFamilyOverview({ personId, personName, personGende
   return <section className="family-overview-card detail-section" aria-label={`الأسرة المباشرة لـ ${personName}`}>
     {message && <div className="family-overview-message" role="status">{message}</div>}
 
-    {loading ? <div className="family-overview-loading">جارٍ تجهيز العلاقات…</div> : rows.length || sessionUserId ? <div className="family-groups">
+    {loading ? <div className="family-overview-loading">جارٍ تجهيز العلاقات…</div> : failed ? <LoadAgain onAgain={() => void load()} /> : rows.length || sessionUserId ? <div className="family-groups">
       {group('الوالدان', parents, [...(hasFather ? [] : ['father' as const]), ...(hasMother ? [] : ['mother' as const])])}
       {group(personGender === 'female' ? 'الزوج' : spouses.length > 1 ? 'الزوجات' : 'الزوجة', spouses, [personGender === 'female' ? 'husband' : 'wife'])}
       {group('الأبناء والبنات', children, ['son', 'daughter'])}
       {group('الإخوة والأخوات', siblings, ['brother', 'sister'])}
     </div> : <p className="family-empty">لم تُسجّل أسرته بعد. سجّل دخولك لتضيف من تعرفه.</p>}
-    {sessionUserId && !loading && <button className="family-overview-help" type="button" onClick={() => openHelp('profile')}><HeritageIcon name="help" />كيف أضيف أبًا أو ابنًا أو زوجة؟</button>}
+    {sessionUserId && !loading && !failed && <button className="family-overview-help" type="button" onClick={() => openHelp('profile')}><HeritageIcon name="help" />كيف أضيف أبًا أو ابنًا أو زوجة؟</button>}
 
     {addModal}
   </section>

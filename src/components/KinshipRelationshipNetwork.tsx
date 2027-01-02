@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { keep, known, loadKinship, rememberPeople } from '../lib/profileData'
+import LoadAgain from './LoadAgain'
 import { Portrait } from './Heritage'
 import { supabase } from '../lib/supabase'
 import { shortName } from '../lib/arabicText'
@@ -62,10 +63,6 @@ function relationLabel(type: string, gender: string | null): string {
   return 'صلة قرابة'
 }
 
-function relatedPerson(value: DirectRelatedPerson) {
-  if (!value) return null
-  return Array.isArray(value) ? value[0] ?? null : value
-}
 
 function dedupeRows(items: KinshipRow[]): KinshipRow[] {
   const map = new Map<string, KinshipRow>()
@@ -128,8 +125,7 @@ export default function KinshipRelationshipNetwork({ personId, personName, perso
   const [shown, setShown] = useState<{ focus: Focus; rows: KinshipRow[] } | null>(null)
   const [loading, setLoading] = useState(true)
   const [siblingsOpen, setSiblingsOpen] = useState(false)
-  const [smartAvailable, setSmartAvailable] = useState(true)
-  const [extendedAvailable, setExtendedAvailable] = useState(true)
+  const [failedId, setFailedId] = useState('')
   const selfRef = useRef<HTMLDivElement | null>(null)
   const movedRef = useRef(false)
 
@@ -142,6 +138,7 @@ export default function KinshipRelationshipNetwork({ personId, personName, perso
       const seen = known<KinshipRow[]>(`tree:${focus.id}`)
       if (seen) setShown({ focus, rows: seen })
       setLoading(!seen)
+      setFailedId('')
 
       const [smart, extended] = await Promise.all([
         loadKinship(focus.id),
@@ -154,29 +151,14 @@ export default function KinshipRelationshipNetwork({ personId, personName, perso
         keep(`tree:${focus.id}`, rows)
         rememberPeople(rows.map((row) => ({ id: row.related_person_id, name: row.full_name, gender: row.gender })))
         setShown({ focus, rows })
-        setSmartAvailable(true)
-        setExtendedAvailable(!extended.error)
         setLoading(false)
         return
       }
 
-      const fallback = await supabase.from('person_relationships')
-        .select('source_person_id,target_person_id,relation_type,notes,source:people!person_relationships_source_person_id_fkey(id,full_name,gender),target:people!person_relationships_target_person_id_fkey(id,full_name,gender)')
-        .eq('status', 'approved').or(`source_person_id.eq.${focus.id},target_person_id.eq.${focus.id}`)
       if (cancelled) return
-      const mapped: KinshipRow[] = (fallback.data ?? []).flatMap((relation): KinshipRow[] => {
-        const selectedIsSource = relation.source_person_id === focus.id
-        const other = relatedPerson((selectedIsSource ? relation.target : relation.source) as DirectRelatedPerson)
-        if (!other?.id || !other.full_name) return []
-        let canonicalType = relation.relation_type
-        if (relation.relation_type === 'parent') canonicalType = selectedIsSource ? 'child' : 'parent'
-        if (relation.relation_type === 'child') canonicalType = selectedIsSource ? 'parent' : 'child'
-        return [{ related_person_id: other.id, full_name: other.full_name, gender: other.gender ?? null, relation_type: canonicalType, relation_detail: relation.notes ?? null, is_inferred: false, shared_parent_count: null }]
-      })
-      setShown({ focus, rows: dedupeRows([...mapped, ...extendedRows]) })
-      setSmartAvailable(false)
-      setExtendedAvailable(!extended.error)
+      console.error('tree not loaded', smart.error)
       setLoading(false)
+      if (!seen) setFailedId(focus.id)
     }
     void load(); return () => { cancelled = true }
   }, [focus])
@@ -214,7 +196,7 @@ export default function KinshipRelationshipNetwork({ personId, personName, perso
   const unplacedGrandparents = grandparents.filter((row) => !fatherSide.includes(row) && !motherSide.includes(row))
 
   return <>
-    {!shown ? <div className="empty-state compact">جارٍ رسم الشجرة…</div> : <>
+    {failedId === focus.id ? <LoadAgain onAgain={() => setFocus({ ...focus })} /> : !shown ? <div className="empty-state compact">جارٍ رسم الشجرة…</div> : <>
       <div className={`kinship-map door-tree${loading ? ' is-moving' : ''}`} key={current.id} aria-busy={loading}>
         {father && mother && grandparents.length > 0 ? <>
           <KinGroup type="grandparent" rows={unplacedGrandparents} onSelect={select} />
@@ -253,7 +235,5 @@ export default function KinshipRelationshipNetwork({ personId, personName, perso
         <div className="kin-extended-grid">{extendedTypes.map((type) => <KinGroup key={type} type={type} rows={of(type)} onSelect={select} />)}</div>
       </details>}
     </>}
-    {!smartAvailable && <div className="kinship-update-note">شغّل أحدث <code>supabase/SETUP.sql</code> لتفعيل الاستنتاج الأساسي للقرابة.</div>}
-    {!extendedAvailable && <div className="kinship-update-note extended-note">لتفعيل العم والعمة والخال والخالة وأبناءهم شغّل <code>supabase/migrations/202608070009_extended_parent_sibling_kinship.sql</code> مرة واحدة.</div>}
   </>
 }

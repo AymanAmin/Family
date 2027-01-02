@@ -1,6 +1,7 @@
 import { shown } from './pending'
 import { shortName } from './arabicText'
 import { publishesDirectly } from './roles'
+import { findPeople as findInIndex } from './peopleIndex'
 import { supabase } from './supabase'
 
 export type Someone = { id: string; name: string; gender: 'male' | 'female' | null }
@@ -122,9 +123,9 @@ export function fatherNameFrom(fullName: string): string {
 }
 
 export async function findPeople(term: string, gender: 'male' | 'female', excludeId: string): Promise<(Someone & { birthYear: number | null })[]> {
-  const { data, error } = await supabase!.rpc('search_people_names_v2', { p_query: term.trim(), p_limit: 6, p_exclude_id: excludeId, p_gender: gender, p_prefix: true })
-  if (error) throw error
-  return ((data ?? []) as { id: string; full_name: string; gender: Someone['gender']; birth_year: number | null }[]).map((row) => ({ id: row.id, name: row.full_name, gender: row.gender, birthYear: row.birth_year }))
+  const rows = await findInIndex(term, { limit: 6, exclude: excludeId, gender, prefix: true })
+  if (!rows) throw new Error('names not searched')
+  return rows.map((row) => ({ id: row.id, name: row.full_name, gender: row.gender as Someone['gender'], birthYear: row.birth_year }))
 }
 
 export type Fact = { deceased: true } | { birthYear: number }

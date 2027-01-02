@@ -100,7 +100,7 @@ export default function AdminPendingDashboard() {
   useEffect(() => {
     if (!canModerate) return
     void loadCounts()
-    const interval = window.setInterval((): void => { void loadCounts() }, 45_000)
+    const interval = window.setInterval((): void => { if (!document.hidden) void loadCounts() }, 45_000)
     const refresh = (): void => { void loadCounts() }
     window.addEventListener('sila:moderation-updated', refresh)
     return () => {

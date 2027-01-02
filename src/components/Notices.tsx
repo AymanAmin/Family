@@ -12,7 +12,7 @@ export function useNotices(userId: string | undefined) {
   }, [userId])
   useEffect(() => {
     if (!userId) { setRows([]); return }
-    const refresh = () => { void load() }
+    const refresh = () => { if (!document.hidden) void load() }
     refresh()
     const timer = window.setInterval(refresh, 60_000)
     document.addEventListener('visibilitychange', refresh)

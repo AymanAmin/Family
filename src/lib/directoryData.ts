@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import { rememberPeople } from './profileData'
+import { haveIndex, peopleReady, searchIndex, sortByName } from './peopleIndex'
 import { readSaved, save } from './savedData'
 
 type RelatedFamily = { name?: string } | { name?: string }[] | null
@@ -40,13 +41,13 @@ export type AreaCount = { name: string; count: number }
 export type PeoplePage = { rows: DirectoryPerson[]; count: number | null; hasMore: boolean; areas: AreaCount[]; noArea: number }
 export type HouseholdPage = { rows: DirectoryHousehold[]; count: number | null; hasMore: boolean }
 
-const PEOPLE_PAGE = 12
+const PEOPLE_PAGE = 24
 // The database does the same work for 8 families as for 50 (its limit), so ask for 50 at once.
 const HOUSEHOLD_PAGE = 50
-const CACHE_TTL = 45_000
-const LATER_PAGES_TTL = 5 * 60_000
-const peopleCache = new Map<string, PeoplePage & { savedAt: number }>()
+// The heaviest list there is, and it changes a few times a day. What the reader sends himself clears it below.
+const CACHE_TTL = 10 * 60_000
 const householdCache = new Map<string, HouseholdPage & { savedAt: number }>()
+if (typeof window !== 'undefined') window.addEventListener('sila:sent', () => householdCache.clear())
 
 function cacheKey(term: string, page: number, scope = 'all') {
   return `${term.trim().toLocaleLowerCase('ar')}::${page}::${scope}`
@@ -87,41 +88,46 @@ function normalizeHousehold(item: Record<string, unknown>): DirectoryHousehold {
   }
 }
 
-/** Same filters, same text, whatever order they were chosen in. */
-const scopeOf = (filters: DirectoryFilters) => JSON.stringify(Object.entries(filters).filter(([, value]) => value).sort(([a], [b]) => a.localeCompare(b)))
 const NOTHING: PeoplePage = { rows: [], count: null, hasMore: false, areas: [], noArea: 0 }
+
+/** A page out of the list on this device; nothing is asked. */
+function localPage(page: number, term: string, filters: DirectoryFilters): PeoplePage {
+  const all = searchIndex(term, (person) => (!filters.gender || person.gender === filters.gender) && (!filters.life || person.is_deceased === (filters.life === 'dead')) && (!filters.photo || Boolean(person.photo_url)) && (!filters.verified || person.is_verified))
+  const counts = new Map<string, number>()
+  let noArea = 0
+  for (const person of all) if (person.area_name) counts.set(person.area_name, (counts.get(person.area_name) ?? 0) + 1); else noArea += 1
+  const chosen = all.filter((person) => (!filters.area || person.area_name === filters.area) && (!filters.no_area || !person.area_name))
+  const list = filters.sort === 'name' ? sortByName(chosen) : chosen
+  const from = page * PEOPLE_PAGE
+  const rows = list.slice(from, from + PEOPLE_PAGE)
+  rememberPeople(rows.map((row) => ({ id: row.id, name: row.full_name, gender: row.gender })))
+  return {
+    rows: rows.map((row) => normalizePerson(row as unknown as Record<string, unknown>)), count: list.length, hasMore: from + PEOPLE_PAGE < list.length, noArea,
+    areas: [...counts].map(([name, count]) => ({ name, count })).sort((x, y) => y.count - x.count || x.name.localeCompare(y.name, 'ar')),
+  }
+}
 
 export async function fetchPeoplePage(page: number, queryTerm: string, filters: DirectoryFilters = {}, forceFresh = false): Promise<PeoplePage> {
   if (!supabase) return NOTHING
-  const key = cacheKey(queryTerm, page, scopeOf(filters))
-  const cached = peopleCache.get(key)
-  if (!forceFresh && cached && Date.now() - cached.savedAt < (page ? LATER_PAGES_TTL : CACHE_TTL)) return cached
-
-  const pending = pendingPeople.get(key)
-  if (pending) return pending
-  const request = requestPeoplePage(key, page, queryTerm, filters).finally(() => pendingPeople.delete(key))
-  pendingPeople.set(key, request)
-  return request
+  // Only this device's very first visit, with no answer for the list, still goes to the database page by page.
+  if (await peopleReady(forceFresh)) return localPage(page, queryTerm, filters)
+  return requestPeoplePage(page, queryTerm, filters)
 }
 
-const pendingPeople = new Map<string, Promise<PeoplePage>>()
-
-async function requestPeoplePage(key: string, page: number, queryTerm: string, filters: DirectoryFilters): Promise<PeoplePage> {
+async function requestPeoplePage(page: number, queryTerm: string, filters: DirectoryFilters): Promise<PeoplePage> {
   const from = page * PEOPLE_PAGE
   const { data, error } = await supabase!.rpc('get_directory_v1', { p_query: queryTerm.trim() || null, p_filters: filters, p_limit: PEOPLE_PAGE, p_offset: from })
   const answer = data as { total?: number; rows?: Record<string, unknown>[]; areas?: AreaCount[]; no_area?: number } | null
   if (error || !answer || !Array.isArray(answer.rows)) { console.error('directory not loaded', error); throw new Error('تعذر تحميل الدليل. تأكد من الاتصال وحاول مرة أخرى.') }
   const count = Number(answer.total ?? 0)
-  const value: PeoplePage = { rows: answer.rows.map(normalizePerson), count, hasMore: from + PEOPLE_PAGE < count, areas: Array.isArray(answer.areas) ? answer.areas : [], noArea: Number(answer.no_area ?? 0) }
-  keepPeople(key, value)
-  return value
+  return { rows: answer.rows.map(normalizePerson), count, hasMore: from + PEOPLE_PAGE < count, areas: Array.isArray(answer.areas) ? answer.areas : [], noArea: Number(answer.no_area ?? 0) }
 }
 
 export async function fetchHouseholdPage(page: number, queryTerm: string, forceFresh = false): Promise<HouseholdPage> {
   if (!supabase) return { rows: [], count: null, hasMore: false }
   const key = cacheKey(queryTerm, page)
   const cached = householdCache.get(key)
-  if (!forceFresh && cached && Date.now() - cached.savedAt < (page ? LATER_PAGES_TTL : CACHE_TTL)) return cached
+  if (!forceFresh && cached && Date.now() - cached.savedAt < CACHE_TTL) return cached
 
   const pending = pendingHouseholds.get(key)
   if (pending) return pending
@@ -153,14 +159,7 @@ async function requestHouseholdPage(key: string, page: number, queryTerm: string
   return value
 }
 
-const FIRST_PEOPLE = cacheKey('', 0, scopeOf({}))
 const FIRST_HOUSEHOLDS = cacheKey('', 0)
-
-function keepPeople(key: string, value: PeoplePage) {
-  peopleCache.set(key, { ...value, savedAt: Date.now() })
-  rememberPeople(value.rows.map((row) => ({ id: row.id, name: row.full_name, gender: row.gender })))
-  if (key === FIRST_PEOPLE) save('people-2', value)
-}
 
 function keepHouseholds(key: string, value: HouseholdPage) {
   householdCache.set(key, { ...value, savedAt: Date.now() })
@@ -168,11 +167,8 @@ function keepHouseholds(key: string, value: HouseholdPage) {
   if (key === FIRST_HOUSEHOLDS) save('households-50', value)
 }
 
-/** First page already known on this device, whatever its age. */
-export function knownPeople(term: string, filters: DirectoryFilters): PeoplePage | null {
-  const key = cacheKey(term, 0, scopeOf(filters))
-  return peopleCache.get(key) ?? (key === FIRST_PEOPLE ? readSaved<PeoplePage>('people-2') : null)
-}
+/** First page from the list already on this device, whatever its age. */
+export const knownPeople = (term: string, filters: DirectoryFilters): PeoplePage | null => haveIndex() ? localPage(0, term, filters) : null
 
 export function knownHouseholds(term: string): HouseholdPage | null {
   const key = cacheKey(term, 0)

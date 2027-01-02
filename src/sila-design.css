@@ -1085,4 +1085,8 @@ body.area-active .app-shell > main > :not(.area-screen, .story-screen) { display
 @media (prefers-reduced-motion: no-preference) { .lin-place { animation: sila-rise .32s cubic-bezier(.2, .75, .25, 1) backwards !important; } }
 /* the branches tab draws this road already */
 .family-tree-page .lineage-breadcrumb { display: none !important; }
+
+/* ---------- when the database does not answer ---------- */
+.load-again { display: grid !important; justify-items: center !important; gap: 10px !important; padding: 26px 14px !important; color: var(--ink-1) !important; font-size: max(11.5px, calc(15.5px * var(--fs))) !important; line-height: 1.7 !important; text-align: center !important; } .load-again p { margin: 0 !important; }
+.load-again button { width: auto !important; min-height: max(44px, calc(46px * var(--cs))) !important; margin: 0 !important; padding: 0 22px !important; border: 1px solid var(--rule) !important; border-radius: 23px !important; background: var(--card) !important; color: var(--tint) !important; box-shadow: none !important; font-size: max(11.5px, calc(15px * var(--fs))) !important; font-weight: 700 !important; }
 }

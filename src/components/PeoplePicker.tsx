@@ -1,6 +1,7 @@
 import { shown } from '../lib/pending'
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type TouchEvent as ReactTouchEvent } from 'react'
 import { Portrait } from './Heritage'
+import { findPeople } from '../lib/peopleIndex'
 import { supabase } from '../lib/supabase'
 import { normalizeArabicSearch } from '../lib/arabicSearch'
 import VerifiedBadge from './VerifiedBadge'
@@ -27,8 +28,8 @@ type Props = {
   genderFilter?: GenderFilter
 }
 
-const SEARCH_DELAY = 320
-const CACHE_TTL = 60_000
+const SEARCH_DELAY = 90
+const CACHE_TTL = 20_000
 const TOUCH_SCROLL_THRESHOLD = 7
 const TOUCH_CLICK_SUPPRESS_MS = 420
 const resultCache = new Map<string, { savedAt: number; rows: PersonOption[] }>()
@@ -42,6 +43,7 @@ export default function PeoplePicker({ label, value, onChange, excludeId, requir
   const [selected, setSelected] = useState<PersonOption | null>(null)
   const [results, setResults] = useState<PersonOption[]>([])
   const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const timerRef = useRef<number | null>(null)
@@ -120,37 +122,11 @@ export default function PeoplePicker({ label, value, onChange, excludeId, requir
       const requestId = ++requestRef.current
       setLoading(true)
 
-      const smart = await supabase.rpc('search_people_names_v2', {
-        p_query: valueText.trim(),
-        p_limit: 20,
-        p_exclude_id: excludeId || null,
-        p_gender: genderFilter || null,
-        p_prefix: searchMode === 'prefix',
-      })
+      const rows = await findPeople(valueText, { limit: 20, exclude: excludeId, gender: genderFilter, prefix: searchMode === 'prefix' })
       if (requestId !== requestRef.current) return
-
-      if (!smart.error) {
-        const rows = (smart.data ?? []) as PersonOption[]
-        resultCache.set(key, { savedAt: Date.now(), rows })
-        setResults(rows)
-        setLoading(false)
-        return
-      }
-
-      // Compatibility fallback for deployments that have not received the v2 RPC yet.
-      const fallback = await supabase.rpc('search_people_names', {
-        p_query: valueText.trim(),
-        p_limit: 24,
-        p_exclude_id: excludeId || null,
-      })
-      if (requestId !== requestRef.current) return
-
-      const fallbackRows = ((fallback.data ?? []) as PersonOption[])
-        .filter((person) => !genderFilter || person.gender === genderFilter)
-        .filter((person) => searchMode !== 'prefix' || normalizeArabicSearch(person.full_name).startsWith(normalized))
-        .slice(0, 20)
-      resultCache.set(key, { savedAt: Date.now(), rows: fallbackRows })
-      setResults(fallbackRows)
+      if (rows) resultCache.set(key, { savedAt: Date.now(), rows })
+      setFailed(!rows)
+      setResults(rows ?? [])
       setLoading(false)
     }, SEARCH_DELAY)
   }
@@ -254,7 +230,7 @@ export default function PeoplePicker({ label, value, onChange, excludeId, requir
                 <Portrait className="people-picker-avatar" gender={person.gender} name={person.full_name} />
                 <span><span className="verified-name-line"><strong>{person.full_name}</strong>{person.is_verified && <VerifiedBadge compact />}</span><small>{person.birth_year || 'سنة الميلاد غير محددة'}</small></span>
               </button>
-            )) : <div className="people-picker-state">لا توجد نتيجة مطابقة لهذا الاسم.</div>}
+            )) : <div className="people-picker-state">{failed ? 'تعذر البحث الآن. حاول بعد قليل.' : 'لا توجد نتيجة مطابقة لهذا الاسم.'}</div>}
           </div>
         )}
       </div>

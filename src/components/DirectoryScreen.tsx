@@ -162,7 +162,7 @@ export default function DirectoryScreen({ initialTerm = '', initialTab = 'all', 
     if (normalized.length === 1) return
     debounceRef.current = window.setTimeout(() => {
       setSubmittedTerm(normalized)
-    }, 360)
+    }, tab === 'people' ? 90 : 450)
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {

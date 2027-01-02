@@ -1,5 +1,6 @@
 import { PENDING_CHANGED, pendingPhoto } from '../lib/pending'
 import { useEffect } from 'react'
+import { indexedPhoto } from '../lib/peopleIndex'
 import { supabase } from '../lib/supabase'
 import '../person-photo.css'
 
@@ -32,8 +33,11 @@ const photoById = new Map<string, PhotoCacheEntry>()
 const loadedPhotoUrls = new Set<string>()
 const photoLoadPromises = new Map<string, Promise<boolean>>()
 let scanFrame = 0
-let scanForced = false
-let requestSerial = 0
+let scanning = false
+let scanAgain = false
+/** After a failed request, faces wait this long before they are asked for again. */
+const AFTER_FAILURE = 20_000
+const failedUntil = new Map<string, number>()
 
 function normalizedName(value: string | null | undefined) {
   return (value ?? '').replace(/\s+/g, ' ').trim()
@@ -97,7 +101,7 @@ function collectBindings(): AvatarBinding[] {
   add('.account-area .account-profile-button', (avatar) => textFrom(avatar.closest('.account-area'), '.account-copy strong'))
 
   // Directory, pickers and family/person lists.
-  add('.directory-person-card .directory-avatar', (avatar) => textFrom(avatar.closest('.directory-person-card'), '.directory-card-copy strong'))
+  add('.directory-person-card .directory-avatar', (avatar) => textFrom(avatar.closest('.directory-person-card'), '.directory-card-copy strong'), datasetPersonId)
   add('.people-picker-selected .people-picker-avatar', (avatar) => textFrom(avatar.closest('.people-picker-selected'), 'strong'))
   add('.people-picker-menu > button .people-picker-avatar', (avatar) => textFrom(avatar.closest('button'), 'strong'))
   add('.family-member-card .family-member-avatar', (avatar) => textFrom(avatar.closest('.family-member-card'), 'strong'))
@@ -198,44 +202,34 @@ function applyPhoto(binding: AvatarBinding, url: string | null) {
   })
 }
 
-async function fetchPhotosByIds(ids: string[]) {
-  if (!supabase || !ids.length) return
-  const { data, error } = await supabase
-    .from('people')
-    .select('id,photo_url')
-    .eq('status', 'approved')
-    .in('id', ids)
+const later = (keys: string[]) => keys.forEach((key) => failedUntil.set(key, Date.now() + AFTER_FAILURE))
 
-  if (error) return
-  const now = Date.now()
-  const returned = new Set<string>()
-  for (const row of data ?? []) {
-    const id = typeof row.id === 'string' ? row.id : ''
-    if (!id) continue
-    returned.add(id)
-    photoById.set(id, { url: safePhotoUrl(row.photo_url), savedAt: now })
+async function fetchPhotosByIds(ids: string[]) {
+  for (let index = 0; index < ids.length; index += 60) {
+    const chunk = ids.slice(index, index + 60)
+    const { data, error } = await supabase!
+      .from('people')
+      .select('id,photo_url')
+      .eq('status', 'approved')
+      .in('id', chunk)
+
+    if (error) { later(chunk); continue }
+    const urls = new Map((data ?? []).map((row) => [String(row.id), safePhotoUrl(row.photo_url)]))
+    chunk.forEach((id) => photoById.set(id, { url: urls.get(id) ?? null, savedAt: Date.now() }))
   }
-  ids.forEach((id) => {
-    if (!returned.has(id)) photoById.set(id, { url: null, savedAt: now })
-  })
 }
 
 async function fetchPhotos(names: string[]) {
-  if (!supabase || !names.length) return
-  const requestId = ++requestSerial
-  const groups = new Map<string, NamePhotoGroup>()
-
   for (let index = 0; index < names.length; index += 40) {
     const chunk = names.slice(index, index + 40)
-    const { data, error } = await supabase
+    const { data, error } = await supabase!
       .from('people')
       .select('full_name,photo_url')
       .eq('status', 'approved')
       .in('full_name', chunk)
 
-    if (requestId !== requestSerial) return
-    if (error) continue
-
+    if (error) { later(chunk); continue }
+    const groups = new Map<string, NamePhotoGroup>()
     for (const row of data ?? []) {
       const name = normalizedName(row.full_name)
       if (!name) continue
@@ -246,55 +240,54 @@ async function fetchPhotos(names: string[]) {
       else group.missingPhoto = true
       groups.set(name, group)
     }
+    chunk.forEach((name) => {
+      const group = groups.get(name)
+      const safeUniqueUrl = group && !group.missingPhoto && group.urls.size === 1 ? Array.from(group.urls)[0] ?? null : null
+      photoByName.set(name, { url: safeUniqueUrl, savedAt: Date.now() })
+    })
   }
-
-  const now = Date.now()
-  names.forEach((name) => {
-    const group = groups.get(name)
-    const safeUniqueUrl = group && !group.missingPhoto && group.urls.size === 1 ? Array.from(group.urls)[0] ?? null : null
-    photoByName.set(name, { url: safeUniqueUrl, savedAt: now })
-  })
 }
 
-async function scanAndApply(force = false) {
+/** Puts up the faces already known, and returns those still to be asked for. */
+function applyKnown() {
+  const now = Date.now()
+  const ids = new Set<string>()
+  const names = new Set<string>()
+  for (const binding of collectBindings()) {
+    const { personId, name } = binding
+    const listed = personId && !photoById.has(personId) ? indexedPhoto(personId) : undefined
+    if (personId && listed !== undefined) photoById.set(personId, { url: safePhotoUrl(listed), savedAt: now })
+    const cached = personId ? photoById.get(personId) : photoByName.get(name)
+    if ((!cached || now - cached.savedAt > PHOTO_CACHE_TTL) && now > (failedUntil.get(personId ?? name) ?? 0)) (personId ? ids : names).add(personId ?? name)
+    applyPhoto(binding, (personId ? pendingPhoto(personId) : null) ?? cached?.url ?? null)
+  }
+  return { ids: [...ids], names: [...names] }
+}
+
+/** One question at a time: whatever appears on screen meanwhile goes into the next one, instead of asking again for the same faces. */
+async function scanAndApply() {
   if (!supabase) return
-  const bindings = collectBindings()
-  if (!bindings.length) return
-
-  const now = Date.now()
-  const idsToFetch = [...new Set(bindings.map((item) => item.personId).filter((id): id is string => Boolean(id)).filter((id) => {
-    if (force) return true
-    const cached = photoById.get(id)
-    return !cached || now - cached.savedAt > PHOTO_CACHE_TTL
-  }))]
-
-  if (idsToFetch.length) await fetchPhotosByIds(idsToFetch)
-
-  const namesToFetch = [...new Set(bindings.filter((item) => !item.personId).map((item) => item.name).filter((name) => {
-    if (force) return true
-    const cached = photoByName.get(name)
-    return !cached || now - cached.savedAt > PHOTO_CACHE_TTL
-  }))]
-
-  if (namesToFetch.length) await fetchPhotos(namesToFetch)
-
-  bindings.forEach((binding) => {
-    const url = binding.personId
-      ? pendingPhoto(binding.personId) ?? photoById.get(binding.personId)?.url ?? null
-      : photoByName.get(binding.name)?.url ?? null
-    applyPhoto(binding, url)
-  })
+  if (scanning) { applyKnown(); scanAgain = true; return }
+  scanning = true
+  try {
+    do {
+      scanAgain = false
+      const { ids, names } = applyKnown()
+      if (!ids.length && !names.length) break
+      await Promise.all([fetchPhotosByIds(ids), fetchPhotos(names)])
+      applyKnown()
+    } while (scanAgain)
+  } finally {
+    scanning = false
+  }
 }
 
-function scheduleScan(force = false) {
+function scheduleScan() {
   // Join a pending scan instead of restarting it, so constant DOM changes cannot starve it.
-  scanForced = scanForced || force
   if (scanFrame) return
   scanFrame = window.requestAnimationFrame(() => {
-    const forced = scanForced
     scanFrame = 0
-    scanForced = false
-    void scanAndApply(forced)
+    void scanAndApply()
   })
 }
 
@@ -310,16 +303,7 @@ export function notifyPersonPhotoUpdated(fullName: string, photoUrl: string | nu
 
 export default function PersonPhotoEverywhere(): null {
   useEffect(() => {
-    let lastDisplayedPersonId = displayedPersonId()
-
-    const onDomChanged = () => {
-      const nextDisplayedPersonId = displayedPersonId()
-      const personChanged = nextDisplayedPersonId !== lastDisplayedPersonId
-      lastDisplayedPersonId = nextDisplayedPersonId
-      scheduleScan(personChanged)
-    }
-
-    const observer = new MutationObserver(onDomChanged)
+    const observer = new MutationObserver(() => scheduleScan())
     const onPending = () => scheduleScan()
     window.addEventListener(PENDING_CHANGED, onPending)
     observer.observe(document.body, {
@@ -334,14 +318,12 @@ export default function PersonPhotoEverywhere(): null {
       const name = normalizedName(detail?.fullName)
       if (name) photoByName.set(name, { url: safePhotoUrl(detail?.photoUrl), savedAt: Date.now() })
       if (detail?.personId) photoById.set(detail.personId, { url: safePhotoUrl(detail.photoUrl), savedAt: Date.now() })
-      // Refetch id-bound avatars too when the existing caller only supplied a name.
-      scheduleScan(Boolean(!detail?.personId))
+      // Ask again for id-bound avatars too when the existing caller only supplied a name.
+      else photoById.clear()
+      scheduleScan()
     }
 
-    const onRouteChange = () => {
-      lastDisplayedPersonId = displayedPersonId()
-      scheduleScan(true)
-    }
+    const onRouteChange = () => scheduleScan()
     window.addEventListener('sila:person-photo-updated', onPhotoUpdated)
     window.addEventListener('hashchange', onRouteChange)
     window.addEventListener('popstate', onRouteChange)

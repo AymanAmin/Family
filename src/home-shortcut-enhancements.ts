@@ -1,4 +1,5 @@
 import { setAttr, setClass } from './lib/domWrite'
+import { isElder } from './lib/topAncestors'
 import { supabase } from './lib/supabase'
 
 const ORDER_STYLE_ID = 'home-shortcut-order-style'
@@ -91,7 +92,7 @@ async function loadAncestorCount(force = false) {
   ancestorLoading = (async () => {
     const { data, error } = await supabase.rpc('get_public_top_ancestors')
     if (!error && Array.isArray(data)) {
-      ancestorCount = String(data.length)
+      ancestorCount = String(data.filter(isElder).length)
       ancestorLoadedAt = Date.now()
       scheduleSync()
     }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { readSaved, save } from '../lib/savedData'
 import { HeritageIcon, Portrait } from './Heritage'
 import { createPortal } from 'react-dom'
+import { ELDER_GENERATIONS, ELDER_RULE, isElder } from '../lib/topAncestors'
 import { supabase } from '../lib/supabase'
 import { normalizeArabicSearch } from '../lib/arabicSearch'
 
@@ -144,7 +145,7 @@ export default function TopAncestorsScreen() {
     }
 
     const saved = readSaved<TopAncestor[]>('ancestors')
-    if (saved) setAncestors(saved)
+    if (saved) setAncestors(saved.filter(isElder))
     setLoading(!saved)
     setMessage('')
     const { data, error } = await supabase.rpc('get_public_top_ancestors')
@@ -158,8 +159,9 @@ export default function TopAncestorsScreen() {
       return
     }
 
-    setAncestors((data ?? []) as TopAncestor[])
-    save('ancestors', data ?? [])
+    const elders = ((data ?? []) as TopAncestor[]).filter(isElder)
+    setAncestors(elders)
+    save('ancestors', elders)
   }, [])
 
   useEffect(() => {
@@ -304,9 +306,11 @@ export default function TopAncestorsScreen() {
           {([['descendants', 'الأكثر ذرية'], ['generations', 'الأكثر أجيالًا'], ['name', 'الاسم']] as const).map(([mode, label]) => <button key={mode} type="button" aria-pressed={sortMode === mode} onClick={() => setSortMode(mode)}>{label}</button>)}
         </div>
 
+        {!message && <p className="elders-rule">{ELDER_RULE}</p>}
+
         {message ? <div className="elders-note" role="alert"><p>{message}</p><button type="button" disabled={loading} onClick={() => void loadAncestors()}>أعد المحاولة</button></div>
           : !loaded && !ancestors.length ? <div className="elders-list is-loading" role="status" aria-label="جارٍ التحميل">{[0, 1, 2, 3, 4].map((item) => <span key={item} />)}</div>
-          : !visibleAncestors.length ? <div className="elders-note"><p>{search ? `لا يوجد جد أو ابن باسم «${search.trim()}».` : 'لم تُسجل بعد عائلة من ثلاثة أجيال.'}</p>{search && <button type="button" onClick={() => setSearch('')}>امسح البحث</button>}</div>
+          : !visibleAncestors.length ? <div className="elders-note"><p>{search ? `لا يوجد جد أو ابن باسم «${search.trim()}».` : `لم تُسجل بعد عائلة من ${ELDER_GENERATIONS} أجيال.`}</p>{search && <button type="button" onClick={() => setSearch('')}>امسح البحث</button>}</div>
           : <ul className="elders-list">
             {visibleAncestors.map((ancestor) => {
               const id = ancestor.root_person_id

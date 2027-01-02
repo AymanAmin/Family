@@ -1367,12 +1367,6 @@ function App() {
               key={`tree-${screenEpochs.tree}`}
               initialPersonId={treeLaunchPersonId}
               onOpenPerson={(id) => void openPersonById(id)}
-              onAddPerson={(id) => {
-                if (!requireAccount()) return
-                setPersonRelationForm({ relation_type: id ? 'child' : '', related_person_id: id || '', notes: '' })
-                setAddMode('person')
-                setView('add')
-              }}
               onAddRelation={(id) => {
                 if (!requireAccount()) return
                 if (id) setRelationshipForm((current) => ({ ...current, source_person_id: id }))

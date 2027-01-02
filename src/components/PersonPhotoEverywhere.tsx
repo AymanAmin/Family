@@ -106,23 +106,16 @@ function collectBindings(): AvatarBinding[] {
   add('.direct-relation-person > span:first-child', (avatar) => textFrom(avatar.closest('.direct-relation-person'), '.direct-relation-copy strong'))
 
   // Tree, kinship path and relationship-network avatars.
-  add('.tree-focus-summary .tree-focus-avatar', (avatar) => textFrom(avatar.closest('.tree-focus-summary'), 'strong'))
   add('.kin-node .kin-avatar', (avatar) => textFrom(avatar.closest('.kin-node'), '.kin-copy strong'), datasetPersonId)
   add('.kin-self .kin-self-ring', (avatar) => textFrom(avatar.closest('.kin-self'), 'strong'), datasetPersonId)
   add('.kin-road-step .kin-road-avatar', (avatar) => textFrom(avatar.closest('.kin-road-step'), 'strong'), datasetPersonId)
   add('.path-person-node > span:first-child', (avatar) => textFrom(avatar.closest('.path-person-node'), 'strong'))
   add('.kinship-branch-node > span:first-child', (avatar) => textFrom(avatar.closest('.kinship-branch-node'), 'strong'))
 
-  // Lineage hierarchy: root, branches, expanded nodes, spouses and family groups.
-  add('.lineage-spouse-rail > button > span:first-child', (avatar) => textFrom(avatar.closest('button'), 'strong'))
-  add('.lineage-expand-main .lineage-expand-avatar', (avatar) => textFrom(avatar.closest('.lineage-expand-main'), '.lineage-expand-copy strong'))
-  add('.lineage-household-group > header button > span:first-child', (avatar) => textFrom(avatar.closest('button'), 'strong'))
-  add('.lineage-root-node > span', (avatar) => textFrom(avatar.closest('.lineage-root-node'), 'strong'))
-  add('.lineage-branch-strip > button > span:first-child', (avatar) => {
-    const button = avatar.closest('button')
-    const branchLabel = textFrom(button, 'strong')
-    return normalizedName(branchLabel.replace(/^فرع\s+/u, ''))
-  })
+  // Branches view: the top ancestor, whoever the road stops at, and his children.
+  add('.lin-root .lin-face', (avatar) => textFrom(avatar.closest('button'), 'strong'), datasetPersonId)
+  add('.lin-who .lin-face', (avatar) => textFrom(avatar.closest('.lin-who'), 'h3'), datasetPersonId)
+  add('.lin-doors .lin-face', (avatar) => normalizedName(avatar.closest('button')?.title), datasetPersonId)
   add('.lineage-person-chip > span:first-child', (avatar) => textFrom(avatar.closest('.lineage-person-chip'), 'strong'))
   add('.lineage-family-spouses button > span:first-child', (avatar) => textFrom(avatar.closest('button'), 'b'))
 

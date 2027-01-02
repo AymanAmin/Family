@@ -9,14 +9,21 @@ type Props = {
   personGender?: string | null
   onOpenPerson: (personId: string) => void
   onAddRelation?: () => void
+  /** Set by the tree screen, whose own tabs choose the view. */
+  view?: KinshipView
 }
 
-type ViewMode = 'lineage' | 'network'
+export type KinshipView = 'lineage' | 'network'
 
-export default function KinshipNetwork({ personId, personName, personGender, onOpenPerson, onAddRelation }: Props) {
-  const [viewMode, setViewMode] = useState<ViewMode>('network')
+export default function KinshipNetwork({ personId, personName, personGender, onOpenPerson, onAddRelation, view }: Props) {
+  const [chosen, setViewMode] = useState<KinshipView>('network')
+  const viewMode = view ?? chosen
 
   return <section className="detail-section kinship-section">
+    {view ? <div className="kinship-heading-actions tree-actions">
+      <button type="button" onClick={() => onOpenPerson(personId)}>الملف</button>
+      {onAddRelation && <button type="button" onClick={onAddRelation}>إضافة صلة</button>}
+    </div> : <>
     <div className="kinship-heading">
       <div>
         <span className="eyebrow">شجرة النسب</span>
@@ -30,11 +37,12 @@ export default function KinshipNetwork({ personId, personName, personGender, onO
       <button type="button" role="tab" aria-selected={viewMode === 'network'} className={viewMode === 'network' ? 'active' : ''} onClick={() => setViewMode('network')}>الشجرة</button>
       <button type="button" role="tab" aria-selected={viewMode === 'lineage'} className={viewMode === 'lineage' ? 'active' : ''} onClick={() => setViewMode('lineage')}>الفروع والأجيال</button>
     </div>
+    </>}
 
     {viewMode === 'network' ? (
       <KinshipRelationshipNetwork personGender={personGender} personId={personId} personName={personName} onOpenPerson={onOpenPerson} onAddRelation={onAddRelation} />
     ) : (
-      <LineageHierarchyView personId={personId} personName={personName} onOpenPerson={onOpenPerson} onShowNetwork={() => setViewMode('network')} />
+      <LineageHierarchyView personGender={personGender} personId={personId} personName={personName} onOpenPerson={onOpenPerson} onShowNetwork={() => setViewMode('network')} />
     )}
   </section>
 }

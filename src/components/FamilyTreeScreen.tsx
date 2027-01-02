@@ -1,6 +1,5 @@
 import { shown, withEdits } from '../lib/pending'
 import { useEffect, useRef, useState } from 'react'
-import { Portrait } from './Heritage'
 import { supabase } from '../lib/supabase'
 import PeoplePicker from './PeoplePicker'
 import KinshipNetwork from './KinshipNetwork'
@@ -19,18 +18,12 @@ type PersonSummary = {
 type Props = {
   initialPersonId?: string | null
   onOpenPerson: (personId: string) => void
-  onAddPerson: (personId?: string) => void
   onAddRelation: (personId?: string) => void
 }
 
-type Mode = 'tree' | 'path'
+type Mode = 'tree' | 'branches' | 'path'
 
 type SharedKinshipSelection = { fromId: string; toId: string }
-
-function familyName(value: PersonSummary['families']) {
-  if (!value) return ''
-  return Array.isArray(value) ? value[0]?.name ?? '' : value.name ?? ''
-}
 
 function sharedKinshipSelection(): SharedKinshipSelection | null {
   if (typeof window === 'undefined') return null
@@ -41,7 +34,7 @@ function sharedKinshipSelection(): SharedKinshipSelection | null {
   return fromId && toId && fromId !== toId ? { fromId, toId } : null
 }
 
-export default function FamilyTreeScreen({ initialPersonId, onOpenPerson, onAddPerson, onAddRelation }: Props) {
+export default function FamilyTreeScreen({ initialPersonId, onOpenPerson, onAddRelation }: Props) {
   const sharedSelectionRef = useRef<SharedKinshipSelection | null>(sharedKinshipSelection())
   const [mode, setMode] = useState<Mode>(sharedSelectionRef.current ? 'path' : 'tree')
   const [focusId, setFocusId] = useState(initialPersonId ?? '')
@@ -93,29 +86,19 @@ export default function FamilyTreeScreen({ initialPersonId, onOpenPerson, onAddP
 
       <nav className="tree-mode-tabs" aria-label="أدوات شجرة العائلة">
         <button type="button" className={mode === 'tree' ? 'active' : ''} onClick={() => setMode('tree')}><b>الشجرة</b></button>
+        <button type="button" className={mode === 'branches' ? 'active' : ''} onClick={() => setMode('branches')}><b>الفروع</b></button>
         <button type="button" className={mode === 'path' ? 'active' : ''} onClick={() => setMode('path')}><b>صلة القرابة</b></button>
       </nav>
 
-      {mode === 'tree' ? (
+      {mode !== 'path' ? (
         <div className="tree-workspace">
-          <section className="tree-focus-card">
-            <div className="tree-card-heading"><div><h2>شجرة مَن تريد أن ترى؟</h2></div>{focus && <button type="button" onClick={() => onOpenPerson(focus.id)}>فتح الملف</button>}</div>
-            <PeoplePicker searchMode="broad" label="اكتب اسم الشخص" value={focusId} onChange={(id) => { setFocusId(id); if (id && !fromId) setFromId(id) }} />
-            {focusLoading && <div className="tree-inline-loading">جارٍ تجهيز الشجرة…</div>}
-            {focus && !focusLoading && (
-              <div className="tree-focus-summary">
-                <Portrait className="tree-focus-avatar" gender={focus.gender} name={focus.full_name} />
-                <div><strong>{focus.full_name}</strong><small>{familyName(focus.families) || 'العائلة غير محددة'}{focus.birth_year ? ` · ${focus.birth_year}` : ''}</small></div>
-                <div className="tree-focus-actions">
-                  <button type="button" className="tree-add-person" onClick={() => onAddPerson(focus.id)}>＋ فرد</button>
-                  <button type="button" onClick={() => onAddRelation(focus.id)}>＋ صلة</button>
-                </div>
-              </div>
-            )}
-          </section>
+          <div className={`tree-who${focus ? ' is-chosen' : ''}`}>
+            <PeoplePicker searchMode="broad" label="شجرة مَن تريد أن ترى؟" value={focusId} onChange={(id) => { setFocusId(id); if (id && !fromId) setFromId(id) }} />
+            {focusLoading && !focus && <div className="tree-inline-loading">جارٍ تجهيز الشجرة…</div>}
+          </div>
 
           {focus ? (
-            <KinshipNetwork personGender={focus.gender} personId={focus.id} personName={focus.full_name} onOpenPerson={onOpenPerson} onAddRelation={() => onAddRelation(focus.id)} />
+            <KinshipNetwork view={mode === 'branches' ? 'lineage' : 'network'} personGender={focus.gender} personId={focus.id} personName={focus.full_name} onOpenPerson={onOpenPerson} onAddRelation={() => onAddRelation(focus.id)} />
           ) : (
             <section className="tree-empty-stage">
               <div className="tree-empty-visual" aria-hidden="true"><span className="root">؟</span><span className="node n1" /><span className="node n2" /><span className="node n3" /><span className="node n4" /></div>
@@ -124,7 +107,7 @@ export default function FamilyTreeScreen({ initialPersonId, onOpenPerson, onAddP
             </section>
           )}
 
-          {focus && !focusLoading && <LineageSummaryCard compact personId={focus.id} personName={focus.full_name} onOpenPerson={onOpenPerson} />}
+          {focus && !focusLoading && mode === 'tree' && <LineageSummaryCard compact personId={focus.id} personName={focus.full_name} onOpenPerson={onOpenPerson} />}
         </div>
       ) : (
         <KinshipPath fromId={fromId} toId={toId} onFrom={setFromId} onTo={setToId} onOpenPerson={onOpenPerson} onAddRelation={(id) => onAddRelation(id)} />

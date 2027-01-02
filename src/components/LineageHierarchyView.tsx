@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { keep, known } from '../lib/profileData'
+import { arabicCount, childrenCount, shortName, splitName, wivesCount } from '../lib/arabicText'
+import { setLineageShare } from '../lib/lineageShare'
 import { Portrait } from './Heritage'
 import { supabase } from '../lib/supabase'
-import { childrenCount } from '../lib/arabicText'
-import '../lineage-hierarchy.css'
-import '../lineage-expand-tree.css'
 
 type Gender = 'male' | 'female' | null
 
@@ -41,7 +40,6 @@ type ChildRow = {
   gender: Gender
   direct_child_count: number
   has_children: boolean
-  branch_name: string | null
   spouses: SpouseSummary[]
 }
 
@@ -72,33 +70,14 @@ type HouseholdGroup = {
 type Props = {
   personId: string
   personName: string
+  personGender?: string | null
   onOpenPerson: (personId: string) => void
   onShowNetwork: () => void
 }
 
-function safePath(value: LineageContext['ancestry_path']) {
-  return Array.isArray(value) ? value : []
-}
+type Step = { id: string; name: string; gender: string | null }
 
-function childCountLabel(count: number) {
-  if (count <= 0) return 'لا أبناء مسجلون'
-  if (count === 1) return 'ابن/ابنة واحدة'
-  if (count === 2) return 'ابنان/ابنتان'
-  return `${count} أبناء مباشرين`
-}
-
-function householdChildCountLabel(count: number) {
-  if (count <= 0) return 'لا أبناء مشتركين مسجلون'
-  if (count === 1) return 'ابن/ابنة واحدة'
-  if (count === 2) return 'ابنان/ابنتان'
-  return childrenCount(count)
-}
-
-function spouseRoleLabel(gender: Gender) {
-  if (gender === 'female') return 'الزوجة'
-  if (gender === 'male') return 'الزوج'
-  return 'الزوج/الزوجة'
-}
+type LineageAnswer = { context: LineageContext; overview: LineageOverview | null; households: Record<string, HouseholdGroup[]> }
 
 function normalizeSpouses(value: unknown): SpouseSummary[] {
   if (!Array.isArray(value)) return []
@@ -113,24 +92,6 @@ function normalizeSpouses(value: unknown): SpouseSummary[] {
       gender: row.gender === 'male' || row.gender === 'female' ? row.gender : null,
       display_name: typeof row.display_name === 'string' ? row.display_name : null,
       child_count: typeof row.child_count === 'number' ? row.child_count : Number(row.child_count ?? 0) || 0,
-    }]
-  })
-}
-
-function normalizeChildRows(value: unknown): ChildRow[] {
-  if (!Array.isArray(value)) return []
-  return value.flatMap((item): ChildRow[] => {
-    if (!item || typeof item !== 'object') return []
-    const row = item as Record<string, unknown>
-    if (typeof row.person_id !== 'string' || typeof row.full_name !== 'string') return []
-    return [{
-      person_id: row.person_id,
-      full_name: row.full_name,
-      gender: row.gender === 'male' || row.gender === 'female' ? row.gender : null,
-      direct_child_count: typeof row.direct_child_count === 'number' ? row.direct_child_count : Number(row.direct_child_count ?? 0) || 0,
-      has_children: Boolean(row.has_children),
-      branch_name: typeof row.branch_name === 'string' ? row.branch_name : null,
-      spouses: normalizeSpouses(row.spouses),
     }]
   })
 }
@@ -167,7 +128,6 @@ function groupHouseholdRows(rows: HouseholdRpcRow[]): HouseholdGroup[] {
         gender: row.child_gender,
         direct_child_count: Number(row.child_direct_child_count ?? 0) || 0,
         has_children: Boolean(row.child_has_children),
-        branch_name: null,
         spouses: normalizeSpouses(row.child_spouses),
       })
     }
@@ -179,132 +139,88 @@ function groupHouseholdRows(rows: HouseholdRpcRow[]): HouseholdGroup[] {
   }))
 }
 
-type LineageAnswer = {
-  context: LineageContext | null; overview: LineageOverview | null; branches: ChildRow[]; spouses: SpouseSummary[]
-  branchId: string; households: Record<string, HouseholdGroup[]>; expanded: string[]
+const branchesCount = (count: number) => arabicCount(count, { one: 'فرع', two: 'فرع', few: 'فروع', many: 'فرعًا' })
+/** The counted word alone, because the number stands above it in its own size. */
+const wordOf = (text: string) => text.replace(/^\d+\s*/u, '')
+
+async function fetchHouseholds(id: string): Promise<HouseholdGroup[]> {
+  const { data, error } = await supabase!.rpc('get_lineage_households_v2', { p_person_id: id })
+  if (error) throw error
+  return groupHouseholdRows((data ?? []) as HouseholdRpcRow[])
 }
 
-export default function LineageHierarchyView({ personId, personName, onOpenPerson, onShowNetwork }: Props) {
-  const touchedRef = useRef(false)
-  const [context, setContext] = useState<LineageContext | null>(null)
-  const [overview, setOverview] = useState<LineageOverview | null>(null)
-  const [branches, setBranches] = useState<ChildRow[]>([])
-  const [rootSpouses, setRootSpouses] = useState<SpouseSummary[]>([])
-  const [selectedBranchId, setSelectedBranchId] = useState('')
-  const [householdsByPerson, setHouseholdsByPerson] = useState<Record<string, HouseholdGroup[]>>({})
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set())
-  const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set())
+/** From the top ancestor down to the father, whose children (the person among them) are then on screen. */
+function startingTrail(context: LineageContext): Step[] {
+  const path = (Array.isArray(context.ancestry_path) ? context.ancestry_path : []).map((item): Step => ({ id: item.person_id, name: item.full_name, gender: null }))
+  const root: Step = { id: context.root_person_id, name: context.root_name, gender: 'male' }
+  if (path[0]?.id !== root.id) return [root]
+  path[0] = root
+  return path.length > 1 ? path.slice(0, -1) : path
+}
+
+function spouseWords(spouses: SpouseSummary[]) {
+  if (!spouses.length) return ''
+  if (spouses.length > 1) return spouses[0].gender === 'male' ? '' : wivesCount(spouses.length)
+  return `${spouses[0].gender === 'male' ? 'زوجها' : 'زوجته'} ${shortName(spouses[0].full_name)}`
+}
+
+/** One generation at a time: the road down from the top ancestor, then the children of whoever it stops at. */
+export default function LineageHierarchyView({ personId, personName, personGender, onOpenPerson, onShowNetwork }: Props) {
+  const [answer, setAnswer] = useState<LineageAnswer | null>(null)
+  const [households, setHouseholds] = useState<Record<string, HouseholdGroup[]>>({})
+  const [trail, setTrail] = useState<Step[]>([])
   const [loading, setLoading] = useState(true)
   const [message, setMessage] = useState('')
+  const [failedId, setFailedId] = useState('')
+  const placeRef = useRef<HTMLDivElement>(null)
+  const movedRef = useRef(false)
 
   useEffect(() => {
-    if (!supabase || !personId) {
-      setLoading(false)
-      return
-    }
-
+    if (!supabase || !personId) { setLoading(false); return }
     let cancelled = false
 
-    async function fetchChildren(parentId: string): Promise<ChildRow[]> {
-      const { data, error } = await supabase!.rpc('get_lineage_children_v2', { p_parent_person_id: parentId })
-      if (error) throw error
-      return normalizeChildRows(data ?? [])
-    }
-
-    async function fetchHouseholds(parentId: string): Promise<HouseholdGroup[]> {
-      const { data, error } = await supabase!.rpc('get_lineage_households_v2', { p_person_id: parentId })
-      if (error) throw error
-      return groupHouseholdRows((data ?? []) as HouseholdRpcRow[])
-    }
-
     async function load() {
-      setLoading(true)
+      const saved = known<LineageAnswer>(`lineage-steps:${personId}`)
+      movedRef.current = false
       setMessage('')
-      setLoadingIds(new Set())
-      touchedRef.current = false
-      const show = (answer: LineageAnswer) => {
-        setContext(answer.context)
-        setOverview(answer.overview)
-        setBranches(answer.branches)
-        setRootSpouses(answer.spouses)
-        setSelectedBranchId(answer.branchId)
-        setHouseholdsByPerson(answer.households)
-        setExpandedIds(new Set(answer.expanded))
-      }
-      const seen = known<LineageAnswer>(`lineage:${personId}`)
-      show(seen ?? { context: null, overview: null, branches: [], spouses: [], branchId: '', households: {}, expanded: [] })
-      if (seen) setLoading(false)
+      setFailedId('')
+      setAnswer(saved)
+      setHouseholds(saved?.households ?? {})
+      setTrail(saved ? startingTrail(saved.context) : [])
+      setLoading(!saved)
 
-      const { data: contextData, error: contextError } = await supabase!.rpc('get_person_lineage_context', {
-        p_person_id: personId,
-      })
-      if (cancelled) return
-
-      const contexts = (contextData ?? []) as LineageContext[]
-      const activeContext = contexts[0] ?? null
-      if (contextError && seen) return
-      if (contextError || !activeContext) {
-        setContext(null)
+      const { data, error } = await supabase!.rpc('get_person_lineage_context', { p_person_id: personId })
+      if (cancelled || (error && saved)) return
+      const context = ((data ?? []) as LineageContext[])[0] ?? null
+      if (error || !context) {
+        setAnswer(null)
         setLoading(false)
-        setMessage('لم يُعتمد أصل لهذا المسار بعد. يمكنك متابعة إدخال الوالدين، وسيظهر الهيكل تلقائيًا عند اتصاله بأصل معتمد.')
+        setMessage(error ? 'تعذر تحميل الفروع الآن. تأكد من الاتصال وحاول مرة أخرى.' : 'أضف والد هذا الشخص وجده، وستظهر الفروع هنا عندما يتصل بجد أعلى معتمد.')
         return
       }
 
+      const steps = startingTrail(context)
       try {
-        const [overviewResult, directBranches, rootHouseholds] = await Promise.all([
-          supabase!.rpc('get_lineage_overview', {
-            p_root_person_id: activeContext.root_person_id,
-            p_max_depth: 20,
-          }),
-          fetchChildren(activeContext.root_person_id),
-          fetchHouseholds(activeContext.root_person_id),
+        const [overview, ...groups] = await Promise.all([
+          supabase!.rpc('get_lineage_overview', { p_root_person_id: context.root_person_id, p_max_depth: 20 }),
+          ...steps.map((step) => fetchHouseholds(step.id)),
         ])
         if (cancelled) return
-        if (overviewResult.error) throw overviewResult.error
-
-        const currentOverview = (((overviewResult.data ?? []) as LineageOverview[])[0] ?? null)
-        const preferredBranchId = activeContext.generation > 0 && activeContext.branch_person_id
-          ? directBranches.find((branch) => branch.person_id === activeContext.branch_person_id)?.person_id ?? ''
-          : ''
-        const initialBranchId = preferredBranchId || directBranches[0]?.person_id || ''
-        const householdCache: Record<string, HouseholdGroup[]> = {}
-        const expanded = new Set<string>()
-
-        const rootSpouseList = rootHouseholds
-          .filter((group) => group.spouse)
-          .map((group) => group.spouse as SpouseSummary)
-
-        const focusPath = safePath(activeContext.ancestry_path)
-        if (initialBranchId) {
-          const pathIds = focusPath.map((item) => item.person_id)
-          const initialBranchIndex = pathIds.indexOf(initialBranchId)
-          if (initialBranchIndex >= 0) {
-            const parents = pathIds.slice(initialBranchIndex, -1)
-            const households = await Promise.all(parents.map((parentId) => fetchHouseholds(parentId)))
-            if (cancelled) return
-            parents.forEach((parentId, index) => { householdCache[parentId] = households[index]; expanded.add(parentId) })
-          } else {
-            const branch = directBranches.find((item) => item.person_id === initialBranchId)
-            if (branch?.has_children) {
-              householdCache[initialBranchId] = await fetchHouseholds(initialBranchId)
-              if (cancelled) return
-              expanded.add(initialBranchId)
-            }
-          }
+        const next: LineageAnswer = {
+          context,
+          overview: ((overview.data ?? []) as LineageOverview[])[0] ?? null,
+          households: Object.fromEntries(steps.map((step, index) => [step.id, groups[index]])),
         }
-
-        const answer: LineageAnswer = {
-          context: activeContext, overview: currentOverview, branches: directBranches, spouses: rootSpouseList,
-          branchId: initialBranchId, households: householdCache, expanded: [...expanded],
-        }
-        keep(`lineage:${personId}`, answer)
-        // A reader who already opened other branches keeps them.
-        if (!touchedRef.current) show(answer)
+        keep(`lineage-steps:${personId}`, next)
+        setAnswer(next)
+        setHouseholds((current) => ({ ...current, ...next.households }))
+        // A reader who already moved to another branch stays there.
+        if (!movedRef.current) setTrail(steps)
         setLoading(false)
       } catch {
-        if (cancelled || seen) return
+        if (cancelled || saved) return
         setLoading(false)
-        setMessage('تعذر تحميل هيكل النسب الآن. يمكنك استخدام شبكة العلاقات مؤقتًا.')
+        setMessage('تعذر تحميل الفروع الآن. تأكد من الاتصال وحاول مرة أخرى.')
       }
     }
 
@@ -312,195 +228,134 @@ export default function LineageHierarchyView({ personId, personName, onOpenPerso
     return () => { cancelled = true }
   }, [personId])
 
-  const focusPath = useMemo(() => safePath(context?.ancestry_path ?? null), [context])
-  const selectedBranch = useMemo(
-    () => branches.find((branch) => branch.person_id === selectedBranchId) ?? null,
-    [branches, selectedBranchId],
-  )
+  const place = trail[trail.length - 1]
+  const groups = place ? households[place.id] : undefined
 
-  async function ensureHouseholds(person: ChildRow) {
-    if (!supabase || !person.has_children || householdsByPerson[person.person_id] || loadingIds.has(person.person_id)) return
-    setLoadingIds((current) => new Set(current).add(person.person_id))
-    const { data, error } = await supabase.rpc('get_lineage_households_v2', { p_person_id: person.person_id })
-    setLoadingIds((current) => {
-      const next = new Set(current)
-      next.delete(person.person_id)
-      return next
+  useEffect(() => {
+    if (!place || groups || failedId === place.id) return
+    let cancelled = false
+    fetchHouseholds(place.id)
+      .then((rows) => { if (!cancelled) setHouseholds((current) => ({ ...current, [place.id]: rows })) })
+      .catch(() => { if (!cancelled) setFailedId(place.id) })
+    return () => { cancelled = true }
+  }, [place, groups, failedId])
+
+  useEffect(() => {
+    if (!movedRef.current || !place) return
+    const box = placeRef.current
+    if (box && box.getBoundingClientRect().top < 64) box.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }, [place])
+
+  // The shared picture holds the generations that the reader opened.
+  useEffect(() => {
+    if (!answer || !trail.length) { setLineageShare(null); return }
+    const childrenOf = (id: string) => (households[id] ?? []).flatMap((group) => group.children).map((child) => ({ id: child.person_id, gender: child.gender, name: child.full_name }))
+    const { context, overview } = answer
+    const branches = childrenOf(context.root_person_id)
+    const genders = new Map(Object.keys(households).flatMap(childrenOf).map((child) => [child.id, child.gender]))
+    setLineageShare({
+      root: { id: context.root_person_id, gender: 'male', name: context.root_name },
+      lineage: context.lineage_name,
+      spouses: (households[context.root_person_id] ?? []).flatMap((group) => group.spouse ? [group.spouse.full_name] : []),
+      stats: overview ? [
+        { value: String(overview.direct_children_count), label: wordOf(branchesCount(overview.direct_children_count)) },
+        { value: String(overview.descendant_count), label: 'من الذرية' },
+        { value: String(overview.max_depth), label: 'أجيال' },
+      ] : [],
+      path: (Array.isArray(context.ancestry_path) ? context.ancestry_path : []).map((item) => ({ id: item.person_id, gender: genders.get(item.person_id) ?? null, name: item.full_name })),
+      branches,
+      generations: trail.length > 1
+        ? [branches.filter((branch) => branch.id === trail[1].id), ...trail.slice(1).map((step) => childrenOf(step.id))].filter((rows) => rows.length)
+        : [],
     })
-    if (error) {
-      setMessage(`تعذر تحميل أسرة ${person.full_name}. أعد المحاولة.`)
-      return
-    }
-    setHouseholdsByPerson((current) => ({
-      ...current,
-      [person.person_id]: groupHouseholdRows((data ?? []) as HouseholdRpcRow[]),
-    }))
+    return () => setLineageShare(null)
+  }, [answer, trail, households])
+
+  function go(next: Step[]) {
+    movedRef.current = true
+    setFailedId('')
+    setTrail(next)
   }
 
-  async function togglePerson(person: ChildRow) {
-    touchedRef.current = true
-    if (!person.has_children) return
-    const currentlyExpanded = expandedIds.has(person.person_id)
-    if (currentlyExpanded) {
-      setExpandedIds((current) => {
-        const next = new Set(current)
-        next.delete(person.person_id)
-        return next
-      })
-      return
-    }
-
-    await ensureHouseholds(person)
-    setExpandedIds((current) => new Set(current).add(person.person_id))
+  function openChild(child: ChildRow) {
+    const known = trail.some((step) => step.id === child.person_id)
+    if (!child.has_children || known) onOpenPerson(child.person_id)
+    else go([...trail, { id: child.person_id, name: child.full_name, gender: child.gender }])
   }
 
-  async function selectBranch(branch: ChildRow) {
-    touchedRef.current = true
-    setSelectedBranchId(branch.person_id)
-    setMessage('')
-    if (!branch.has_children) return
-    await ensureHouseholds(branch)
-    setExpandedIds((current) => new Set(current).add(branch.person_id))
-  }
+  if (loading) return <div className="lin-wait" role="status">جارٍ ترتيب الفروع…</div>
 
-  function renderSpouseRail(spouses: SpouseSummary[]) {
-    if (!spouses.length) return null
-    return <div className="lineage-spouse-rail" aria-label="الزوج أو الزوجة">
-      {spouses.map((spouse) => <button
-        type="button"
-        key={spouse.family_unit_id}
-        className={spouse.gender === 'female' ? 'female' : ''}
-        onClick={() => onOpenPerson(spouse.person_id)}
-        title={spouse.display_name || spouse.full_name}
-      >
-        <Portrait className="lineage-portrait" gender={spouse.gender} name={spouse.full_name} />
-        <span className="lineage-spouse-copy"><small>{spouseRoleLabel(spouse.gender)}</small><strong>{spouse.full_name}</strong></span>
-        {spouses.length > 1 && <b>{spouse.child_count}</b>}
-      </button>)}
-    </div>
-  }
-
-  function renderPersonNode(person: ChildRow, depth = 0, ancestry = new Set<string>()) {
-    const isCurrent = person.person_id === personId
-    const isExpanded = expandedIds.has(person.person_id)
-    const isLoading = loadingIds.has(person.person_id)
-    const householdGroups = householdsByPerson[person.person_id] ?? []
-    const cyclic = ancestry.has(person.person_id)
-    const nextAncestry = new Set(ancestry).add(person.person_id)
-
-    return <div className={`lineage-expand-node depth-${Math.min(depth, 6)} ${isCurrent ? 'current' : ''}`} key={`${person.person_id}-${depth}`} data-person-id={person.person_id} data-gender={person.gender ?? ''}>
-      <div className={`lineage-expand-card ${person.spouses.length ? 'has-spouses' : ''}`}>
-        <button
-          type="button"
-          className={`lineage-expand-main ${person.gender === 'female' ? 'female' : ''}`}
-          disabled={!person.has_children || cyclic}
-          onClick={() => void togglePerson(person)}
-          aria-expanded={person.has_children ? isExpanded : undefined}
-        >
-          <Portrait className="lineage-expand-avatar" gender={person.gender} name={person.full_name} />
-          <span className="lineage-expand-copy">
-            <strong>{person.full_name}</strong>
-            <small>{isCurrent ? 'الشخص الحالي · ' : ''}{childCountLabel(person.direct_child_count)}</small>
-          </span>
-          {person.has_children && <span className={`lineage-expand-chevron ${isExpanded ? 'open' : ''}`}>{isLoading ? '…' : '⌄'}</span>}
-        </button>
-        {renderSpouseRail(person.spouses)}
-        <button type="button" className="lineage-expand-profile" onClick={() => onOpenPerson(person.person_id)}>الملف</button>
-      </div>
-
-      {person.has_children && isExpanded && !cyclic && <div className="lineage-expand-households">
-        {isLoading && !householdGroups.length ? <div className="lineage-expand-loading">جارٍ تحميل الأسرة والأبناء…</div> : householdGroups.length ? householdGroups.map((group) => <section
-          className={`lineage-household-group ${group.group_type === 'unassigned' ? 'unassigned' : ''}`}
-          key={group.key}
-        >
-          <header>
-            {group.spouse ? <button type="button" onClick={() => onOpenPerson(group.spouse!.person_id)}>
-              <Portrait className="lineage-portrait" gender={group.spouse.gender} name={group.spouse.full_name} />
-              <span><small>{spouseRoleLabel(group.spouse.gender)}</small><strong>{group.spouse.full_name}</strong></span>
-            </button> : <div className="lineage-unassigned-parent">
-              <span>؟</span>
-              <div><small>بيانات غير مكتملة</small><strong>الوالد/الوالدة الآخر غير محدد</strong></div>
-            </div>}
-            <em>{householdChildCountLabel(group.children.length)}</em>
-          </header>
-          {group.children.length ? <div className="lineage-household-children">
-            {group.children.map((child) => renderPersonNode(child, depth + 1, nextAncestry))}
-          </div> : <div className="lineage-household-empty">لا يوجد أبناء مشتركين مسجلون لهذه الأسرة.</div>}
-        </section>) : <div className="lineage-expand-loading">لا توجد ذرية نشطة مسجلة.</div>}
-      </div>}
-    </div>
-  }
-
-  if (loading) {
-    return <div className="lineage-hierarchy-loading">جارٍ ترتيب الأصل والفروع والأسر…</div>
-  }
-
-  if (!context) {
-    return <div className="lineage-hierarchy-empty">
-      <span aria-hidden="true">⌁</span>
-      <strong>الهيكل سيكتمل مع البيانات</strong>
+  if (!answer || !place) {
+    return <div className="lin-wait">
+      <strong>لم تظهر الفروع بعد</strong>
       <p>{message}</p>
-      <button type="button" onClick={onShowNetwork}>عرض شبكة العلاقات الحالية</button>
+      <button type="button" onClick={onShowNetwork}>ارجع إلى الشجرة</button>
     </div>
   }
 
-  return <section className="lineage-hierarchy" aria-label={`هيكل نسب ${personName}`}>
-    <div className="lineage-hierarchy-overview">
-      <div className="lineage-root-family">
-        <button type="button" data-person-id={context.root_person_id} className={`lineage-root-node ${context.root_person_id === personId ? 'current' : ''}`} onClick={() => onOpenPerson(context.root_person_id)}>
-          <small>الجد الأعلى</small>
-          <Portrait className="lineage-portrait" gender="male" name={context.root_name} />
-          <strong>{context.root_name}</strong>
-          <em>{context.lineage_name}</em>
-        </button>
-        {rootSpouses.length > 0 && <div className="lineage-root-spouses">{renderSpouseRail(rootSpouses)}</div>}
+  const { context, overview } = answer
+  const home = startingTrail(context)
+  const atHome = home[home.length - 1].id === place.id
+  const atRoot = trail.length === 1
+  const father = trail[trail.length - 2]
+  const asChild = father && (households[father.id] ?? []).flatMap((group) => group.children).find((child) => child.person_id === place.id)
+  const placeGender = place.gender ?? asChild?.gender ?? (place.id === personId ? personGender : null) ?? null
+  const childTotal = (groups ?? []).reduce((sum, group) => sum + group.children.length, 0)
+  const alone = groups?.length === 1 ? groups[0] : null
+
+  return <section className="lin" aria-label={`فروع نسب ${personName}`}>
+    <header className="lin-root">
+      <button type="button" data-person-id={context.root_person_id} aria-label={`الجد الأعلى ${context.root_name}، اعرض فروعه`} aria-current={atRoot ? 'true' : undefined} onClick={() => go(trail.slice(0, 1))}>
+        <Portrait className="lin-face" gender="male" name={context.root_name} />
+        <span><small>الجد الأعلى</small><strong>{context.root_name}</strong></span>
+      </button>
+      {overview && <dl>
+        <div><dd>{overview.direct_children_count}</dd><dt>{wordOf(branchesCount(overview.direct_children_count))}</dt></div>
+        <div><dd>{overview.descendant_count}</dd><dt>من الذرية</dt></div>
+        <div><dd>{overview.max_depth}</dd><dt>أجيال</dt></div>
+      </dl>}
+    </header>
+
+    {(trail.length > 1 || !atHome) && <nav className="lin-trail" aria-label="الطريق من الجد الأعلى">
+      {trail.map((step, index) => <span key={step.id}>
+        {index > 0 && <i aria-hidden="true">‹</i>}
+        <button type="button" title={step.name} aria-label={step.name} aria-current={index === trail.length - 1 ? 'true' : undefined} disabled={index === trail.length - 1} onClick={() => go(trail.slice(0, index + 1))}>{splitName(step.name)[0]}</button>
+      </span>)}
+      {!atHome && <button type="button" className="lin-home" onClick={() => go(home)}>ارجع إلى {splitName(personName)[0]}</button>}
+    </nav>}
+
+    <div className="lin-place" key={place.id} ref={placeRef}>
+      <div className="lin-who">
+        {!atRoot && <Portrait className="lin-face" gender={placeGender} name={place.name} />}
+        <div>
+          <h3>{atRoot ? 'الفروع' : place.name}</h3>
+          <small>{[groups ? childrenCount(childTotal) : '', alone?.spouse ? spouseWords([alone.spouse]) : spouseWords((groups ?? []).flatMap((group) => group.spouse ? [group.spouse] : []))].filter(Boolean).join(' · ')}</small>
+        </div>
+        <button type="button" aria-label={`ملف ${place.name}`} onClick={() => onOpenPerson(place.id)}>الملف</button>
       </div>
-      <div className="lineage-root-stats">
-        <span><b>{overview?.direct_children_count ?? branches.length}</b><small>فروع</small></span>
-        <span><b>{overview?.descendant_count ?? '—'}</b><small>من الذرية</small></span>
-        <span><b>{overview?.max_depth ?? '—'}</b><small>أجيال</small></span>
-      </div>
+
+      {failedId === place.id ? <div className="lin-wait" role="alert"><p>تعذر تحميل الأبناء.</p><button type="button" onClick={() => setFailedId('')}>حاول مرة أخرى</button></div>
+        : !groups ? <div className="lin-wait" role="status">جارٍ تحميل الأبناء…</div>
+          : !childTotal ? <div className="lin-wait"><p>لم يُسجّل له أبناء بعد.</p></div>
+            : groups.map((group) => <section className="lin-house" key={group.key}>
+              {groups.length > 1 && <header>
+                {group.spouse
+                  ? <button type="button" onClick={() => onOpenPerson(group.spouse!.person_id)}><small>{group.spouse.gender === 'male' ? 'من زوجها' : 'من زوجته'}</small> {group.spouse.full_name}</button>
+                  : <span>{placeGender === 'female' ? 'الأب غير مسجل' : 'الأم غير مسجلة'}</span>}
+                <b>{group.children.length}</b>
+              </header>}
+              {group.children.length > 0 && <div className="lin-doors">
+                {group.children.map((child) => {
+                  const [own, rest] = splitName(child.full_name)
+                  return <button type="button" key={child.person_id} data-person-id={child.person_id} className={`${child.gender === 'female' ? 'female' : ''}${child.has_children ? ' has-children' : ''}${child.person_id === personId ? ' current' : ''}`} title={child.full_name} aria-label={`${child.full_name}، ${child.has_children ? `${childrenCount(child.direct_child_count)}، اعرضهم` : 'افتح الملف'}`} onClick={() => openChild(child)}>
+                    <Portrait className="lin-face" gender={child.gender} name={child.full_name} />
+                    <strong>{own}</strong>
+                    <small>{child.has_children ? childrenCount(child.direct_child_count) : splitName(place.name)[0] === splitName(rest)[0] ? '' : rest}</small>
+                  </button>
+                })}
+              </div>}
+            </section>)}
+      {childTotal > 0 && <p className="lin-tip">اضغط على من له أبناء لترى الجيل الذي بعده.</p>}
     </div>
-
-    {focusPath.length > 1 && <div className="lineage-focus-path" aria-label="مسار الشخص الحالي">
-      <small>مسارك داخل النسب</small>
-      <div>{focusPath.map((item, index) => <span key={item.person_id}>
-        {index > 0 && <i>←</i>}
-        <button type="button" data-person-id={item.person_id} className={item.person_id === personId ? 'current' : ''} onClick={() => onOpenPerson(item.person_id)}>{item.full_name}</button>
-      </span>)}</div>
-    </div>}
-
-    {branches.length > 0 ? <>
-      <div className="lineage-branch-heading">
-        <div><small>الفروع المباشرة</small><strong>اختر فرعًا ثم افتح الأسر والأبناء تدريجيًا</strong></div>
-        <span>{branches.length}</span>
-      </div>
-      <div className="lineage-branch-strip">
-        {branches.map((branch) => <button
-          type="button"
-          key={branch.person_id}
-          data-person-id={branch.person_id}
-          data-person-name={branch.full_name}
-          data-gender={branch.gender ?? ''}
-          className={`${branch.person_id === selectedBranchId ? 'active' : ''} ${branch.person_id === context.branch_person_id ? 'focus-branch' : ''}`}
-          onClick={() => void selectBranch(branch)}
-        >
-          <Portrait className="lineage-portrait" gender={branch.gender} name={branch.full_name} />
-          <strong>{branch.branch_name || `فرع ${branch.full_name}`}</strong>
-          <small>{branch.spouses.length > 1 ? `${branch.spouses.length} زيجات · ` : ''}{childCountLabel(branch.direct_child_count)}</small>
-        </button>)}
-      </div>
-
-      {selectedBranch && <div className="lineage-expand-tree">
-        <div className="lineage-expand-guide"><span>اضغط على الشخص لعرض أسرته وأبنائه</span><small>يُفصل أبناء كل زواج تلقائيًا، وزر «الملف» يفتح صفحة الشخص.</small></div>
-        {renderPersonNode(selectedBranch)}
-      </div>}
-    </> : <div className="lineage-hierarchy-empty compact">
-      <strong>الأصل معتمد ولا توجد فروع مسجلة بعد</strong>
-      <p>عند إضافة الأبناء سيظهرون هنا تلقائيًا كفروع.</p>
-    </div>}
-
-    {message && <div className="lineage-expand-message" role="status">{message}</div>}
-    <p className="lineage-hierarchy-footnote">تُعرض الزوجات والأزواج من وحدات الزواج المعتمدة، ويظهر الأبناء تحت الزوج/الزوجة الصحيحين فقط عندما يثبت الوالدان في بيانات النسب. الحالات غير المكتملة تبقى منفصلة بدون تخمين.</p>
   </section>
 }

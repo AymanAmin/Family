@@ -19,7 +19,13 @@ const ACCOUNT_COLUMNS = ['id', 'email', 'display_name', 'avatar_url', 'role', 'i
 /** Public lists that are costly to draw up and change a few times a day: kept on the device for a while, over reloads too. */
 const LASTING = /\/rpc\/(list_households_v1|get_public_top_ancestors|get_household_stats_v1|get_public_platform_stats|list_public_contributors_v1)$/
 const LASTING_MS = 15 * 60_000
-const LASTING_STORE = 'sila-data:answer:'
+/** Plain counts are cheap, and a wrong one on the first screen is noticed at once. */
+const COUNTS = /_stats(_v1)?:/
+const COUNTS_MS = 60_000
+const LASTING_STORE = 'sila-data:answer-2:'
+
+// Answers kept by an earlier version of the app.
+try { for (const name of Object.keys(localStorage)) if (name.startsWith('sila-data:answer:')) localStorage.removeItem(name) } catch { /* nothing kept */ }
 
 const answers = new Map<string, Promise<Response>>()
 let generation = 0
@@ -27,7 +33,7 @@ let generation = 0
 export function forgetAnswers() {
   generation += 1
   answers.clear()
-  try { for (const name of Object.keys(localStorage)) if (name.startsWith(LASTING_STORE)) localStorage.removeItem(name) } catch { /* nothing kept */ }
+  try { for (const name of Object.keys(localStorage)) if (name.startsWith('sila-data:answer')) localStorage.removeItem(name) } catch { /* nothing kept */ }
 }
 
 /** Whose answer it is: what waits for review is shown to its sender only. */
@@ -38,7 +44,7 @@ function reader(authorization: string | null) {
 function lastingAnswer(name: string): string | null {
   try {
     const kept = JSON.parse(localStorage.getItem(name) ?? 'null') as { at: number; text: string } | null
-    return kept && Date.now() - kept.at < LASTING_MS ? kept.text : null
+    return kept && Date.now() - kept.at < (COUNTS.test(name) ? COUNTS_MS : LASTING_MS) ? kept.text : null
   } catch { return null }
 }
 

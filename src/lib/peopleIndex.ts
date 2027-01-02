@@ -24,6 +24,7 @@ let entries: Entry[] | null = null
 let renewedAt = 0
 let failedAt = 0
 let renewing: Promise<boolean> | null = null
+let version = 0
 let byId = new Map<string, IndexedPerson>()
 
 /** As the database compares names, and «عبد الله» the same as «عبدالله». */
@@ -32,6 +33,7 @@ const plain = (name: string) => normalizeArabicSearch(name).replace(/(^| )عبد
 function adopt(people: IndexedPerson[]) {
   entries = people.map((row) => { const person = withEdits('people', row); const text = plain(person.full_name); return { person, text, words: text.split(' ') } })
   byId = new Map(entries.map(({ person }) => [person.id, person]))
+  version += 1
 }
 
 /** From the last visit, if there is nothing newer yet. */
@@ -44,6 +46,8 @@ function current(): Entry[] | null {
 }
 
 export const haveIndex = () => Boolean(current())
+export const indexedPerson = (id: string) => byId.get(id)
+export const peopleVersion = () => version
 
 async function renew(): Promise<boolean> {
   const people = new Map<string, IndexedPerson>()

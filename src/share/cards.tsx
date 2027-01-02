@@ -1,3 +1,4 @@
+import { loadExtendedKinship, loadKinship } from '../lib/profileData'
 import { supabase } from '../lib/supabase'
 import { contributionLine, personsAdded, type Contributor } from '../lib/contributors'
 import EventScene from '../components/EventScene'
@@ -53,8 +54,8 @@ const relationTitles: Array<[string, string]> = [
 
 async function loadKin(id: string, extended: boolean) {
   const [direct, more] = await Promise.all([
-    database().rpc('get_person_kinship', { p_person_id: id }),
-    extended ? database().rpc('get_person_extended_kinship', { p_person_id: id }) : Promise.resolve({ data: [], error: null }),
+    loadKinship(id),
+    extended ? loadExtendedKinship(id) : Promise.resolve({ data: [], error: null }),
   ])
   if (direct.error) throw new Error('تعذر تحميل أقارب هذا الشخص الآن.')
   const groups = new Map<string, SharePerson[]>()

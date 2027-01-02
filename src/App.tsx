@@ -16,7 +16,7 @@ import PersonEvents from './components/PersonEvents'
 import AppearanceSetting from './components/AppearanceSetting'
 import { readSaved, save } from './lib/savedData'
 import { keep, known, knownPersonName, loadPerson } from './lib/profileData'
-import { fetchPeoplePage } from './lib/directoryData'
+import { warmKin } from './lib/kinIndex'
 import { ThanksBand } from './components/ThanksScreen'
 import { MyFamilyCard } from './components/MyFamilyHost'
 import { onLinkChange } from './lib/familyQuestions'
@@ -435,7 +435,7 @@ function App() {
     const timer = window.setTimeout(() => {
       void Promise.all([
         import('./components/DirectoryScreen'), import('./components/NewsScreen'), import('./components/PersonFamilyOverview'), import('./components/FamilyTreeScreen'),
-        fetchPeoplePage(0, ''),
+        warmKin(),
       ]).catch((): void => undefined)
     }, 1200)
     return () => window.clearTimeout(timer)
@@ -1471,7 +1471,7 @@ function App() {
             </div>}
 
             {personTab === 'news' && <div className="person-tab-panel" role="tabpanel">
-              <PersonEvents personId={selectedPerson.id} onOpenNews={() => navigateFresh('news')} />
+              <PersonEvents personId={selectedPerson.id} gender={selectedPerson.gender} />
             </div>}
 
             <ReportButton kind="person" id={selectedPerson.id} title={selectedPerson.full_name} />

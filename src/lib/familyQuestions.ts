@@ -2,6 +2,7 @@ import { shown } from './pending'
 import { shortName } from './arabicText'
 import { publishesDirectly } from './roles'
 import { findPeople as findInIndex } from './peopleIndex'
+import { loadKinship } from './profileData'
 import { supabase } from './supabase'
 
 export type Someone = { id: string; name: string; gender: 'male' | 'female' | null }
@@ -55,7 +56,7 @@ const genderOf = (value: unknown): Someone['gender'] => {
 
 /** What the register does not know yet about this person's close family, nearest relatives first. */
 export async function loadQuestions(me: Someone): Promise<Question[]> {
-  const kinship = await supabase!.rpc('get_person_kinship', { p_person_id: me.id })
+  const kinship = await loadKinship(me.id)
   if (kinship.error) throw kinship.error
   const kin = (kinship.data ?? []) as Kin[]
   const seen = new Set([me.id])

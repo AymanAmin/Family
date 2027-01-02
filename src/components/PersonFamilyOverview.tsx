@@ -3,6 +3,7 @@ import { usePending } from '../lib/pending'
 import { splitName } from '../lib/arabicText'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { keep, known, loadKinship, rememberPeople } from '../lib/profileData'
+import { kinNow } from '../lib/kinIndex'
 import { HeritageIcon, Portrait } from './Heritage'
 import { openHelp } from '../lib/help'
 import { createPortal } from 'react-dom'
@@ -60,7 +61,7 @@ export default function PersonFamilyOverview({ personId, personName, personGende
   wantedRef.current = personId
   const load = useCallback(async () => {
     if (!supabase) return
-    const seen = known<KinshipRow[]>(`kin:${personId}`)
+    const seen = (kinNow(personId) as KinshipRow[] | null)?.filter((row) => ['parent', 'spouse', 'child', 'sibling'].includes(row.relation_type)).sort((a, b) => Number(a.is_inferred) - Number(b.is_inferred)).filter((row, index, all) => all.findIndex((other) => other.related_person_id === row.related_person_id && other.relation_type === row.relation_type) === index) ?? known<KinshipRow[]>(`kin:${personId}`)
     setRows(seen ?? [])
     setLoading(!seen)
     setFailed(false)

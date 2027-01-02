@@ -1089,4 +1089,7 @@ body.area-active .app-shell > main > :not(.area-screen, .story-screen) { display
 /* ---------- when the database does not answer ---------- */
 .load-again { display: grid !important; justify-items: center !important; gap: 10px !important; padding: 26px 14px !important; color: var(--ink-1) !important; font-size: max(11.5px, calc(15.5px * var(--fs))) !important; line-height: 1.7 !important; text-align: center !important; } .load-again p { margin: 0 !important; }
 .load-again button { width: auto !important; min-height: max(44px, calc(46px * var(--cs))) !important; margin: 0 !important; padding: 0 22px !important; border: 1px solid var(--rule) !important; border-radius: 23px !important; background: var(--card) !important; color: var(--tint) !important; box-shadow: none !important; font-size: max(11.5px, calc(15px * var(--fs))) !important; font-weight: 700 !important; }
+
+/* ---------- a person's news: named in it, and sent by him ---------- */
+.person-events > h3 { display: flex !important; align-items: center !important; justify-content: space-between !important; margin: 4px 0 8px !important; color: var(--ink-1) !important; font-size: max(11.5px, calc(17px * var(--fs))) !important; font-weight: 800 !important; line-height: 1.5 !important; } .person-events > h3 b { color: var(--ink-2) !important; font-size: max(11.5px, calc(14px * var(--fs))) !important; font-weight: 600 !important; } .person-events + .person-events { margin-top: 18px !important; }
 }

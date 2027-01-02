@@ -1,4 +1,6 @@
 import { withEdits } from './pending'
+import { kinFresh } from './kinIndex'
+import type { Kin } from './kinship'
 import { supabase } from './supabase'
 
 /**
@@ -74,7 +76,12 @@ const requestPerson = async (id: string) => { const answer = await supabase!.fro
   .select('id,full_name,gender,birth_year,is_deceased,death_date,description,status,family_id,created_by,created_at,families(name)')
   .eq('id', id).maybeSingle(); return { ...answer, data: withEdits('people', answer.data) } }
 
-const requestKinship = async (id: string) => supabase!.rpc('get_person_kinship', { p_person_id: id })
+/** Worked out on the device; only a first visit that could not get the lists asks the database for this one person. */
+const requestKinship = async (id: string, extended = false): Promise<{ data: Kin[] | null; error: { message: string } | null }> => {
+  const here = await kinFresh(id, extended)
+  return here ? { data: here, error: null } : supabase!.rpc(extended ? 'get_person_extended_kinship' : 'get_person_kinship', { p_person_id: id })
+}
+export const loadExtendedKinship = (id: string) => requestKinship(id, true)
 
 const requestHousehold = async (id: string) => {
   const [person, households, context, descendants] = await Promise.all([

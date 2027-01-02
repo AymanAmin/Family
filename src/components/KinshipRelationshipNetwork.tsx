@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { keep, known, loadKinship, rememberPeople } from '../lib/profileData'
+import { keep, known, loadExtendedKinship, loadKinship, rememberPeople } from '../lib/profileData'
+import { kinNow } from '../lib/kinIndex'
 import LoadAgain from './LoadAgain'
 import { Portrait } from './Heritage'
 import { supabase } from '../lib/supabase'
@@ -135,14 +136,15 @@ export default function KinshipRelationshipNetwork({ personId, personName, perso
     let cancelled = false
     async function load() {
       if (!supabase) { setLoading(false); return }
-      const seen = known<KinshipRow[]>(`tree:${focus.id}`)
+      const here = kinNow(focus.id)
+      const seen = here ? dedupeRows([...here, ...(kinNow(focus.id, true) ?? [])] as KinshipRow[]) : known<KinshipRow[]>(`tree:${focus.id}`)
       if (seen) setShown({ focus, rows: seen })
       setLoading(!seen)
       setFailedId('')
 
       const [smart, extended] = await Promise.all([
         loadKinship(focus.id),
-        supabase.rpc('get_person_extended_kinship', { p_person_id: focus.id }),
+        loadExtendedKinship(focus.id),
       ])
       const extendedRows = extended.error ? [] : (extended.data ?? []) as KinshipRow[]
 
